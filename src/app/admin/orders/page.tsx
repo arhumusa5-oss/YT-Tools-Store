@@ -954,13 +954,14 @@ export default function AdminOrdersPage() {
     }
   };
 
-  // Compute list of unique months available from orders + past 12 months
+  // Compute list of unique months available from orders + future 12 months + past 24 months
   const availableMonths = useMemo(() => {
     const map = new Map<string, string>();
     const current = new Date();
 
-    for (let i = 0; i < 12; i++) {
-      const d = new Date(current.getFullYear(), current.getMonth() - i, 1);
+    // Add future 12 months (e.g. Dec 2026, Jan 2027..), current month, and past 24 months
+    for (let i = 12; i >= -24; i--) {
+      const d = new Date(current.getFullYear(), current.getMonth() + i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const label = `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
       map.set(key, label);
@@ -977,7 +978,9 @@ export default function AdminOrdersPage() {
       }
     });
 
-    return Array.from(map.entries()).map(([key, label]) => ({ key, label }));
+    return Array.from(map.entries())
+      .map(([key, label]) => ({ key, label }))
+      .sort((a, b) => b.key.localeCompare(a.key));
   }, [orders]);
 
   const currentMonthDate = new Date();
