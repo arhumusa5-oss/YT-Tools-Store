@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { verifyAdminRequest } from '@/lib/auth';
+import { normalizeImageBg } from '@/lib/imageBg';
 
 export async function GET(request: Request) {
   try {
@@ -75,7 +76,7 @@ export async function POST(request: Request) {
       variants: Array.isArray(body.variants) && body.variants.length > 0 ? body.variants : undefined,
       imageScale: body.imageScale !== undefined ? Number(body.imageScale) : undefined,
       imageFit: body.imageFit === 'contain' || body.imageFit === 'cover' ? body.imageFit : undefined,
-      imageBg: body.imageBg === 'dark' || body.imageBg === 'blur' || body.imageBg === 'white' ? body.imageBg : 'white',
+      imageBg: normalizeImageBg(body.imageBg),
     });
 
     return NextResponse.json({ success: true, product: newProduct });

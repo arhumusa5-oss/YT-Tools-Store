@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { X, Check, Star, Clock, Share2, ShoppingCart, Zap, ArrowRight, ShieldCheck } from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
 import { Product, ProductVariant } from '@/lib/types';
+import { getImageBgContainerProps } from '@/lib/imageBg';
 
 export default function ProductModal() {
   const router = useRouter();
@@ -262,16 +263,14 @@ export default function ProductModal() {
           <div className="p-2.5 sm:p-3.5 md:p-6 bg-[#09090C] border-b md:border-b-0 md:border-r border-[#1C1C24] flex flex-col justify-between">
             <div>
               {/* Product Image */}
+              {(() => {
+                const bgConfig = getImageBgContainerProps(product.imageBg);
+                return (
               <div
-                className={`relative aspect-[16/10] md:aspect-square w-full rounded-xl md:rounded-2xl overflow-hidden ${
-                  product.imageBg === 'dark'
-                    ? 'bg-black'
-                    : product.imageBg === 'blur'
-                    ? 'bg-black/60'
-                    : 'bg-white'
-                } border border-[#222228] flex items-center justify-center`}
+                className={`relative aspect-[16/10] md:aspect-square w-full rounded-xl md:rounded-2xl overflow-hidden ${bgConfig.className} border border-[#222228] flex items-center justify-center`}
+                style={bgConfig.style}
               >
-                {product.imageBg === 'blur' && (
+                {bgConfig.isBlur && (
                   <img
                     src={product.images[activeImageIndex] || product.images[0]}
                     alt=""
@@ -302,6 +301,8 @@ export default function ProductModal() {
                   </div>
                 )}
               </div>
+                );
+              })()}
 
               {/* Thumbnails */}
               {product.images.length > 1 && (

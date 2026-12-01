@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { Product, ProductVariant } from '@/lib/types';
+import { getImageBgContainerProps } from '@/lib/imageBg';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { Check, Star, Eye, ShoppingCart, Zap, ArrowRight } from 'lucide-react';
@@ -158,6 +159,8 @@ function ProductCard({ product }: ProductCardProps) {
     return !isService ? 'Instant WhatsApp Access' : 'Verified Digital Solution';
   }, [activeVariant, product.keyFeatures, product.fullDescription, isService]);
 
+  const bgConfig = getImageBgContainerProps(product.imageBg);
+
   return (
     <div
       onClick={() => setActiveProductModal(product, activeVariant?.id || null)}
@@ -165,16 +168,11 @@ function ProductCard({ product }: ProductCardProps) {
     >
       {/* Image Thumbnail with Single Smart Badge & Quick View */}
       <div
-        className={`relative w-full aspect-[16/10] ${
-          product.imageBg === 'dark'
-            ? 'bg-black'
-            : product.imageBg === 'blur'
-            ? 'bg-black/60'
-            : 'bg-white'
-        } overflow-hidden flex items-center justify-center`}
+        className={`relative w-full aspect-[16/10] ${bgConfig.className} overflow-hidden flex items-center justify-center`}
+        style={bgConfig.style}
       >
         {/* Ambient blurred backdrop if imageBg === 'blur' */}
-        {product.imageBg === 'blur' && (
+        {bgConfig.isBlur && (
           <img
             src={
               product.images[0] ||

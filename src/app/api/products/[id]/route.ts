@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { verifyAdminRequest } from '@/lib/auth';
+import { normalizeImageBg } from '@/lib/imageBg';
 
 export async function GET(
   request: Request,
@@ -30,6 +31,9 @@ export async function PUT(
 
     const { id } = await params;
     const body = await request.json();
+    if ('imageBg' in body) {
+      body.imageBg = normalizeImageBg(body.imageBg);
+    }
     const updated = await db.updateProduct(id, body);
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Product not found' }, { status: 404 });
