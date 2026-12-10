@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import {
   Activity,
@@ -40,23 +40,32 @@ export default function AdminAnalyticsPage() {
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>('today');
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
+  const lastStatsJsonRef = useRef<string>('');
+
   const fetchStats = async (isBackground = false) => {
+    if (isBackground && typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      return;
+    }
+
     try {
       if (!isBackground) setLoading(true);
-      else setRefreshing(true);
 
       const res = await fetch('/api/analytics/stats', {
         headers: { 'Cache-Control': 'no-cache' },
       });
       const json = await res.json();
       if (json.success && json.stats) {
-        setData(json.stats);
-        setLastUpdated(new Date());
+        const statsJson = JSON.stringify(json.stats);
+        if (!isBackground || statsJson !== lastStatsJsonRef.current) {
+          lastStatsJsonRef.current = statsJson;
+          setData(json.stats);
+          setLastUpdated(new Date());
+        }
       }
     } catch (err) {
       console.error('Failed to load analytics:', err);
     } finally {
-      setLoading(false);
+      if (!isBackground) setLoading(false);
       setRefreshing(false);
     }
   };

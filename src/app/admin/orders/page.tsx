@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Order, Product, InvoiceCustomField, InvoiceInstructionNote } from '@/lib/types';
 import {
   ShoppingBag,
@@ -280,21 +280,79 @@ export default function AdminOrdersPage() {
     return `#${maxId + 1}`;
   }, [orders]);
 
+  // Refs to protect unsaved dispatch notes & expiry dates during background polling
+  const dirtyNotesIdsRef = useRef<Set<string>>(new Set());
+  const dirtyExpiryIdsRef = useRef<Set<string>>(new Set());
+  const updatingIdRef = useRef<string | null>(null);
+  const adminNotesRef = useRef(adminNotesMap);
+  adminNotesRef.current = adminNotesMap;
+  const expiryDateRef = useRef(expiryDateMap);
+  expiryDateRef.current = expiryDateMap;
+  const lastOrdersJsonRef = useRef<string>('');
+  const mutationVersionRef = useRef<number>(0);
+
+  const handleAdminNotesChange = (orderId: string, val: string) => {
+    dirtyNotesIdsRef.current.add(orderId);
+    setAdminNotesMap((prev) => ({ ...prev, [orderId]: val }));
+  };
+
+  const handleExpiryDateChange = (orderId: string, val: string) => {
+    dirtyExpiryIdsRef.current.add(orderId);
+    setExpiryDateMap((prev) => ({ ...prev, [orderId]: val }));
+  };
+
   const fetchOrders = async (silent = false) => {
+    if (silent) {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      if (updatingIdRef.current !== null) return;
+    }
+
+    const startVersion = mutationVersionRef.current;
+
     try {
       if (!silent) setLoading(true);
       const res = await fetch('/api/orders');
       const data = await res.json();
-      if (data.success) {
+      if (data.success && Array.isArray(data.orders)) {
+        if (silent && mutationVersionRef.current !== startVersion) return;
+
+        const ordersJson = JSON.stringify(data.orders);
+        if (silent && ordersJson === lastOrdersJsonRef.current) {
+          return;
+        }
+        lastOrdersJsonRef.current = ordersJson;
+
         setOrders(data.orders);
-        const map: Record<string, string> = {};
-        const expMap: Record<string, string> = {};
-        data.orders.forEach((o: Order) => {
-          map[o.id] = o.adminNotes || '';
-          expMap[o.id] = o.subscriptionExpiryDate || '';
+
+        setAdminNotesMap((prev) => {
+          const next: Record<string, string> = {};
+          data.orders.forEach((o: Order) => {
+            if (
+              (dirtyNotesIdsRef.current.has(o.id) || updatingIdRef.current === o.id) &&
+              o.id in prev
+            ) {
+              next[o.id] = prev[o.id];
+            } else {
+              next[o.id] = o.adminNotes || '';
+            }
+          });
+          return next;
         });
-        setAdminNotesMap(map);
-        setExpiryDateMap(expMap);
+
+        setExpiryDateMap((prev) => {
+          const next: Record<string, string> = {};
+          data.orders.forEach((o: Order) => {
+            if (
+              (dirtyExpiryIdsRef.current.has(o.id) || updatingIdRef.current === o.id) &&
+              o.id in prev
+            ) {
+              next[o.id] = prev[o.id];
+            } else {
+              next[o.id] = o.subscriptionExpiryDate || '';
+            }
+          });
+          return next;
+        });
       }
     } catch (err) {
       console.error(err);
@@ -344,11 +402,13 @@ export default function AdminOrdersPage() {
     };
   }, []);
 
-  // Sync active drawer order whenever orders refresh
+  // Sync active drawer order whenever orders refresh (only if fields actually changed)
   useEffect(() => {
     if (selectedOrderForDrawer) {
       const fresh = orders.find((o) => o.id === selectedOrderForDrawer.id);
-      if (fresh) setSelectedOrderForDrawer(fresh);
+      if (fresh && JSON.stringify(fresh) !== JSON.stringify(selectedOrderForDrawer)) {
+        setSelectedOrderForDrawer(fresh);
+      }
     }
   }, [orders, selectedOrderForDrawer]);
 
@@ -797,6 +857,9 @@ export default function AdminOrdersPage() {
   };
 
   const handleStatusChange = async (id: string, newStatus: Order['status']) => {
+    const savedNoteSnapshot = adminNotesMap[id];
+    mutationVersionRef.current += 1;
+    updatingIdRef.current = id;
     setUpdatingId(id);
     try {
       const res = await fetch(`/api/orders/${encodeURIComponent(id)}`, {
@@ -804,24 +867,35 @@ export default function AdminOrdersPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           status: newStatus,
-          adminNotes: adminNotesMap[id],
+          adminNotes: savedNoteSnapshot,
         }),
       });
 
       const data = await res.json();
       if (data.success && data.order) {
-        setOrders((prev) =>
-          prev.map((o) => (o.id === id ? { ...o, status: newStatus } : o))
-        );
+        mutationVersionRef.current += 1;
+        if (adminNotesRef.current[id] === savedNoteSnapshot) {
+          dirtyNotesIdsRef.current.delete(id);
+        }
+        setOrders((prev) => {
+          const next = prev.map((o) => (o.id === id ? { ...o, status: newStatus } : o));
+          lastOrdersJsonRef.current = JSON.stringify(next);
+          return next;
+        });
       }
     } catch {
       alert('Failed to update status.');
     } finally {
+      updatingIdRef.current = null;
       setUpdatingId(null);
     }
   };
 
   const handleSaveNotes = async (id: string) => {
+    const savedNoteSnapshot = adminNotesMap[id] || '';
+    const savedExpirySnapshot = expiryDateMap[id] || '';
+    mutationVersionRef.current += 1;
+    updatingIdRef.current = id;
     setUpdatingId(id);
     try {
       const order = orders.find((o) => o.id === id);
@@ -830,20 +904,32 @@ export default function AdminOrdersPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           status: order?.status || 'pending',
-          adminNotes: adminNotesMap[id] || '',
-          subscriptionExpiryDate: expiryDateMap[id] || '',
+          adminNotes: savedNoteSnapshot,
+          subscriptionExpiryDate: savedExpirySnapshot,
         }),
       });
       const data = await res.json();
       if (data.success) {
+        mutationVersionRef.current += 1;
+        if ((adminNotesRef.current[id] || '') === savedNoteSnapshot) {
+          dirtyNotesIdsRef.current.delete(id);
+        }
+        if ((expiryDateRef.current[id] || '') === savedExpirySnapshot) {
+          dirtyExpiryIdsRef.current.delete(id);
+        }
         if (data.order) {
-          setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...data.order } : o)));
+          setOrders((prev) => {
+            const next = prev.map((o) => (o.id === id ? { ...o, ...data.order } : o));
+            lastOrdersJsonRef.current = JSON.stringify(next);
+            return next;
+          });
         }
         alert('Dispatch notes & expiry saved successfully!');
       }
     } catch {
       alert('Failed to save notes.');
     } finally {
+      updatingIdRef.current = null;
       setUpdatingId(null);
     }
   };
@@ -2534,7 +2620,7 @@ export default function AdminOrdersPage() {
                     <input
                       type="date"
                       value={expiryDateMap[order.id] || ''}
-                      onChange={(e) => setExpiryDateMap({ ...expiryDateMap, [order.id]: e.target.value })}
+                      onChange={(e) => handleExpiryDateChange(order.id, e.target.value)}
                       className="bg-[#161622] border border-[#2B2B3E] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#660000] cursor-pointer"
                     />
                   </div>
@@ -2545,9 +2631,7 @@ export default function AdminOrdersPage() {
                       type="text"
                       placeholder="Dispatch Note (e.g. login credentials or activation link delivered)"
                       value={adminNotesMap[order.id] || ''}
-                      onChange={(e) =>
-                        setAdminNotesMap({ ...adminNotesMap, [order.id]: e.target.value })
-                      }
+                      onChange={(e) => handleAdminNotesChange(order.id, e.target.value)}
                       className="flex-1 bg-[#161622] border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#660000]"
                     />
                     <button
@@ -3134,10 +3218,10 @@ export default function AdminOrdersPage() {
                           const yyyy = d.getFullYear();
                           const mm = String(d.getMonth() + 1).padStart(2, '0');
                           const dd = String(d.getDate()).padStart(2, '0');
-                          setExpiryDateMap({
-                            ...expiryDateMap,
-                            [selectedOrderForDrawer.id]: `${yyyy}-${mm}-${dd}`,
-                          });
+                          handleExpiryDateChange(
+                            selectedOrderForDrawer.id,
+                            `${yyyy}-${mm}-${dd}`
+                          );
                         }}
                         className="text-[10px] text-emerald-400 hover:underline font-bold cursor-pointer"
                       >
@@ -3148,10 +3232,7 @@ export default function AdminOrdersPage() {
                       type="date"
                       value={expiryDateMap[selectedOrderForDrawer.id] || ''}
                       onChange={(e) =>
-                        setExpiryDateMap({
-                          ...expiryDateMap,
-                          [selectedOrderForDrawer.id]: e.target.value,
-                        })
+                        handleExpiryDateChange(selectedOrderForDrawer.id, e.target.value)
                       }
                       className="w-full bg-[#161622] border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
                     />
@@ -3166,10 +3247,7 @@ export default function AdminOrdersPage() {
                       placeholder="Login email, password, screen pin, or delivered download links..."
                       value={adminNotesMap[selectedOrderForDrawer.id] || ''}
                       onChange={(e) =>
-                        setAdminNotesMap({
-                          ...adminNotesMap,
-                          [selectedOrderForDrawer.id]: e.target.value,
-                        })
+                        handleAdminNotesChange(selectedOrderForDrawer.id, e.target.value)
                       }
                       className="w-full bg-[#161622] border border-[#2B2B3E] rounded-xl p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
                     />

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { Product, Order } from '@/lib/types';
 import {
@@ -58,7 +58,15 @@ export default function AdminDashboardPage() {
   const defaultYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const [customYearMonth, setCustomYearMonth] = useState<string>(defaultYearMonth);
 
+  const lastProductsJsonRef = useRef<string>('');
+  const lastOrdersJsonRef = useRef<string>('');
+  const lastAnalyticsJsonRef = useRef<string>('');
+
   const fetchData = async (silent = false) => {
+    if (silent && typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      return;
+    }
+
     try {
       if (!silent) setLoading(true);
       const [prodRes, orderRes, anaRes] = await Promise.all([
@@ -71,22 +79,35 @@ export default function AdminDashboardPage() {
       const orderData = await orderRes.json();
 
       if (prodData.success && Array.isArray(prodData.products)) {
-        setProducts(prodData.products);
+        const prodJson = JSON.stringify(prodData.products);
+        if (!silent || prodJson !== lastProductsJsonRef.current) {
+          lastProductsJsonRef.current = prodJson;
+          setProducts(prodData.products);
+        }
       }
       if (orderData.success && Array.isArray(orderData.orders)) {
-        setOrders(orderData.orders);
+        const ordJson = JSON.stringify(orderData.orders);
+        if (!silent || ordJson !== lastOrdersJsonRef.current) {
+          lastOrdersJsonRef.current = ordJson;
+          setOrders(orderData.orders);
+        }
       }
 
       if (anaRes && anaRes.ok) {
         const anaData = await anaRes.json();
         if (anaData.success && anaData.stats) {
-          setAnalyticsStats({
+          const nextStats = {
             liveVisitorsCount: anaData.stats.liveVisitorsCount ?? 0,
             todayVisitors: anaData.stats.today?.visitors ?? 0,
             todayPageviews: anaData.stats.today?.pageviews ?? 0,
             todayOrders: anaData.stats.today?.orders ?? 0,
             conversionRate: anaData.stats.today?.conversionRate ?? 0,
-          });
+          };
+          const anaJson = JSON.stringify(nextStats);
+          if (!silent || anaJson !== lastAnalyticsJsonRef.current) {
+            lastAnalyticsJsonRef.current = anaJson;
+            setAnalyticsStats(nextStats);
+          }
         }
       }
     } catch (err) {

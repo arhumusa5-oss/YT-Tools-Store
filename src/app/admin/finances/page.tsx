@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { Order } from '@/lib/types';
 import {
@@ -81,35 +81,58 @@ export default function AdminFinancesPage() {
   const [syncingSheet, setSyncingSheet] = useState(false);
   const [syncSheetMsg, setSyncSheetMsg] = useState('');
 
+  // Refs to protect unsaved user edits during silent background polling
+  const dirtyOrderIdsRef = useRef<Set<string>>(new Set());
+  const savingIdRef = useRef<string | null>(null);
+  const editStateRef = useRef(editStateMap);
+  editStateRef.current = editStateMap;
+  const lastOrdersJsonRef = useRef<string>('');
+  const mutationVersionRef = useRef<number>(0);
+
   const fetchOrders = async (silent = false) => {
+    if (silent) {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      if (savingIdRef.current !== null) return;
+    }
+
+    const startVersion = mutationVersionRef.current;
+
     try {
       if (!silent) setLoading(true);
       const res = await fetch('/api/orders');
       const data = await res.json();
       if (data.success && Array.isArray(data.orders)) {
+        // Discard stale background poll if a save happened while it was in flight
+        if (silent && mutationVersionRef.current !== startVersion) return;
+
+        const ordersJson = JSON.stringify(data.orders);
+        if (silent && ordersJson === lastOrdersJsonRef.current) {
+          return;
+        }
+        lastOrdersJsonRef.current = ordersJson;
+
         setOrders(data.orders);
 
-        // Pre-fill edit state map from existing orders
-        const initialMap: Record<
-          string,
-          {
-            costPKR: number | string;
-            vendorName: string;
-            vendorPaymentStatus: 'paid' | 'unpaid';
-            vendorNotes: string;
-          }
-        > = {};
-
-        data.orders.forEach((o: Order) => {
-          initialMap[o.id] = {
-            costPKR: o.costPKR !== undefined ? o.costPKR : '',
-            vendorName: o.vendorName || '',
-            vendorPaymentStatus: o.vendorPaymentStatus || 'unpaid',
-            vendorNotes: o.vendorNotes || '',
-          };
+        // Merge fresh server data without overwriting rows the user is currently editing
+        setEditStateMap((prev) => {
+          const next: typeof prev = {};
+          data.orders.forEach((o: Order) => {
+            if (
+              (dirtyOrderIdsRef.current.has(o.id) || savingIdRef.current === o.id) &&
+              prev[o.id]
+            ) {
+              next[o.id] = prev[o.id];
+            } else {
+              next[o.id] = {
+                costPKR: o.costPKR !== undefined ? o.costPKR : '',
+                vendorName: o.vendorName || '',
+                vendorPaymentStatus: o.vendorPaymentStatus || 'unpaid',
+                vendorNotes: o.vendorNotes || '',
+              };
+            }
+          });
+          return next;
         });
-
-        setEditStateMap(initialMap);
       }
     } catch (err) {
       console.error('Failed to load orders for finances:', err);
@@ -186,6 +209,7 @@ export default function AdminFinancesPage() {
     field: 'costPKR' | 'vendorName' | 'vendorPaymentStatus' | 'vendorNotes',
     val: any
   ) => {
+    dirtyOrderIdsRef.current.add(orderId);
     setEditStateMap((prev) => ({
       ...prev,
       [orderId]: {
@@ -200,6 +224,9 @@ export default function AdminFinancesPage() {
     const currentForm = editStateMap[order.id];
     if (!currentForm) return;
 
+    const savedSnapshot = { ...currentForm };
+    mutationVersionRef.current += 1;
+    savingIdRef.current = order.id;
     setSavingId(order.id);
     try {
       const rawCost = currentForm.costPKR === '' ? 0 : Number(currentForm.costPKR);
@@ -220,10 +247,36 @@ export default function AdminFinancesPage() {
 
       const data = await res.json();
       if (data.success && data.order) {
+        mutationVersionRef.current += 1;
+
+        // Clear dirty flag only if the user hasn't typed further edits while saving
+        const latestForm = editStateRef.current[order.id];
+        const unchangedSinceSave =
+          latestForm &&
+          latestForm.costPKR === savedSnapshot.costPKR &&
+          latestForm.vendorName === savedSnapshot.vendorName &&
+          latestForm.vendorPaymentStatus === savedSnapshot.vendorPaymentStatus &&
+          latestForm.vendorNotes === savedSnapshot.vendorNotes;
+
+        if (unchangedSinceSave) {
+          dirtyOrderIdsRef.current.delete(order.id);
+          setEditStateMap((prev) => ({
+            ...prev,
+            [order.id]: {
+              costPKR: data.order.costPKR !== undefined ? data.order.costPKR : '',
+              vendorName: data.order.vendorName || '',
+              vendorPaymentStatus: data.order.vendorPaymentStatus || 'unpaid',
+              vendorNotes: data.order.vendorNotes || '',
+            },
+          }));
+        }
+
         // Update local order in list
-        setOrders((prev) =>
-          prev.map((o) => (o.id === order.id ? { ...o, ...data.order } : o))
-        );
+        setOrders((prev) => {
+          const next = prev.map((o) => (o.id === order.id ? { ...o, ...data.order } : o));
+          lastOrdersJsonRef.current = JSON.stringify(next);
+          return next;
+        });
         setSavedSuccessId(order.id);
         setTimeout(() => setSavedSuccessId(null), 2500);
       } else {
@@ -232,6 +285,7 @@ export default function AdminFinancesPage() {
     } catch {
       alert('Error updating order finances.');
     } finally {
+      savingIdRef.current = null;
       setSavingId(null);
     }
   };
