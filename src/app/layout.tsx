@@ -126,7 +126,14 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  document.documentElement.classList.add('dark');
+                  var saved = localStorage.getItem('yt_theme');
+                  if (saved === 'light') {
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.classList.add('light');
+                  } else {
+                    document.documentElement.classList.remove('light');
+                    document.documentElement.classList.add('dark');
+                  }
                 } catch (e) {}
 
                 // Anti-drag & text selection protection (Nexcore style)

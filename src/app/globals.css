@@ -724,3 +724,189 @@ html.dark .pulse-dot-red {
     cursor: none !important;
   }
 }
+
+/* ============================================================================
+   LIGHT THEME (Pure White + Ocean Mid-Blue #0275D8 between Sky & Dark Blue)
+   Activated when <html class="light"> via Theme Switcher
+   ============================================================================ */
+html.light {
+  color-scheme: light;
+}
+
+html.light body {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html.light .glow-top {
+  background: radial-gradient(circle, rgba(2, 117, 216, 0.10) 0%, rgba(2, 117, 216, 0) 70%) !important;
+}
+
+html.light .glow-right {
+  background: radial-gradient(circle, rgba(2, 117, 216, 0.06) 0%, rgba(2, 117, 216, 0) 70%) !important;
+}
+
+/* Keep modal overlays translucent dark slate */
+html.light .fixed.inset-0[class*="bg-black/"] {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+}
+
+/* Page & Primary Dark Surfaces -> Pure White */
+html.light .bg-\[\#080808\],
+html.light .bg-\[\#080808\]\/75,
+html.light .bg-\[\#09090b\],
+html.light .bg-\[\#0A0A0A\],
+html.light .bg-\[\#0B0B0B\],
+html.light .bg-\[\#0D0D0D\],
+html.light .bg-\[\#0D0D0D\]\/90,
+html.light .bg-\[\#0D0D0D\]\/95,
+html.light .bg-\[\#0E0E0E\],
+html.light .bg-\[\#0E0E0E\]\/90,
+html.light .bg-\[\#0E0E0E\]\/92,
+html.light .bg-\[\#0E0E0E\]\/95 {
+  background-color: #ffffff !important;
+}
+
+/* Cards, Inputs & Elevated Panels -> Soft Clean White/Slate */
+html.light .bg-\[\#111111\],
+html.light .bg-\[\#111111\]\/60,
+html.light .bg-\[\#141414\],
+html.light .bg-\[\#161616\],
+html.light .bg-\[\#1A1A1A\],
+html.light .bg-\[\#1A1A22\],
+html.light .bg-\[\#1A1A22\]\/90,
+html.light .bg-zinc-900,
+html.light .bg-zinc-950,
+html.light .bg-black:not(.fixed),
+html.light .bg-black\/40,
+html.light .bg-black\/50,
+html.light .bg-black\/60,
+html.light .bg-black\/70 {
+  background-color: #f8fafc !important;
+}
+
+/* Frosted Glass Cards -> Pure White with subtle shadow */
+html.light [class*="bg-white/\[0.0"] {
+  background-color: #ffffff !important;
+  box-shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Primary & Muted Text Colors */
+html.light .text-\[\#f0f0f0\],
+html.light .text-white,
+html.light .text-zinc-100,
+html.light .text-zinc-200,
+html.light .text-zinc-300 {
+  color: #0f172a !important;
+}
+
+html.light .text-\[\#888888\],
+html.light .text-zinc-400,
+html.light .text-zinc-500 {
+  color: #475569 !important;
+}
+
+/* Keep white text on red/emerald/green action buttons */
+html.light .bg-red-500,
+html.light .bg-red-600\/90,
+html.light .bg-emerald-500,
+html.light .bg-\[\#25D366\] {
+  color: #ffffff !important;
+}
+html.light .bg-red-500 *,
+html.light .bg-emerald-500 * {
+  color: #ffffff !important;
+}
+
+/* Borders -> Crisp Light Slate */
+html.light [class*="border-white/"],
+html.light .border-\[\#1C1C24\],
+html.light .border-\[\#222228\],
+html.light .border-\[\#2B2B3E\],
+html.light .border-\[\#2D2D38\],
+html.light .border-zinc-700,
+html.light .border-zinc-800 {
+  border-color: #e2e8f0 !important;
+}
+
+html.light .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0 !important;
+}
+
+/* Mid-Blue Accent (#0275D8 - between Sky Blue & Dark Blue) */
+html.light .bg-\[\#FFE600\] {
+  background-color: #0275d8 !important;
+  color: #ffffff !important;
+  border-color: #0275d8 !important;
+  box-shadow: 0 8px 22px -6px rgba(2, 117, 216, 0.42) !important;
+}
+
+html.light .bg-\[\#FFE600\] *,
+html.light .bg-\[\#FFE600\] .text-black {
+  color: #ffffff !important;
+}
+
+html.light .bg-\[\#FFE600\] .fill-black,
+html.light .bg-\[\#FFE600\] svg.fill-black {
+  fill: #ffffff !important;
+}
+
+html.light [class*="bg-\[\#FFE600\]/"] {
+  background-color: rgba(2, 117, 216, 0.10) !important;
+}
+
+html.light .text-\[\#FFE600\] {
+  color: #0275d8 !important;
+}
+
+html.light .fill-\[\#FFE600\] {
+  fill: #0275d8 !important;
+}
+
+html.light [class*="border-\[\#FFE600\]"] {
+  border-color: rgba(2, 117, 216, 0.38) !important;
+}
+
+html.light [class*="hover\:bg-\[\#FFE600\]"]:hover {
+  background-color: #0275d8 !important;
+  color: #ffffff !important;
+}
+
+html.light [class*="hover\:bg-\[\#FFE600\]"]:hover * {
+  color: #ffffff !important;
+}
+
+html.light [class*="hover\:text-\[\#FFE600\]"]:hover {
+  color: #0275d8 !important;
+}
+
+/* Light Scrollbar & Autofill */
+html.light::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+html.light::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+html.light::-webkit-scrollbar-thumb:hover {
+  background: #0275d8;
+}
+
+html.light input:-webkit-autofill,
+html.light input:-webkit-autofill:hover,
+html.light input:-webkit-autofill:focus,
+html.light textarea:-webkit-autofill,
+html.light select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #f8fafc inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+}
+
+/* Keep Hero third stat & selection crisp in Light Mode */
+html.light .text-\[\#22D3EE\] {
+  color: #0275d8 !important;
+}
+
+html.light ::selection {
+  background-color: #0275d8;
+  color: #ffffff;
+}

@@ -161,8 +161,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const savedCurr = localStorage.getItem('yt_currency');
       if (savedCurr === 'PKR' || savedCurr === 'USD') setCurrency(savedCurr);
 
-      setTheme('dark');
-      document.documentElement.classList.add('dark');
+      const savedTheme = localStorage.getItem('yt_theme');
+      if (savedTheme === 'light') {
+        setTheme('light');
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      } else {
+        setTheme('dark');
+        document.documentElement.classList.remove('light');
+        document.documentElement.classList.add('dark');
+      }
     } catch {
       // ignore
     }
@@ -260,9 +268,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
     if (nextTheme === 'dark') {
+      document.documentElement.classList.remove('light');
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
     }
     try {
       localStorage.setItem('yt_theme', nextTheme);

@@ -174,6 +174,27 @@ function Navbar({ onSearchClick }: NavbarProps) {
             </Link>
           )}
 
+          {/* Theme Switcher Pill (Dark Black+Yellow <-> Light White+Ocean Blue) */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+            title={theme === 'dark' ? 'Switch to Light Theme (White + Blue)' : 'Switch to Dark Theme (Black + Yellow)'}
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-[#111111] hover:bg-[#1a1a1a] text-[#f0f0f0] hover:text-[#FFE600] border border-white/10 hover:border-[#FFE600]/50 transition-all active:scale-95 shadow-sm cursor-pointer shrink-0 text-xs font-bold"
+          >
+            {theme === 'dark' ? (
+              <>
+                <Sun className="w-4 h-4 text-[#FFE600]" />
+                <span className="hidden lg:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-4 h-4 text-[#FFE600]" />
+                <span className="hidden lg:inline">Dark</span>
+              </>
+            )}
+          </button>
+
           {/* Cart Icon Button */}
           <Link
             href="/cart"

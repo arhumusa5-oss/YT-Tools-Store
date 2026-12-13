@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { playCountTick, playCountFinish } from '@/lib/adminSound';
 
 interface AnimatedNumberProps {
   value: number;
@@ -29,6 +30,7 @@ export function AnimatedNumber({
     }
 
     let rafId = 0;
+    let lastShown = startVal;
     const startTime = performance.now();
 
     const tick = (now: number) => {
@@ -37,12 +39,19 @@ export function AnimatedNumber({
       // Ease out cubic
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = Math.round(startVal + (endVal - startVal) * eased);
+      if (current !== lastShown) {
+        lastShown = current;
+        if (progress < 1) {
+          playCountTick(progress);
+        }
+      }
       setDisplayValue(current);
 
       if (progress < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
         prevValueRef.current = endVal;
+        playCountFinish();
       }
     };
 

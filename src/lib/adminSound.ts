@@ -5,6 +5,80 @@ type AdminSoundType = 'click' | 'tab' | 'success' | 'delete';
 const STORAGE_KEY = 'yt_admin_sound';
 
 let sharedAudioCtx: AudioContext | null = null;
+let lastCountTickAt = 0;
+let lastCountFinishAt = 0;
+
+function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined' || !isAdminSoundEnabled()) return null;
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!sharedAudioCtx) {
+    sharedAudioCtx = new AudioCtx();
+  }
+  if (sharedAudioCtx.state === 'suspended') {
+    sharedAudioCtx.resume().catch(() => {});
+  }
+  return sharedAudioCtx;
+}
+
+export function playCountTick(progress = 0.5): void {
+  const perfNow = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (perfNow - lastCountTickAt < 52) return;
+  lastCountTickAt = perfNow;
+
+  try {
+    const ctx = getAudioContext();
+    if (!ctx || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    // Subtle rising digital counter tick
+    const clamped = Math.max(0, Math.min(1, progress));
+    const freq = 680 + clamped * 320;
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.15, now + 0.018);
+
+    gain.gain.setValueAtTime(0.022, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.024);
+    osc.start(now);
+    osc.stop(now + 0.025);
+  } catch {
+    // Ignore audio errors
+  }
+}
+
+export function playCountFinish(): void {
+  const perfNow = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (perfNow - lastCountFinishAt < 250) return;
+  lastCountFinishAt = perfNow;
+
+  try {
+    const ctx = getAudioContext();
+    if (!ctx || ctx.state !== 'running') return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1046.5, now);
+    gain.gain.setValueAtTime(0.026, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  } catch {
+    // Ignore audio errors
+  }
+}
 
 export function isAdminSoundEnabled(): boolean {
   if (typeof window === 'undefined') return true;

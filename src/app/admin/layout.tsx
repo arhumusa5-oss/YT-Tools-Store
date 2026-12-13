@@ -29,7 +29,10 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   StickyNote,
+  Sun,
+  Moon,
 } from 'lucide-react';
+import { useCart } from '@/context/CartContext';
 import {
   isAdminSoundEnabled,
   playAdminSound,
@@ -40,6 +43,7 @@ import { ADMIN_CONFIRM_EVENT, AdminConfirmDetail } from '@/lib/adminConfirm';
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { theme, toggleTheme } = useCart();
   const [authorized, setAuthorized] = useState(false);
   const [checking, setChecking] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -295,6 +299,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center gap-2.5">
             <button
               type="button"
+              onClick={() => {
+                playAdminSound('click');
+                toggleTheme();
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border bg-[#111111] border-white/[0.08] hover:border-[#FFE600]/40 text-[#FFE600] text-[11px] font-bold transition cursor-pointer"
+              title={theme === 'dark' ? 'Switch to Light Theme (White + Blue)' : 'Switch to Dark Theme (Black + Yellow)'}
+            >
+              {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              <span>{theme === 'dark' ? 'Light Theme' : 'Dark Theme'}</span>
+            </button>
+            <button
+              type="button"
               onClick={toggleSound}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[11px] font-bold transition cursor-pointer ${
                 soundEnabled
@@ -321,6 +337,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </NextLink>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                playAdminSound('click');
+                toggleTheme();
+              }}
+              className="p-1.5 rounded-full bg-[#111111] border border-white/10 text-[#FFE600] cursor-pointer"
+              title="Switch Theme"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             <button
               type="button"
               onClick={toggleSound}
