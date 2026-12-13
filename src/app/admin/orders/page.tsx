@@ -187,6 +187,33 @@ export default function AdminOrdersPage() {
   const [modalNotes, setModalNotes] = useState('');
   const [savingModalOrder, setSavingModalOrder] = useState(false);
   const [modalError, setModalError] = useState('');
+  const [completedMsgOrder, setCompletedMsgOrder] = useState<Order | null>(null);
+  const [completedMsgCopied, setCompletedMsgCopied] = useState(false);
+
+  const buildOrderCompletedMessage = (order: Order) => {
+    const cleanId = (order.id || '').replace(/^#/, '');
+    const productsList =
+      order.items && order.items.length > 0
+        ? order.items
+            .map((item) => `${item.title}${item.variantName ? ` (${item.variantName})` : ''} x${item.quantity}`)
+            .join(', ')
+        : 'Digital Tool / Service';
+    return `Order Completed ✅
+
+Thank You "${order.customerName}" For Choosing Us ❤️
+
+ORDER DETAILS 📌
+
+🆔 : Order ID: #${cleanId}
+📦 : ${productsList}
+💰 : Payment Status : Done ✅
+🖲️ : Track Your Order LIVE : https://yt-tools-store.vercel.app/track-order
+
+You Can Check Our Store For More Tools/Services : https://yt-tools-store.vercel.app/
+Contact Via Whatsapp : +92 3140796993
+
+⭐ Save our number to stay updated with giveaways, exclusive offers, and premium products`;
+  };
 
   // Split / Partial Payment State for Manual / Edit Modal
   const [modalIsSplitPayment, setModalIsSplitPayment] = useState(false);
@@ -448,7 +475,12 @@ export default function AdminOrdersPage() {
         }),
       });
       const data = await res.json();
-      if (data.success) fetchOrders(true);
+      if (data.success) {
+        fetchOrders(true);
+        playAdminSound('success');
+        setCompletedMsgCopied(false);
+        setCompletedMsgOrder({ ...order, status: 'completed' });
+      }
     } catch (e) {
       console.error(e);
     }
@@ -469,7 +501,12 @@ export default function AdminOrdersPage() {
         }),
       });
       const data = await res.json();
-      if (data.success) fetchOrders(true);
+      if (data.success) {
+        fetchOrders(true);
+        playAdminSound('success');
+        setCompletedMsgCopied(false);
+        setCompletedMsgOrder({ ...order, status: 'completed' });
+      }
     } catch (e) {
       console.error(e);
     }
@@ -893,6 +930,14 @@ export default function AdminOrdersPage() {
           lastOrdersJsonRef.current = JSON.stringify(next);
           return next;
         });
+        if (newStatus === 'completed') {
+          const targetOrder = orders.find((o) => o.id === id) || data.order;
+          if (targetOrder) {
+            playAdminSound('success');
+            setCompletedMsgCopied(false);
+            setCompletedMsgOrder({ ...targetOrder, status: 'completed' });
+          }
+        }
       }
     } catch {
       alert('Failed to update status.');
@@ -4623,6 +4668,89 @@ export default function AdminOrdersPage() {
                   </>
                 )}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Order Completed Message Popup */}
+      {completedMsgOrder && (
+        <div
+          onClick={() => setCompletedMsgOrder(null)}
+          className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl bg-[#0E0E0E]/95 backdrop-blur-2xl border border-white/[0.12] rounded-3xl p-6 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.9)] space-y-4 animate-in zoom-in-95 duration-150"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#FFE600]">
+                    Order #{(completedMsgOrder.id || '').replace(/^#/, '')} Completed
+                  </span>
+                  <h3 className="font-display text-lg font-extrabold text-white">
+                    Customer Completion Message
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCompletedMsgOrder(null)}
+                className="p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-400 hover:text-white transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#141414] border border-white/[0.08]">
+              <pre className="text-xs text-zinc-200 font-sans whitespace-pre-wrap leading-relaxed select-all">
+                {buildOrderCompletedMessage(completedMsgOrder)}
+              </pre>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(buildOrderCompletedMessage(completedMsgOrder));
+                  playAdminSound('success');
+                  setCompletedMsgCopied(true);
+                  setTimeout(() => setCompletedMsgCopied(false), 2500);
+                }}
+                className={`w-full sm:flex-1 py-3 px-5 rounded-full text-xs font-extrabold flex items-center justify-center gap-2 transition cursor-pointer ${
+                  completedMsgCopied
+                    ? 'bg-emerald-500 text-black'
+                    : 'bg-[#FFE600] hover:brightness-110 text-black shadow-[0_0_24px_-6px_rgba(255,230,0,0.6)]'
+                }`}
+              >
+                {completedMsgCopied ? (
+                  <>
+                    <Check className="w-4 h-4 stroke-[3]" />
+                    <span>Copied Message!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>Copy Message</span>
+                  </>
+                )}
+              </button>
+
+              <a
+                href={`https://wa.me/${(completedMsgOrder.customerWhatsApp || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                  buildOrderCompletedMessage(completedMsgOrder)
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:flex-1 py-3 px-5 rounded-full bg-[#25D366] hover:brightness-105 text-black text-xs font-extrabold flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <WhatsAppIcon className="w-4 h-4 fill-current text-black" />
+                <span>Send on WhatsApp</span>
+              </a>
             </div>
           </div>
         </div>

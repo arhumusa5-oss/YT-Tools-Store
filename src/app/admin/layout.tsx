@@ -28,6 +28,7 @@ import {
   AlertTriangle,
   PanelLeftClose,
   PanelLeftOpen,
+  StickyNote,
 } from 'lucide-react';
 import {
   isAdminSoundEnabled,
@@ -153,6 +154,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { label: 'Live Traffic & Analytics', href: '/admin/analytics', icon: Activity },
     { label: 'Orders', href: '/admin/orders', icon: ShoppingBag },
+    { label: 'Notes', href: '/admin/notes', icon: StickyNote },
     { label: 'Products', href: '/admin/products', icon: Package },
     { label: 'Add Product', href: '/admin/products/new', icon: PlusCircle },
     { label: 'Renewals & Expiry', href: '/admin/renewals', icon: CalendarClock },

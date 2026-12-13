@@ -137,6 +137,18 @@ export interface Review {
   status?: 'pending' | 'approved' | 'rejected';
 }
 
+export interface AdminNote {
+  id: string;
+  title: string;
+  content: string;
+  orderRef?: string;
+  tag: 'urgent' | 'followup' | 'supplier' | 'general';
+  pinned?: boolean;
+  done?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface StoreSettings {
   storeName: string;
   tagline: string;
@@ -148,6 +160,7 @@ export interface StoreSettings {
   currencyRateUSDToPKR: number;
   nextOrderNumber?: number;
   showReviewsSection?: boolean;
+  adminNotes?: AdminNote[];
   paymentAccounts: {
     easypaisa: {
       enabled?: boolean;
