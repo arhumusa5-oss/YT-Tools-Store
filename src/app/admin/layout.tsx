@@ -203,7 +203,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <span className="text-[#FFE600]">YT</span>{' '}
                   <span className="text-[#f0f0f0]">ADMIN</span>
                 </span>
-                <span className="block text-[10px] text-[#FFE600] font-bold uppercase tracking-wider">Creator Core</span>
+                <span className="block text-[10px] text-[#FFE600] font-bold uppercase tracking-wider">Store Control</span>
               </div>
             </NextLink>
 

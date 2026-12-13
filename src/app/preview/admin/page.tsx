@@ -330,7 +330,7 @@ export default function CreatorCorePreviewAdminPage() {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#39ff14]/10 border border-[#39ff14]/30 text-[#39ff14] text-[10px] font-black uppercase tracking-widest">
               <Lock className="w-3 h-3" />
-              <span>Creator Core Admin Preview</span>
+              <span>Store Admin Preview</span>
             </div>
             <h1
               className="text-2xl font-extrabold text-[#f0f0f0] pt-2"
@@ -406,7 +406,7 @@ export default function CreatorCorePreviewAdminPage() {
                 <span className="text-[#f0f0f0]">ADMIN</span>
               </div>
               <p className="text-[10px] text-[#888888] uppercase tracking-[0.18em] mt-0.5">
-                Creator Core Preview
+                Store Admin Preview
               </p>
             </div>
             <Link
@@ -475,7 +475,7 @@ export default function CreatorCorePreviewAdminPage() {
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#39ff14]/10 border border-[#39ff14]/25 text-[#39ff14] text-[10px] font-black uppercase tracking-[0.18em]">
               <Sparkles className="w-3 h-3" />
-              <span>Creator Core Control Center</span>
+              <span>Store Control Center</span>
             </span>
             <h1
               className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#f0f0f0] capitalize"

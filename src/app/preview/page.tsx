@@ -765,7 +765,7 @@ export default function CreatorCorePreviewStorePage() {
               <span>&bull;</span>
               <span>Binance / USDT</span>
             </div>
-            <span>YT Tools Store &bull; Creator Core Preview</span>
+            <span>YT Tools Store &bull; Store Preview</span>
           </div>
         </footer>
       </main>

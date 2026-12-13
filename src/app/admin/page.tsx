@@ -341,7 +341,7 @@ export default function AdminDashboardPage() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE600]/10 border border-[#FFE600]/25 text-[#FFE600] text-[10px] font-black uppercase tracking-[0.18em] mb-2.5">
             <Sparkles className="w-3 h-3" />
-            <span>Creator Core Control Center</span>
+            <span>Store Control Center</span>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
             Store Dashboard
