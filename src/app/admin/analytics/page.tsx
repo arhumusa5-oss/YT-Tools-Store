@@ -30,6 +30,9 @@ import {
   Compass,
 } from 'lucide-react';
 import { AnalyticsSummary, PeriodStats } from '@/lib/analytics';
+import { AnimatedNumber } from '@/components/admin/AnimatedNumber';
+import { playAdminSound } from '@/lib/adminSound';
+import { SplineAreaChart, DonutRingChart } from '@/components/admin/AdminCharts';
 
 type PeriodKey = 'today' | 'yesterday' | 'last7Days' | 'thisMonth' | 'lifetime';
 
@@ -111,25 +114,21 @@ export default function AdminAnalyticsPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#222228]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-[#FF5500]/15 text-[#FF5500] border border-[#FF5500]/30 flex items-center justify-center shadow-sm">
-              <Activity className="w-4 h-4 animate-pulse" />
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-              Live Traffic &amp; Store Analytics
-            </h1>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE600]/10 border border-[#FFE600]/25 text-[#FFE600] text-[10px] font-black uppercase tracking-[0.18em] mb-2.5">
+            <Activity className="w-3 h-3" />
+            <span>Real-Time Analytics</span>
           </div>
-          <p className="text-xs text-zinc-400 mt-1">
-            Real-time customer monitoring, live visitors, daily traffic &amp; conversion rates{' '}
-            <span className="text-emerald-400 font-bold inline-flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3" /> (Store Admin Excluded)
-            </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Live Analytics
+          </h1>
+          <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+            Live visitors, daily traffic, and conversion tracking (Store Admin excluded).
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <span className="text-[11px] text-zinc-500 font-mono hidden sm:inline">
             Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
           </span>
@@ -137,179 +136,153 @@ export default function AdminAnalyticsPage() {
             type="button"
             onClick={() => fetchStats(true)}
             disabled={refreshing}
-            className="px-3 py-1.5 rounded-xl bg-[#14141c] hover:bg-[#1e1e28] border border-[#2b2b3a] text-xs font-bold text-zinc-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-4 py-2.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-white/[0.08] text-xs font-bold text-zinc-300 hover:text-white transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#FF5500]' : ''}`} />
-            <span>{refreshing ? 'Refreshing...' : 'Live Refresh'}</span>
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#FFE600]' : ''}`} />
+            <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
           </button>
         </div>
       </div>
 
-      {/* ================= 1. LIVE ACTIVE VISITORS PULSE BANNER ================= */}
-      <div className="relative overflow-hidden rounded-3xl p-5 sm:p-7 bg-gradient-to-br from-[#0c0c14] via-[#101018] to-[#14101e] border border-[#262638] shadow-2xl">
-        <div className="absolute right-0 top-0 -mt-10 -mr-10 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute left-1/3 bottom-0 -mb-10 w-48 h-48 bg-[#FF5500]/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          {/* Real-time pulse counter */}
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-xs font-black uppercase tracking-wider">
-              <span className="relative flex h-2.5 w-2.5">
+      {/* ================= 1. 4-CARD CREATOR CORE LIVE KPI ROW ================= */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#16140A] to-[#111111] border border-[#FFE600]/25">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-zinc-300 uppercase tracking-[0.14em]">Live Online</span>
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+              <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              <span>Real-Time Live Radar</span>
-            </div>
-
-            <div className="flex items-baseline gap-3">
-              <span className="text-4xl sm:text-5xl font-black font-mono text-white tracking-tight">
-                {data?.liveVisitorsCount ?? 0}
-              </span>
-              <span className="text-base sm:text-lg font-bold text-zinc-300">
-                {(data?.liveVisitorsCount ?? 0) === 1 ? 'Customer Online Right Now' : 'Customers Online Right Now'}
-              </span>
-            </div>
-
-            <p className="text-xs text-zinc-400 max-w-lg">
-              Live customer sessions active within the last 3 minutes. Store administrator visits are automatically filtered out.
-            </p>
+              Live
+            </span>
           </div>
-
-          {/* Quick Real-Time Metrics Highlights */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full lg:w-auto shrink-0">
-            <div className="p-3 rounded-2xl bg-black/60 border border-zinc-800/80 text-center space-y-0.5">
-              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Today Visitors</span>
-              <div className="text-lg font-black font-mono text-white">{data?.today.visitors ?? 0}</div>
-              <span className="text-[10px] text-zinc-500 font-medium">Unique humans</span>
-            </div>
-
-            <div className="p-3 rounded-2xl bg-black/60 border border-zinc-800/80 text-center space-y-0.5">
-              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Today Views</span>
-              <div className="text-lg font-black font-mono text-white">{data?.today.pageviews ?? 0}</div>
-              <span className="text-[10px] text-zinc-500 font-medium">Page hits</span>
-            </div>
-
-            <div className="p-3 rounded-2xl bg-black/60 border border-zinc-800/80 text-center space-y-0.5">
-              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Today Orders</span>
-              <div className="text-lg font-black font-mono text-emerald-400">{data?.today.orders ?? 0}</div>
-              <span className="text-[10px] text-zinc-500 font-medium">Placed today</span>
-            </div>
-
-            <div className="p-3 rounded-2xl bg-black/60 border border-zinc-800/80 text-center space-y-0.5">
-              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Conversion %</span>
-              <div className="text-lg font-black font-mono text-[#FF5500]">{data?.today.conversionRate ?? 0}%</div>
-              <span className="text-[10px] text-zinc-500 font-medium">Orders / Visitor</span>
-            </div>
+          <div className="mt-3 font-display text-3xl font-extrabold text-[#FFE600] tracking-tight">
+            <AnimatedNumber value={data?.liveVisitorsCount ?? 0} />
           </div>
+          <p className="text-[11px] text-zinc-400 mt-1">Active in last 3 minutes</p>
         </div>
 
-        {/* Live Active Customers Current Locations & Real-Time Actions */}
-        {data && data.liveSessions.length > 0 && (
-          <div className="mt-5 pt-4 border-t border-white/10 space-y-3">
-            <div className="flex items-center justify-between text-[11px] font-bold text-zinc-400">
-              <span className="uppercase tracking-wider flex items-center gap-1.5 text-emerald-400">
-                <Eye className="w-3.5 h-3.5" />
-                <span>Live Active Customer Radar ({data.liveSessions.length} Online Now):</span>
-              </span>
-              <span className="text-zinc-500 font-normal">Real-time page, checkout &amp; product card tracking</span>
-            </div>
+        <div className="p-5 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.14em]">Today Visitors</span>
+            <Users className="w-4 h-4 text-zinc-400" />
+          </div>
+          <div className="mt-3 font-display text-3xl font-extrabold text-white tracking-tight">
+            <AnimatedNumber value={data?.today.visitors ?? 0} />
+          </div>
+          <p className="text-[11px] text-zinc-500 mt-1">Unique human sessions</p>
+        </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {data.liveSessions.map((s, idx) => {
-                const act = s.currentActivity || 'browsing';
-                const isCheckout = act === 'checkout';
-                const isProduct = act === 'product_modal';
-                const isCart = act === 'cart_drawer';
-                const isInvoice = act === 'invoice_pay';
-                const isSuccess = act === 'order_success';
+        <div className="p-5 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.14em]">Today Views</span>
+            <Eye className="w-4 h-4 text-cyan-400" />
+          </div>
+          <div className="mt-3 font-display text-3xl font-extrabold text-cyan-400 tracking-tight">
+            <AnimatedNumber value={data?.today.pageviews ?? 0} />
+          </div>
+          <p className="text-[11px] text-zinc-500 mt-1">Total page hits today</p>
+        </div>
 
-                let cardBg = 'bg-black/60 border-zinc-800';
-                let tagBg = 'bg-zinc-800/80 text-zinc-300 border-zinc-700/50';
-                let Icon = Compass;
-                let activityLabel = 'Browsing Catalog';
+        <div className="p-5 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.14em]">Today Orders</span>
+            <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#FFE600]/15 text-[#FFE600] font-bold">
+              <AnimatedNumber value={data?.today.conversionRate ?? 0} suffix="% conv" formatLocale={false} />
+            </span>
+          </div>
+          <div className="mt-3 font-display text-3xl font-extrabold text-white tracking-tight">
+            <AnimatedNumber value={data?.today.orders ?? 0} />
+          </div>
+          <p className="text-[11px] text-zinc-500 mt-1">Orders placed today</p>
+        </div>
+      </div>
 
-                if (isCheckout) {
-                  cardBg = 'bg-rose-950/20 border-rose-500/40 shadow-rose-950/20';
-                  tagBg = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
-                  Icon = CreditCard;
-                  activityLabel = 'On Checkout Modal';
-                } else if (isProduct) {
-                  cardBg = 'bg-purple-950/20 border-purple-500/40 shadow-purple-950/20';
-                  tagBg = 'bg-purple-500/20 text-purple-300 border-purple-500/40';
-                  Icon = Package;
-                  activityLabel = 'Viewing Product Card';
-                } else if (isCart) {
-                  cardBg = 'bg-blue-950/20 border-blue-500/40 shadow-blue-950/20';
-                  tagBg = 'bg-blue-500/20 text-blue-300 border-blue-500/40';
-                  Icon = ShoppingCart;
-                  activityLabel = 'In Cart Drawer';
-                } else if (isInvoice) {
-                  cardBg = 'bg-amber-950/20 border-amber-500/40 shadow-amber-950/20';
-                  tagBg = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-                  Icon = Receipt;
-                  activityLabel = 'Paying Invoice';
-                } else if (isSuccess) {
-                  cardBg = 'bg-emerald-950/20 border-emerald-500/40 shadow-emerald-950/20';
-                  tagBg = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-                  Icon = CheckCircle2;
-                  activityLabel = 'Order Placed';
-                }
+      {/* ================= LIVE ACTIVE CUSTOMER RADAR ================= */}
+      {data && data.liveSessions.length > 0 && (
+        <div className="rounded-2xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-5 space-y-4">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-display font-bold text-white flex items-center gap-2">
+              <Eye className="w-4 h-4 text-[#FFE600]" />
+              <span>Live Customer Radar ({data.liveSessions.length} Online)</span>
+            </span>
+            <span className="text-[11px] text-zinc-500">Real-time activity</span>
+          </div>
 
-                return (
-                  <div
-                    key={s.sessionId || idx}
-                    className={`p-3 rounded-2xl border text-xs flex flex-col justify-between gap-2.5 shadow-md transition ${cardBg}`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase tracking-wider ${tagBg}`}>
-                        <Icon className="w-3 h-3 shrink-0" />
-                        <span>{activityLabel}</span>
-                      </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {data.liveSessions.map((s, idx) => {
+              const act = s.currentActivity || 'browsing';
+              let Icon = Compass;
+              let activityLabel = 'Browsing Catalog';
+              let pillClass = 'bg-white/[0.06] text-zinc-300';
 
-                      <div className="flex items-center gap-1.5 text-zinc-400 text-[10px]">
-                        {s.deviceType === 'mobile' ? (
-                          <span title="Mobile Device" className="inline-flex items-center gap-1">
-                            <Smartphone className="w-3 h-3" /> Mobile
-                          </span>
-                        ) : s.deviceType === 'tablet' ? (
-                          <span title="Tablet Device" className="inline-flex items-center gap-1">
-                            <Tablet className="w-3 h-3" /> Tablet
-                          </span>
-                        ) : (
-                          <span title="Desktop Computer" className="inline-flex items-center gap-1">
-                            <Monitor className="w-3 h-3" /> Desktop
-                          </span>
-                        )}
-                      </div>
-                    </div>
+              if (act === 'checkout') {
+                Icon = CreditCard;
+                activityLabel = 'Checkout';
+                pillClass = 'bg-[#FFE600]/15 text-[#FFE600]';
+              } else if (act === 'product_modal') {
+                Icon = Package;
+                activityLabel = 'Viewing Product';
+                pillClass = 'bg-cyan-500/15 text-cyan-300';
+              } else if (act === 'cart_drawer') {
+                Icon = ShoppingCart;
+                activityLabel = 'In Cart';
+                pillClass = 'bg-blue-500/15 text-blue-300';
+              } else if (act === 'invoice_pay') {
+                Icon = Receipt;
+                activityLabel = 'Paying Invoice';
+                pillClass = 'bg-amber-500/15 text-amber-300';
+              } else if (act === 'order_success') {
+                Icon = CheckCircle2;
+                activityLabel = 'Order Placed';
+                pillClass = 'bg-emerald-500/15 text-emerald-300';
+              }
 
-                    <div className="space-y-0.5">
-                      <div className="font-bold text-white text-xs truncate" title={s.activityDetails || s.lastPath}>
-                        {s.activityDetails || (s.lastPath === '/' ? 'Store Catalog' : s.lastPath)}
-                      </div>
-                      <div className="flex items-center justify-between text-[10px] text-zinc-500">
-                        <span className="font-mono truncate max-w-[140px] text-zinc-400">
-                          {s.lastPath}
-                        </span>
-                        <span className="text-emerald-400 font-mono font-bold flex items-center gap-1 shrink-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                          {s.secondsAgo < 60 ? `${s.secondsAgo}s ago` : `${Math.floor(s.secondsAgo / 60)}m ago`}
-                        </span>
-                      </div>
+              return (
+                <div
+                  key={s.sessionId || idx}
+                  className="p-3.5 rounded-xl bg-[#161616] border border-white/[0.06] text-xs flex flex-col justify-between gap-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${pillClass}`}>
+                      <Icon className="w-3 h-3 shrink-0" />
+                      <span>{activityLabel}</span>
+                    </span>
+
+                    <div className="text-zinc-400 text-[10px] inline-flex items-center gap-1">
+                      {s.deviceType === 'mobile' ? (
+                        <><Smartphone className="w-3 h-3" /> Mobile</>
+                      ) : s.deviceType === 'tablet' ? (
+                        <><Tablet className="w-3 h-3" /> Tablet</>
+                      ) : (
+                        <><Monitor className="w-3 h-3" /> Desktop</>
+                      )}
                     </div>
                   </div>
-                );
-              })}
-            </div>
+
+                  <div>
+                    <div className="font-bold text-white text-xs truncate">
+                      {s.activityDetails || (s.lastPath === '/' ? 'Store Catalog' : s.lastPath)}
+                    </div>
+                    <div className="flex items-center justify-between text-[10px] text-zinc-500 mt-1">
+                      <span className="font-mono truncate max-w-[140px]">{s.lastPath}</span>
+                      <span className="text-emerald-400 font-mono font-bold">
+                        {s.secondsAgo < 60 ? `${s.secondsAgo}s ago` : `${Math.floor(s.secondsAgo / 60)}m ago`}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* ================= 2. PERIOD STATS TABS & CARDS ================= */}
       <div className="space-y-4">
-        {/* Period Selector Tabs */}
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[#0e0e14] border border-[#22222c]">
+          <div className="flex flex-wrap items-center gap-2">
             {(
               [
                 { key: 'today', label: 'Today' },
@@ -322,11 +295,14 @@ export default function AdminAnalyticsPage() {
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => setSelectedPeriod(tab.key)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                onClick={() => {
+                  playAdminSound('click');
+                  setSelectedPeriod(tab.key);
+                }}
+                className={`px-4 py-2 rounded-full text-xs font-bold transition cursor-pointer ${
                   selectedPeriod === tab.key
-                    ? 'bg-[#FF5500] text-white shadow-md shadow-orange-500/20'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                    ? 'bg-[#FFE600] text-black shadow-md shadow-[#FFE600]/20'
+                    : 'bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] text-zinc-300 hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -334,24 +310,24 @@ export default function AdminAnalyticsPage() {
             ))}
           </div>
 
-          <span className="text-xs text-zinc-400 font-medium">
-            Showing traffic metrics for:{' '}
+          <span className="text-xs text-zinc-400">
+            Showing:{' '}
             <strong className="text-white capitalize">{selectedPeriod.replace(/([A-Z])/g, ' $1')}</strong>
           </span>
         </div>
 
         {/* 5 Main Summary Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           {/* Unique Visitors */}
-          <div className="p-4 rounded-2xl bg-[#0c0c12] border border-[#20202c] space-y-2">
+          <div className="p-4 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-2 hover:border-white/20 transition">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-zinc-400 font-bold uppercase tracking-wider">Unique Visitors</span>
-              <div className="w-7 h-7 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center">
+              <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-[0.14em]">Unique Visitors</span>
+              <div className="w-7 h-7 rounded-full bg-white/[0.06] text-[#FFE600] flex items-center justify-center">
                 <Users className="w-3.5 h-3.5" />
               </div>
             </div>
-            <div className="text-2xl font-black font-mono text-white">
-              {currentPeriodStats.visitors.toLocaleString()}
+            <div className="font-display text-2xl font-extrabold text-white">
+              <AnimatedNumber value={currentPeriodStats.visitors} />
             </div>
             {selectedPeriod === 'today' && visitorDiffPercent !== null && (
               <div className="flex items-center gap-1 text-[11px] font-semibold">
@@ -374,15 +350,15 @@ export default function AdminAnalyticsPage() {
           </div>
 
           {/* Page Views */}
-          <div className="p-4 rounded-2xl bg-[#0c0c12] border border-[#20202c] space-y-2">
+          <div className="p-4 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-2 hover:border-white/20 transition">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-zinc-400 font-bold uppercase tracking-wider">Total Page Views</span>
-              <div className="w-7 h-7 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center">
+              <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-[0.14em]">Page Views</span>
+              <div className="w-7 h-7 rounded-full bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
                 <Eye className="w-3.5 h-3.5" />
               </div>
             </div>
-            <div className="text-2xl font-black font-mono text-white">
-              {currentPeriodStats.pageviews.toLocaleString()}
+            <div className="font-display text-2xl font-extrabold text-white">
+              <AnimatedNumber value={currentPeriodStats.pageviews} />
             </div>
             <p className="text-[10px] text-zinc-500">
               Avg {currentPeriodStats.visitors > 0 ? (currentPeriodStats.pageviews / currentPeriodStats.visitors).toFixed(1) : 0} pages / visitor
@@ -390,163 +366,130 @@ export default function AdminAnalyticsPage() {
           </div>
 
           {/* Orders Placed */}
-          <div className="p-4 rounded-2xl bg-[#0c0c12] border border-[#20202c] space-y-2">
+          <div className="p-4 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-2 hover:border-white/20 transition">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-zinc-400 font-bold uppercase tracking-wider">Orders Placed</span>
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-[0.14em]">Orders Placed</span>
+              <div className="w-7 h-7 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
                 <ShoppingBag className="w-3.5 h-3.5" />
               </div>
             </div>
-            <div className="text-2xl font-black font-mono text-emerald-400">
-              {currentPeriodStats.orders.toLocaleString()}
+            <div className="font-display text-2xl font-extrabold text-emerald-400">
+              <AnimatedNumber value={currentPeriodStats.orders} />
             </div>
             <p className="text-[10px] text-zinc-500">Confirmed store orders</p>
           </div>
 
           {/* Conversion Rate */}
-          <div className="p-4 rounded-2xl bg-[#0c0c12] border border-[#20202c] space-y-2">
+          <div className="p-4 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-2 hover:border-[#FFE600]/30 transition">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-zinc-400 font-bold uppercase tracking-wider">Conversion Rate</span>
-              <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <span className="text-[10px] text-zinc-400 font-bold uppercase tracking-[0.14em]">Conversion</span>
+              <div className="w-7 h-7 rounded-full bg-[#FFE600]/10 text-[#FFE600] flex items-center justify-center">
                 <Percent className="w-3.5 h-3.5" />
               </div>
             </div>
-            <div className="text-2xl font-black font-mono text-[#FF5500]">
-              {currentPeriodStats.conversionRate}%
+            <div className="font-display text-2xl font-extrabold text-[#FFE600]">
+              <AnimatedNumber value={currentPeriodStats.conversionRate} suffix="%" formatLocale={false} />
             </div>
             <p className="text-[10px] text-zinc-500">Orders ÷ Unique Visitors</p>
           </div>
 
           {/* Revenue Generated */}
-          <div className="p-4 rounded-2xl bg-[#0c0c12] border border-[#20202c] space-y-2">
+          <div className="p-4 rounded-3xl bg-gradient-to-br from-[#16140A] to-[#111111] border border-[#FFE600]/25 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-zinc-400 font-bold uppercase tracking-wider">Period Revenue</span>
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <span className="text-[10px] text-zinc-300 font-bold uppercase tracking-[0.14em]">Period Revenue</span>
+              <div className="w-7 h-7 rounded-full bg-[#FFE600]/15 text-[#FFE600] flex items-center justify-center">
                 <TrendingUp className="w-3.5 h-3.5" />
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-black font-mono text-white truncate">
-              Rs {currentPeriodStats.revenuePKR.toLocaleString()}
+            <div className="font-display text-xl sm:text-2xl font-extrabold text-[#FFE600] truncate">
+              <AnimatedNumber value={currentPeriodStats.revenuePKR} prefix="Rs " />
             </div>
-            <p className="text-[10px] text-zinc-500">Total deal value in period</p>
+            <p className="text-[10px] text-zinc-400">Total deal value in period</p>
           </div>
         </div>
       </div>
 
       {/* ================= 3. 30-DAY DAILY TRAFFIC & ORDER TRENDS VISUALIZER ================= */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-[#0c0c12] border border-[#20202c] space-y-4">
+      <div className="p-5 sm:p-6 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#FF5500]" />
-              <span>Daily Visitors &amp; Orders History (Last 30 Days)</span>
+            <h2 className="font-display text-lg font-extrabold text-white flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#FFE600]" />
+              <span>Daily Visitors &amp; Orders (Last 30 Days)</span>
             </h2>
             <p className="text-xs text-zinc-400">
-              Day-by-day comparison of unique website visitors vs completed store orders.
+              Hover any day pill to inspect visitors, page views, orders, and conversion.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-4 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-blue-500/80" />
-              <span className="text-zinc-300 font-medium">Unique Visitors</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FFE600]" />
+              <span className="text-zinc-300 font-semibold">Visitors</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-emerald-500" />
-              <span className="text-zinc-300 font-medium">Orders Placed</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
+              <span className="text-zinc-300 font-semibold">Orders</span>
             </div>
           </div>
         </div>
 
-        {/* Bar Visualizer */}
+        {/* Smooth Interactive SVG Area Curve Graph */}
         {data && data.dailyTrends.length > 0 && (
-          <div className="pt-4">
-            <div className="h-44 flex items-end gap-1.5 sm:gap-2 overflow-x-auto pb-2 border-b border-zinc-800">
-              {data.dailyTrends.map((d, idx) => {
-                const visitorHeight = Math.max(8, Math.round((d.visitors / maxDailyVisitors) * 100));
-                const orderHeight = Math.max(4, Math.round((d.orders / Math.max(1, d.visitors || 1)) * 100));
-                return (
-                  <div
-                    key={d.date || idx}
-                    className="flex-1 min-w-[28px] max-w-[42px] flex flex-col items-center gap-1 group relative h-full justify-end cursor-pointer"
-                  >
-                    {/* Tooltip on hover */}
-                    <div className="absolute bottom-full mb-2 hidden group-hover:flex flex-col p-2 bg-[#181824] border border-zinc-700 rounded-xl text-[10px] text-white whitespace-nowrap shadow-xl z-30 pointer-events-none">
-                      <span className="font-bold text-amber-300">{d.displayDate} ({d.date})</span>
-                      <span>👥 {d.visitors} Unique Visitors</span>
-                      <span>📄 {d.pageviews} Page Views</span>
-                      <span className="text-emerald-400 font-bold">🛒 {d.orders} Orders (Rs {d.revenuePKR.toLocaleString()})</span>
-                      <span className="text-[#FF5500] font-bold">🎯 {d.conversionRate}% Conversion</span>
-                    </div>
-
-                    <div className="w-full flex items-end justify-center gap-0.5 h-full">
-                      {/* Visitors bar */}
-                      <div
-                        style={{ height: `${visitorHeight}%` }}
-                        className={`w-full rounded-t transition-all ${
-                          d.visitors > 0
-                            ? 'bg-gradient-to-t from-blue-700 to-blue-500 hover:from-blue-600 hover:to-blue-400'
-                            : 'bg-zinc-800/40'
-                        }`}
-                      />
-                      {/* Orders bar */}
-                      {d.orders > 0 && (
-                        <div
-                          style={{ height: `${orderHeight}%` }}
-                          className="w-1.5 bg-emerald-400 rounded-t shadow-sm shadow-emerald-500/50"
-                        />
-                      )}
-                    </div>
-
-                    <span className="text-[9px] text-zinc-500 font-mono truncate w-full text-center">
-                      {d.displayDate.split(' ')[1]}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+          <div className="pt-2">
+            <SplineAreaChart
+              data={data.dailyTrends.map((d) => ({
+                label: d.displayDate.split(' ')[1] || d.displayDate,
+                subLabel: `${d.displayDate} (${d.date}) • ${d.conversionRate}% conv`,
+                primary: d.visitors,
+                secondary: d.orders,
+              }))}
+              primaryLabel="Visitors"
+              secondaryLabel="Orders"
+              height={230}
+            />
           </div>
         )}
 
         {/* Detailed 30-Day Table View */}
         <div className="pt-2">
-          <div className="max-h-64 overflow-y-auto custom-scrollbar border border-zinc-800/80 rounded-2xl">
+          <div className="max-h-64 overflow-y-auto custom-scrollbar border border-white/[0.08] rounded-2xl bg-white/[0.02]">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="sticky top-0 bg-[#12121c] border-b border-zinc-800 text-[10px] uppercase font-bold text-zinc-400 tracking-wider">
+              <thead className="sticky top-0 bg-[#111111]/95 backdrop-blur-md border-b border-white/[0.08] text-[10px] uppercase font-bold text-zinc-400 tracking-wider">
                 <tr>
-                  <th className="py-2.5 px-4">Date</th>
-                  <th className="py-2.5 px-4">Unique Visitors</th>
-                  <th className="py-2.5 px-4">Total Pageviews</th>
-                  <th className="py-2.5 px-4">Orders Placed</th>
-                  <th className="py-2.5 px-4">Conversion Rate</th>
-                  <th className="py-2.5 px-4 text-right">Revenue (PKR)</th>
+                  <th className="py-3 px-4">Date</th>
+                  <th className="py-3 px-4">Visitors</th>
+                  <th className="py-3 px-4">Views</th>
+                  <th className="py-3 px-4">Orders</th>
+                  <th className="py-3 px-4">Conv %</th>
+                  <th className="py-3 px-4 text-right">Revenue</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/60 font-mono">
+              <tbody className="divide-y divide-white/[0.05] font-mono">
                 {data &&
                   data.dailyTrends
                     .slice()
                     .reverse()
                     .map((row, idx) => (
-                      <tr key={idx} className="hover:bg-white/5 transition">
+                      <tr key={idx} className="hover:bg-white/[0.03] transition">
                         <td className="py-2.5 px-4 font-sans font-bold text-white">
                           {row.displayDate} <span className="text-zinc-500 font-normal">({row.date})</span>
                         </td>
-                        <td className="py-2.5 px-4 text-blue-400 font-bold">{row.visitors}</td>
+                        <td className="py-2.5 px-4 text-[#FFE600] font-bold">{row.visitors}</td>
                         <td className="py-2.5 px-4 text-zinc-300">{row.pageviews}</td>
-                        <td className="py-2.5 px-4 text-emerald-400 font-bold">{row.orders}</td>
+                        <td className="py-2.5 px-4 text-cyan-400 font-bold">{row.orders}</td>
                         <td className="py-2.5 px-4">
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               row.conversionRate > 0
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                                ? 'bg-[#FFE600]/15 text-[#FFE600]'
                                 : 'text-zinc-500'
                             }`}
                           >
                             {row.conversionRate}%
                           </span>
                         </td>
-                        <td className="py-2.5 px-4 text-right font-bold text-white">
+                        <td className="py-2.5 px-4 text-right font-display font-bold text-white">
                           Rs {row.revenuePKR.toLocaleString()}
                         </td>
                       </tr>
@@ -557,158 +500,170 @@ export default function AdminAnalyticsPage() {
         </div>
       </div>
 
-      {/* ================= 4. BREAKDOWN GRID: TOP PAGES, DEVICES, REFERRERS ================= */}
+      {/* ================= 4. BREAKDOWN GRID: TOP PAGES (2-COL CARDS) + DEVICES DONUT ================= */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Top Visited Pages & Products */}
-        <div className="p-5 rounded-3xl bg-[#0c0c12] border border-[#20202c] space-y-3 lg:col-span-2">
-          <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#FF5500]" />
-              <span>Top Visited Store Pages &amp; Tools</span>
+        {/* Top Visited Pages & Products (2-Column Bento Cards) */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-4 lg:col-span-2">
+          <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+            <h3 className="font-display text-base font-extrabold text-white flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#FFE600]" />
+              <span>Top Visited Pages &amp; Tools</span>
             </h3>
-            <span className="text-[10px] text-zinc-500 uppercase font-mono">Last 30 Days</span>
+            <span className="text-[10px] text-zinc-400 uppercase font-mono">Last 30 Days</span>
           </div>
 
-          <div className="space-y-2 max-h-72 overflow-y-auto custom-scrollbar pr-1">
-            {data && data.topPages.length > 0 ? (
-              data.topPages.map((page, idx) => {
+          {data && data.topPages.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto custom-scrollbar pr-1">
+              {data.topPages.map((page, idx) => {
                 const maxViews = data.topPages[0]?.views || 1;
                 const percent = Math.round((page.views / maxViews) * 100);
+                const friendlyName =
+                  page.path === '/'
+                    ? 'Storefront Home'
+                    : page.path === '/cart'
+                    ? 'Shopping Cart'
+                    : page.path === '/checkout'
+                    ? 'Checkout Page'
+                    : page.path === '/track-order'
+                    ? 'Track Order'
+                    : page.path;
+
                 return (
-                  <div key={idx} className="p-2.5 rounded-xl bg-black/50 border border-zinc-800/80 space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <Link
-                        href={page.path}
-                        target="_blank"
-                        className="font-mono text-white hover:text-emerald-400 font-semibold truncate max-w-[260px] sm:max-w-md inline-flex items-center gap-1"
-                      >
-                        <span className="truncate">{page.path}</span>
-                        <ExternalLink className="w-2.5 h-2.5 shrink-0 text-zinc-500" />
-                      </Link>
-                      <div className="flex items-center gap-3 font-mono shrink-0">
-                        <span className="text-zinc-400 text-[11px]">{page.visitors} visitors</span>
-                        <span className="text-emerald-400 font-bold text-xs">{page.views} views</span>
+                  <Link
+                    key={idx}
+                    href={page.path}
+                    target="_blank"
+                    className="p-4 rounded-2xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/[0.07] hover:border-[#FFE600]/35 transition flex flex-col justify-between gap-3 group"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-mono text-zinc-500 block truncate">
+                          #{idx + 1} &middot; {page.path}
+                        </span>
+                        <div className="font-display font-bold text-sm text-white group-hover:text-[#FFE600] transition truncate mt-0.5">
+                          {friendlyName}
+                        </div>
+                      </div>
+                      <ExternalLink className="w-3.5 h-3.5 text-zinc-500 group-hover:text-[#FFE600] shrink-0" />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-baseline justify-between">
+                        <span className="font-display text-xl font-extrabold text-[#FFE600]">
+                          <AnimatedNumber value={page.views} />{' '}
+                          <span className="text-[11px] font-sans font-semibold text-zinc-400">views</span>
+                        </span>
+                        <span className="text-[11px] font-mono text-zinc-400">
+                          {page.visitors} visitors
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                        <div
+                          style={{ width: `${percent}%` }}
+                          className="h-full bg-gradient-to-r from-[#FFE600] to-cyan-400 rounded-full transition-all duration-500"
+                        />
                       </div>
                     </div>
-
-                    <div className="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
-                      <div
-                        style={{ width: `${percent}%` }}
-                        className="h-full bg-gradient-to-r from-blue-500 to-emerald-400 rounded-full"
-                      />
-                    </div>
-                  </div>
+                  </Link>
                 );
-              })
-            ) : (
-              <div className="py-8 text-center text-xs text-zinc-500 italic">
-                No page visits recorded yet. Visits will automatically populate here as users browse the store.
-              </div>
-            )}
-          </div>
+              })}
+            </div>
+          ) : (
+            <div className="py-8 text-center text-xs text-zinc-500 italic">
+              No page visits recorded yet.
+            </div>
+          )}
         </div>
 
-        {/* Device & Platform Breakdown */}
-        <div className="p-5 rounded-3xl bg-[#0c0c12] border border-[#20202c] space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-blue-400" />
-              <span>Devices Breakdown</span>
+        {/* Device & Platform Breakdown (Animated Donut Ring Chart) */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] flex flex-col justify-between space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+            <h3 className="font-display text-base font-extrabold text-white flex items-center gap-2">
+              <Smartphone className="w-4 h-4 text-cyan-400" />
+              <span>Devices Split</span>
             </h3>
-            <span className="text-[10px] text-zinc-500 uppercase font-mono">Last 30 Days</span>
+            <span className="text-[10px] text-zinc-400 uppercase font-mono">Last 30 Days</span>
           </div>
 
-          <div className="space-y-3">
-            {data && data.deviceBreakdown.length > 0 ? (
-              data.deviceBreakdown.map((dev, idx) => (
-                <div key={idx} className="p-3 rounded-2xl bg-black/60 border border-zinc-800/80 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2 font-bold text-white capitalize">
-                      {dev.device === 'mobile' ? (
-                        <Smartphone className="w-4 h-4 text-emerald-400" />
-                      ) : dev.device === 'tablet' ? (
-                        <Tablet className="w-4 h-4 text-purple-400" />
-                      ) : (
-                        <Monitor className="w-4 h-4 text-blue-400" />
-                      )}
-                      <span>{dev.device}</span>
-                    </div>
-                    <span className="font-mono font-bold text-white">{dev.percentage}%</span>
-                  </div>
-
-                  <div className="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-                    <div
-                      style={{ width: `${dev.percentage}%` }}
-                      className={`h-full rounded-full ${
-                        dev.device === 'mobile'
-                          ? 'bg-emerald-400'
-                          : dev.device === 'tablet'
-                          ? 'bg-purple-400'
-                          : 'bg-blue-400'
-                      }`}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between text-[10px] text-zinc-500 font-mono">
-                    <span>{dev.visitors} visitors</span>
-                    <span>{dev.views} pageviews</span>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="py-8 text-center text-xs text-zinc-500 italic">
-                Awaiting device detection data...
-              </div>
-            )}
-          </div>
+          {data && data.deviceBreakdown.length > 0 ? (
+            <DonutRingChart
+              centerValue={data.deviceBreakdown.reduce((s, d) => s + d.visitors, 0)}
+              centerLabel="Visitors"
+              slices={data.deviceBreakdown.map((dev) => ({
+                label: `${dev.device.charAt(0).toUpperCase() + dev.device.slice(1)} (${dev.percentage}%)`,
+                value: dev.visitors,
+                color:
+                  dev.device === 'mobile'
+                    ? '#10B981'
+                    : dev.device === 'tablet'
+                    ? '#22D3EE'
+                    : '#FFE600',
+              }))}
+            />
+          ) : (
+            <div className="py-8 text-center text-xs text-zinc-500 italic">
+              Awaiting device detection data...
+            </div>
+          )}
         </div>
       </div>
 
-      {/* ================= 5. RECENT VISITOR STREAM FEED ================= */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-[#0c0c12] border border-[#20202c] space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+      {/* ================= 5. RECENT VISITOR STREAM FEED (2-COL LIVE CARDS) ================= */}
+      <div className="p-5 sm:p-6 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
           <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-amber-400" />
+            <h3 className="font-display text-base font-extrabold text-white flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#FFE600]" />
               <span>Recent Customer Browsing Feed</span>
             </h3>
             <p className="text-[11px] text-zinc-400">
-              Live chronological stream of pages viewed by store customers.
+              Live stream of customer page visits.
             </p>
           </div>
-          <span className="text-[10px] text-zinc-500 font-mono uppercase">Latest 20 Events</span>
+          <span className="px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-[10px] text-zinc-300 font-mono uppercase">
+            Latest 20
+          </span>
         </div>
 
-        <div className="divide-y divide-zinc-800/60 max-h-72 overflow-y-auto custom-scrollbar">
-          {data && data.recentPageviews.length > 0 ? (
-            data.recentPageviews.map((item, idx) => (
-              <div key={idx} className="py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-white/5 px-2 rounded-lg transition">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {item.deviceType === 'mobile' ? (
-                    <Smartphone className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                  ) : (
-                    <Monitor className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                  )}
+        {data && data.recentPageviews.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto custom-scrollbar pr-1">
+            {data.recentPageviews.map((item, idx) => (
+              <div
+                key={idx}
+                className="p-3.5 rounded-2xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/[0.06] flex items-center justify-between gap-3 text-xs transition"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-8 h-8 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0 text-[#FFE600]">
+                    {item.deviceType === 'mobile' ? (
+                      <Smartphone className="w-3.5 h-3.5" />
+                    ) : (
+                      <Monitor className="w-3.5 h-3.5" />
+                    )}
+                  </div>
                   <div className="min-w-0">
-                    <span className="font-bold text-white truncate block">{item.path}</span>
-                    <span className="text-[10px] text-zinc-500 truncate block">
-                      {item.title || item.path} &bull; via {item.referrer || 'Direct'}
+                    <span className="font-display font-bold text-white truncate block">{item.path}</span>
+                    <span className="text-[10px] text-zinc-400 truncate block">
+                      via {item.referrer || 'Direct'}
                     </span>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0">
-                  <span className="text-[11px] text-emerald-400 font-mono font-bold block">{item.timeAgo}</span>
-                  <span className="text-[10px] text-zinc-500">{new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#FFE600]/10 text-[#FFE600] text-[10px] font-mono font-bold inline-block">
+                    {item.timeAgo}
+                  </span>
+                  <span className="text-[10px] text-zinc-400 block mt-0.5">
+                    {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
                 </div>
               </div>
-            ))
-          ) : (
-            <div className="py-8 text-center text-xs text-zinc-500 italic">
-              No recent page hits recorded yet. As visitors open the website, their live stream will appear here.
-            </div>
-          )}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="py-8 text-center text-xs text-zinc-500 italic">
+            No recent page hits recorded yet.
+          </div>
+        )}
       </div>
     </div>
   );

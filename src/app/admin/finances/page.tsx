@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { Order } from '@/lib/types';
+import { AnimatedNumber } from '@/components/admin/AnimatedNumber';
+import { SplineAreaChart } from '@/components/admin/AdminCharts';
+import { playAdminSound } from '@/lib/adminSound';
 import {
   Wallet,
   TrendingUp,
@@ -62,6 +65,15 @@ export default function AdminFinancesPage() {
   const now = new Date();
   const defaultYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const [customYearMonth, setCustomYearMonth] = useState<string>(defaultYearMonth);
+
+  const isFirstFilterRef = useRef(true);
+  useEffect(() => {
+    if (isFirstFilterRef.current) {
+      isFirstFilterRef.current = false;
+      return;
+    }
+    playAdminSound('tab');
+  }, [filterPeriod, customYearMonth]);
 
   // Local form state map for editable fields per order: [orderId]: { costPKR, vendorName, vendorPaymentStatus, vendorNotes }
   const [editStateMap, setEditStateMap] = useState<
@@ -456,55 +468,48 @@ export default function AdminFinancesPage() {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/30 flex items-center gap-1">
-              <Wallet className="w-3.5 h-3.5" />
-              <span>Financial Accounting</span>
-            </span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE600]/10 border border-[#FFE600]/25 text-[#FFE600] text-[10px] font-black uppercase tracking-[0.18em] mb-2.5">
+            <Wallet className="w-3 h-3" />
+            <span>Financial Accounting</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">
-            Finances &amp; Profit Management
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Finances &amp; Profit
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-zinc-400 max-w-2xl">
-            Input product supplier costs, auto-calculate real net profit, record vendor names, and manage vendor payment settlements.
+            Supplier costs, real net profit, and vendor settlements.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
           <button
             type="button"
-            onClick={handleSyncToSheet}
-            disabled={syncingSheet}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-semibold border border-emerald-500/40 transition cursor-pointer active:scale-95 disabled:opacity-50"
-            title="Sync all orders and profit formulas to Google Sheet"
+            onClick={() => fetchOrders()}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#161616] hover:bg-[#222222] text-zinc-300 hover:text-white text-xs font-bold border border-white/[0.08] transition cursor-pointer"
           >
-            <FileSpreadsheet className={`w-3.5 h-3.5 ${syncingSheet ? 'animate-spin' : ''}`} />
-            <span>{syncingSheet ? 'Syncing...' : syncSheetMsg || 'Sync to Google Sheet'}</span>
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#FFE600]' : ''}`} />
+            <span>Refresh</span>
           </button>
 
           <button
             type="button"
-            onClick={() => fetchOrders()}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#1C1C22] hover:bg-[#25252D] text-zinc-300 hover:text-white text-xs font-semibold border border-[#2D2D38] transition cursor-pointer"
+            onClick={handleSyncToSheet}
+            disabled={syncingSheet}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-extrabold shadow-lg shadow-[#FFE600]/20 transition cursor-pointer active:scale-95 disabled:opacity-50"
+            title="Sync all orders and profit formulas to Google Sheet"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#FF5500]' : ''}`} />
-            <span>Refresh Finances</span>
+            <FileSpreadsheet className={`w-3.5 h-3.5 ${syncingSheet ? 'animate-spin' : ''}`} />
+            <span>{syncingSheet ? 'Syncing...' : syncSheetMsg || 'Sync to Sheet'}</span>
           </button>
         </div>
       </div>
 
       {/* ================= TIME RANGE FILTER BAR ================= */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#0C0C0E] border border-[#222228] shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <Calendar className="w-4 h-4 text-emerald-400" />
-            <span>Accounting Time Period Filter</span>
-          </div>
-          <p className="text-[11px] text-zinc-400">
-            Audit finances for Lifetime, current month, or select any specific month.
-          </p>
+      <div className="p-4 rounded-2xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="flex items-center gap-2 text-xs font-bold text-white">
+          <Calendar className="w-4 h-4 text-[#FFE600]" />
+          <span>Period Filter</span>
         </div>
 
         {/* Time Tabs */}
@@ -513,10 +518,10 @@ export default function AdminFinancesPage() {
           <button
             type="button"
             onClick={() => setFilterPeriod('lifetime')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               filterPeriod === 'lifetime'
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/25'
-                : 'bg-[#161620] hover:bg-[#20202c] text-zinc-300 border border-[#2b2b3a]'
+                ? 'bg-[#FFE600] text-black shadow-md shadow-[#FFE600]/20'
+                : 'bg-[#181818] hover:bg-[#222222] text-zinc-300 border border-white/[0.08]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -527,10 +532,10 @@ export default function AdminFinancesPage() {
           <button
             type="button"
             onClick={() => setFilterPeriod('this_month')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               filterPeriod === 'this_month'
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/25'
-                : 'bg-[#161620] hover:bg-[#20202c] text-zinc-300 border border-[#2b2b3a]'
+                ? 'bg-[#FFE600] text-black shadow-md shadow-[#FFE600]/20'
+                : 'bg-[#181818] hover:bg-[#222222] text-zinc-300 border border-white/[0.08]'
             }`}
           >
             <CalendarDays className="w-3.5 h-3.5" />
@@ -541,10 +546,10 @@ export default function AdminFinancesPage() {
           <button
             type="button"
             onClick={() => setFilterPeriod('last_month')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               filterPeriod === 'last_month'
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/25'
-                : 'bg-[#161620] hover:bg-[#20202c] text-zinc-300 border border-[#2b2b3a]'
+                ? 'bg-[#FFE600] text-black shadow-md shadow-[#FFE600]/20'
+                : 'bg-[#181818] hover:bg-[#222222] text-zinc-300 border border-white/[0.08]'
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
@@ -561,17 +566,17 @@ export default function AdminFinancesPage() {
                   setFilterPeriod('custom_month');
                 }
               }}
-              className={`px-3 py-2 pr-8 rounded-xl text-xs font-bold transition cursor-pointer appearance-none ${
+              className={`px-4 py-2 pr-8 rounded-full text-xs font-bold transition cursor-pointer appearance-none ${
                 filterPeriod === 'custom_month'
-                  ? 'bg-emerald-600 text-white border border-emerald-500 shadow-md shadow-emerald-500/25'
-                  : 'bg-[#161620] hover:bg-[#20202c] text-zinc-300 border border-[#2b2b3a]'
+                  ? 'bg-[#FFE600] text-black border border-[#FFE600] shadow-md shadow-[#FFE600]/20'
+                  : 'bg-[#181818] hover:bg-[#222222] text-zinc-300 border border-white/[0.08]'
               }`}
             >
-              <option value="" disabled className="bg-[#101018] text-zinc-400">
+              <option value="" disabled className="bg-[#111111] text-zinc-400">
                 📅 Specific Month...
               </option>
               {availableMonths.map((m) => (
-                <option key={m.key} value={m.key} className="bg-[#101018] text-white">
+                <option key={m.key} value={m.key} className="bg-[#111111] text-white">
                   {m.label}
                 </option>
               ))}
@@ -586,16 +591,16 @@ export default function AdminFinancesPage() {
       {/* ================= 4 FINANCIAL KPI METRIC CARDS ================= */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Sales (Revenue) */}
-        <div className="p-5 rounded-2xl bg-[#0C0C0E] border border-[#222228] relative overflow-hidden transition hover:border-zinc-700">
+        <div className="p-5 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] relative overflow-hidden transition hover:border-white/20">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Total Sales</span>
-            <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400">
-              <ShoppingBag className="w-5 h-5" />
+            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.14em]">Total Sales</span>
+            <div className="p-2 rounded-full bg-white/[0.06] text-[#FFE600]">
+              <ShoppingBag className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-2xl font-black text-white">
-              Rs {totalSalesPKR.toLocaleString()}
+            <span className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+              <AnimatedNumber value={totalSalesPKR} prefix="Rs " />
             </span>
             <p className="text-[11px] text-zinc-500 mt-1 truncate">
               {filterPeriod === 'lifetime'
@@ -606,16 +611,16 @@ export default function AdminFinancesPage() {
         </div>
 
         {/* Total Cost of Goods */}
-        <div className="p-5 rounded-2xl bg-[#0C0C0E] border border-[#222228] relative overflow-hidden transition hover:border-zinc-700">
+        <div className="p-5 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] relative overflow-hidden transition hover:border-white/20">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Product Costs</span>
-            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400">
-              <DollarSign className="w-5 h-5" />
+            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.14em]">Product Costs</span>
+            <div className="p-2 rounded-full bg-cyan-500/10 text-cyan-400">
+              <DollarSign className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-2xl font-black text-amber-400">
-              Rs {totalCostPKR.toLocaleString()}
+            <span className="font-display text-2xl sm:text-3xl font-extrabold text-cyan-400">
+              <AnimatedNumber value={totalCostPKR} prefix="Rs " />
             </span>
             <p className="text-[11px] text-zinc-500 mt-1 truncate">
               {filterPeriod === 'lifetime'
@@ -626,34 +631,34 @@ export default function AdminFinancesPage() {
         </div>
 
         {/* Net Profit */}
-        <div className="p-5 rounded-2xl bg-[#0C0C0E] border-2 border-emerald-500/30 relative overflow-hidden transition hover:border-emerald-500/50 shadow-lg shadow-emerald-500/5">
+        <div className="p-5 rounded-3xl bg-gradient-to-br from-[#16140A] to-[#111111] border border-[#FFE600]/30 relative overflow-hidden transition hover:border-[#FFE600]/50 shadow-lg shadow-[#FFE600]/5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Net Profit</span>
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
-              <TrendingUp className="w-5 h-5" />
+            <span className="text-[11px] font-bold text-[#FFE600] uppercase tracking-[0.14em]">Net Profit</span>
+            <div className="p-2 rounded-full bg-[#FFE600]/15 text-[#FFE600]">
+              <TrendingUp className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between gap-2">
-            <span className={`text-2xl font-black ${netProfitPKR >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-              Rs {netProfitPKR.toLocaleString()}
+            <span className={`font-display text-2xl sm:text-3xl font-extrabold ${netProfitPKR >= 0 ? 'text-[#FFE600]' : 'text-red-400'}`}>
+              <AnimatedNumber value={netProfitPKR} prefix="Rs " />
             </span>
             {totalSalesPKR > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black border border-emerald-500/30">
-                {profitMarginPercent}% Margin
+              <span className="px-2.5 py-0.5 rounded-full bg-[#FFE600]/15 text-[#FFE600] text-[10px] font-black">
+                <AnimatedNumber value={profitMarginPercent} suffix="% Margin" formatLocale={false} />
               </span>
             )}
           </div>
-          <p className="text-[11px] text-zinc-500 mt-1 truncate">
+          <p className="text-[11px] text-zinc-400 mt-1 truncate">
             (Sales minus supplier costs)
           </p>
         </div>
 
         {/* Vendor Payables */}
-        <div className="p-5 rounded-2xl bg-[#0C0C0E] border border-[#222228] relative overflow-hidden transition hover:border-zinc-700">
+        <div className="p-5 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] relative overflow-hidden transition hover:border-white/20">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Vendor Status</span>
-            <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400">
-              <Wallet className="w-5 h-5" />
+            <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-[0.14em]">Vendor Status</span>
+            <div className="p-2 rounded-full bg-white/[0.06] text-zinc-300">
+              <Wallet className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 space-y-1">
@@ -673,16 +678,57 @@ export default function AdminFinancesPage() {
         </div>
       </div>
 
+      {/* ================= SALES VS NET PROFIT CURVE GRAPH ================= */}
+      {filteredOrders.length > 0 && (
+        <div className="p-5 sm:p-6 rounded-3xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-lg font-extrabold text-white">
+                Sales vs Net Profit Trend
+              </h3>
+              <p className="text-xs text-zinc-400">
+                Order-by-order revenue and profit curve ({activePeriodName})
+              </p>
+            </div>
+            <div className="flex items-center gap-4 text-[11px] font-bold">
+              <span className="flex items-center gap-1.5 text-[#FFE600]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FFE600]" /> Sale Value
+              </span>
+              <span className="flex items-center gap-1.5 text-cyan-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" /> Net Profit
+              </span>
+            </div>
+          </div>
+          <SplineAreaChart
+            data={[...filteredOrders]
+              .filter((o) => o.status !== 'cancelled')
+              .slice(0, 20)
+              .reverse()
+              .map((o) => ({
+                label: o.id,
+                subLabel: `${o.id} • ${o.customerName}`,
+                primary: o.totalPKR || 0,
+                secondary: Math.max(0, (o.totalPKR || 0) - (o.costPKR || 0)),
+              }))}
+            primaryLabel="Sale"
+            secondaryLabel="Net Profit"
+            primaryPrefix="Rs "
+            secondaryPrefix="Rs "
+            height={210}
+          />
+        </div>
+      )}
+
       {/* ================= SEARCH & VENDOR STATUS FILTER ================= */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by Order ID (#2506), Customer, Vendor Name, or Tool..."
-            className="w-full pl-10 pr-9 py-2.5 bg-black border border-[#222228] focus:border-emerald-500 rounded-xl text-white text-xs placeholder-zinc-500 focus:outline-none"
+            className="w-full pl-10 pr-9 py-2.5 bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] focus:border-[#FFE600] rounded-full text-white text-xs placeholder-zinc-500 focus:outline-none"
           />
           {search && (
             <button
@@ -705,7 +751,7 @@ export default function AdminFinancesPage() {
                 className={`px-3 py-2 rounded-xl text-xs font-bold capitalize transition cursor-pointer shrink-0 ${
                   vendorFilter === vf
                     ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'bg-[#0C0C0E] text-zinc-400 hover:text-white border border-[#222228]'
+                    : 'bg-[#111111] text-zinc-400 hover:text-white border border-white/[0.08]'
                 }`}
               >
                 {vf === 'all' ? 'All Orders' : vf === 'unpaid' ? '⚠️ Unpaid to Vendor' : '✓ Paid to Vendor'}
@@ -746,7 +792,7 @@ export default function AdminFinancesPage() {
       </div>
 
       {/* Active Filter Pill */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2 rounded-xl bg-[#08080A] border border-[#1C1C24] text-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2 rounded-xl bg-[#080808] border border-white/[0.08] text-xs">
         <span className="text-zinc-400 flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
           <span>Viewing:</span>
@@ -778,7 +824,7 @@ export default function AdminFinancesPage() {
       {loading ? (
         <div className="py-24 text-center text-xs text-zinc-500">Loading order finances...</div>
       ) : filteredOrders.length === 0 ? (
-        <div className="py-20 text-center bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-3">
+        <div className="py-20 text-center bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-3">
           <div className="w-12 h-12 rounded-xl bg-zinc-800 text-zinc-400 flex items-center justify-center mx-auto mb-2">
             <Wallet className="w-6 h-6" />
           </div>
@@ -793,7 +839,7 @@ export default function AdminFinancesPage() {
               <button
                 type="button"
                 onClick={() => setFilterPeriod('lifetime')}
-                className="px-4 py-2 rounded-xl bg-[#161622] hover:bg-[#20202c] text-white text-xs font-bold border border-[#2a2a38] transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#161616] hover:bg-[#222222] text-white text-xs font-bold border border-white/[0.12] transition cursor-pointer"
               >
                 Show All-Time
               </button>
@@ -801,22 +847,22 @@ export default function AdminFinancesPage() {
           )}
         </div>
       ) : viewMode === 'table' ? (
-        /* ================= HIGH-DENSITY ACCOUNTING LEDGER TABLE ================= */
-        <div className="bg-[#0C0C10] border border-[#1E1E28] rounded-2xl overflow-hidden shadow-2xl">
+        /* ================= PREMIUM GLASS ACCOUNTING LEDGER ================= */
+        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] rounded-3xl overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.06)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#1E1E28] bg-[#08080C]/80 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                  <th className="py-3.5 px-4">Order ID & Date</th>
-                  <th className="py-3.5 px-4">Tool(s) Sold</th>
-                  <th className="py-3.5 px-4">Sale Value</th>
+                <tr className="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                  <th className="py-3.5 px-5">Order &amp; Date</th>
+                  <th className="py-3.5 px-4">Tools</th>
+                  <th className="py-3.5 px-4">Sale</th>
                   <th className="py-3.5 px-4">Supplier Cost</th>
                   <th className="py-3.5 px-4">Net Profit</th>
-                  <th className="py-3.5 px-4">Vendor & Status</th>
-                  <th className="py-3.5 px-4 text-right">Action</th>
+                  <th className="py-3.5 px-4">Vendor</th>
+                  <th className="py-3.5 px-5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1A1A24]">
+              <tbody className="divide-y divide-white/[0.05]">
                 {filteredOrders.map((order) => {
                   const form = editStateMap[order.id] || {
                     costPKR: '',
@@ -839,35 +885,35 @@ export default function AdminFinancesPage() {
                     : 'Recent';
 
                   return (
-                    <tr key={order.id} className="hover:bg-[#14141E]/80 transition-colors">
+                    <tr key={order.id} className="hover:bg-white/[0.035] transition-colors">
                       {/* Order ID & Customer */}
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="font-mono font-black text-white text-sm">
+                      <td className="py-3.5 px-5 whitespace-nowrap">
+                        <div className="font-display font-bold text-white text-sm">
                           {order.id}
                         </div>
-                        <div className="text-[11px] text-zinc-500 mt-0.5">
-                          {formattedDate} &bull; <span className="text-zinc-300 font-medium">{order.customerName}</span>
+                        <div className="text-[11px] text-zinc-400 mt-0.5">
+                          {formattedDate} &middot; <span className="text-zinc-200 font-medium">{order.customerName}</span>
                         </div>
                       </td>
 
                       {/* Tool / Item */}
-                      <td className="py-3 px-4 max-w-[200px]">
-                        <div className="font-medium text-white truncate text-xs">
-                          {order.items.map((i) => `${i.title} (x${i.quantity})`).join(', ')}
+                      <td className="py-3.5 px-4 max-w-[200px]">
+                        <div className="font-medium text-zinc-200 truncate text-xs">
+                          {order.items.map((i) => `${i.title} ×${i.quantity}`).join(', ')}
                         </div>
                       </td>
 
                       {/* Sale Value */}
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="font-mono font-bold text-white text-xs">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span className="font-display font-bold text-white text-sm">
                           Rs {order.totalPKR.toLocaleString()}
                         </span>
                       </td>
 
                       {/* Supplier Cost Input */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="relative w-28">
-                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500 font-bold">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500 font-bold">
                             Rs
                           </span>
                           <input
@@ -876,19 +922,19 @@ export default function AdminFinancesPage() {
                             placeholder="0"
                             value={form.costPKR}
                             onChange={(e) => handleFieldChange(order.id, 'costPKR', e.target.value)}
-                            className="w-full pl-7 pr-2 py-1.5 rounded-lg bg-black border border-[#2B2B3E] focus:border-amber-400 text-xs font-mono font-bold text-amber-400 focus:outline-none"
+                            className="w-full pl-8 pr-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] focus:border-[#FFE600] text-xs font-mono font-bold text-[#FFE600] focus:outline-none"
                           />
                         </div>
                       </td>
 
                       {/* Net Profit & Margin */}
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5">
-                          <span className={`font-mono font-black text-xs ${liveProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <span className={`font-display font-bold text-sm ${liveProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                             {liveProfit >= 0 ? `+Rs ${liveProfit.toLocaleString()}` : `-Rs ${Math.abs(liveProfit).toLocaleString()}`}
                           </span>
                           {order.totalPKR > 0 && (
-                            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${liveProfit >= 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}`}>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${liveProfit >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300'}`}>
                               {liveMargin}%
                             </span>
                           )}
@@ -903,7 +949,7 @@ export default function AdminFinancesPage() {
                             placeholder="Vendor Name"
                             value={form.vendorName}
                             onChange={(e) => handleFieldChange(order.id, 'vendorName', e.target.value)}
-                            className="w-28 px-2 py-1.5 rounded-lg bg-black border border-[#2B2B3E] focus:border-purple-400 text-xs text-white placeholder-zinc-600 focus:outline-none"
+                            className="w-28 px-3 py-1.5 rounded-full bg-[#161616] border border-white/[0.08] focus:border-[#FFE600] text-xs text-white placeholder-zinc-600 focus:outline-none"
                           />
                           <select
                             value={form.vendorPaymentStatus}
@@ -914,14 +960,14 @@ export default function AdminFinancesPage() {
                                 e.target.value as 'paid' | 'unpaid'
                               )
                             }
-                            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border focus:outline-none cursor-pointer ${
+                            className={`px-3 py-1.5 rounded-full text-[11px] font-bold border focus:outline-none cursor-pointer ${
                               form.vendorPaymentStatus === 'paid'
                                 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
                                 : 'bg-red-500/15 border-red-500/40 text-red-400'
                             }`}
                           >
-                            <option value="unpaid" className="bg-[#101018] text-red-400">Unpaid</option>
-                            <option value="paid" className="bg-[#101018] text-emerald-400">Paid</option>
+                            <option value="unpaid" className="bg-[#111111] text-red-400">Unpaid</option>
+                            <option value="paid" className="bg-[#111111] text-emerald-400">Paid</option>
                           </select>
                         </div>
                       </td>
@@ -932,10 +978,10 @@ export default function AdminFinancesPage() {
                           type="button"
                           onClick={() => handleSaveOrderFinance(order)}
                           disabled={isSaving}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 ml-auto transition cursor-pointer ${
+                          className={`px-4 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1 ml-auto transition cursor-pointer ${
                             isSaved
                               ? 'bg-emerald-500 text-black'
-                              : 'bg-zinc-800 hover:bg-zinc-700 text-white'
+                              : 'bg-[#FFE600] hover:bg-[#E0CA00] text-black'
                           }`}
                         >
                           {isSaving ? (
@@ -987,7 +1033,7 @@ export default function AdminFinancesPage() {
             return (
               <div
                 key={order.id}
-                className="bg-[#0C0C0E] border border-[#222228] hover:border-zinc-700 rounded-3xl p-5 sm:p-6 transition space-y-4 shadow-xl"
+                className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-zinc-700 rounded-3xl p-5 sm:p-6 transition space-y-4 shadow-xl"
               >
                 {/* Header Row: Order ID, Date, Customer & WhatsApp */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1E1E26]">
@@ -1034,7 +1080,7 @@ export default function AdminFinancesPage() {
                 {/* Items & Selling Price */}
                 <div className="p-3 rounded-2xl bg-[#14141e] border border-[#222230] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
-                    <Package className="w-4 h-4 text-[#FF5500] shrink-0" />
+                    <Package className="w-4 h-4 text-[#FFE600] shrink-0" />
                     <span className="font-semibold text-white">
                       {order.items.map((i) => `${i.title} (x${i.quantity})`).join(', ')}
                     </span>
@@ -1064,7 +1110,7 @@ export default function AdminFinancesPage() {
                         placeholder="0"
                         value={form.costPKR}
                         onChange={(e) => handleFieldChange(order.id, 'costPKR', e.target.value)}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl bg-black border border-[#2a2a38] text-xs font-mono font-bold text-amber-400 focus:outline-none focus:border-amber-400 transition"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl bg-black border border-white/[0.12] text-xs font-mono font-bold text-amber-400 focus:outline-none focus:border-amber-400 transition"
                       />
                     </div>
                   </div>
@@ -1074,7 +1120,7 @@ export default function AdminFinancesPage() {
                     <span className="block text-[11px] font-bold text-zinc-400 uppercase mb-1">
                       Auto Net Profit
                     </span>
-                    <div className="px-3.5 py-2 rounded-xl bg-black border border-[#2a2a38] flex items-center justify-between">
+                    <div className="px-3.5 py-2 rounded-xl bg-black border border-white/[0.12] flex items-center justify-between">
                       <span className={`text-xs font-mono font-black ${liveProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                         {liveProfit >= 0 ? `+Rs ${liveProfit.toLocaleString()}` : `-Rs ${Math.abs(liveProfit).toLocaleString()}`}
                       </span>
@@ -1096,7 +1142,7 @@ export default function AdminFinancesPage() {
                       placeholder="e.g. Ali Supplier, Wholesale"
                       value={form.vendorName}
                       onChange={(e) => handleFieldChange(order.id, 'vendorName', e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-black border border-[#2a2a38] text-xs font-medium text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
+                      className="w-full px-3 py-2 rounded-xl bg-black border border-white/[0.12] text-xs font-medium text-white placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
                     />
                   </div>
 
@@ -1121,10 +1167,10 @@ export default function AdminFinancesPage() {
                             : 'bg-red-950/40 text-red-300 border-red-500/40'
                         }`}
                       >
-                        <option value="unpaid" className="bg-[#101018] text-red-400">
+                        <option value="unpaid" className="bg-[#111111] text-red-400">
                           ⚠️ Unpaid to Vendor
                         </option>
-                        <option value="paid" className="bg-[#101018] text-emerald-400">
+                        <option value="paid" className="bg-[#111111] text-emerald-400">
                           ✓ Paid to Vendor
                         </option>
                       </select>

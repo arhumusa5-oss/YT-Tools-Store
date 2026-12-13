@@ -167,13 +167,13 @@ export default function BundleLinkModal({
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-[#1f1f2c] flex items-center justify-between bg-[#101018]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#FF5500]/15 text-[#FF5500] border border-[#FF5500]/30 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/30 flex items-center justify-center">
               <Layers className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-lg font-black text-white flex items-center gap-2">
                 <span>Create Multi-Product Showcase Link</span>
-                <span className="px-2 py-0.5 rounded-full bg-[#FF5500]/20 text-[#FF5500] text-[10px] font-bold border border-[#FF5500]/30">
+                <span className="px-2 py-0.5 rounded-full bg-[#FFE600]/20 text-[#FFE600] text-[10px] font-bold border border-[#FFE600]/30">
                   Bundle
                 </span>
               </h3>
@@ -206,7 +206,7 @@ export default function BundleLinkModal({
                 setBundleTitle(e.target.value);
                 setGeneratedLink('');
               }}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#161622] border border-[#2a2a38] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF5500] transition"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#161622] border border-[#2a2a38] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFE600] transition"
             />
           </div>
 
@@ -234,7 +234,7 @@ export default function BundleLinkModal({
                 placeholder="Search products by title, category, keywords..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#161622] border border-[#2a2a38] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF5500] transition"
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#161622] border border-[#2a2a38] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFE600] transition"
               />
             </div>
 
@@ -254,7 +254,7 @@ export default function BundleLinkModal({
                       key={prod.id}
                       className={`p-3 rounded-xl border flex items-center justify-between gap-3 transition ${
                         isSelected
-                          ? 'bg-[#FF5500]/10 border-[#FF5500]/50 shadow-sm'
+                          ? 'bg-[#FFE600]/10 border-[#FFE600]/50 shadow-sm'
                           : 'bg-[#14141e] border-[#222230] hover:border-zinc-700'
                       }`}
                     >
@@ -265,7 +265,7 @@ export default function BundleLinkModal({
                         <div
                           className={`w-5 h-5 rounded-md flex items-center justify-center border transition ${
                             isSelected
-                              ? 'bg-[#FF5500] border-[#FF5500] text-white'
+                              ? 'bg-[#FFE600] border-[#FFE600] text-black'
                               : 'border-zinc-600 bg-transparent'
                           }`}
                         >
@@ -333,7 +333,7 @@ export default function BundleLinkModal({
               </div>
               <div className="text-right shrink-0">
                 <span className="text-zinc-400 text-[10px] block uppercase font-bold">Total:</span>
-                <span className="text-base font-black text-[#FF5500]">
+                <span className="text-base font-black text-[#FFE600]">
                   Rs {totalPKR.toLocaleString()}
                 </span>
               </div>
@@ -346,7 +346,7 @@ export default function BundleLinkModal({
               type="button"
               disabled={selectedList.length === 0}
               onClick={handleGenerate}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] hover:opacity-90 disabled:opacity-40 text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-orange-500/20 transition active:scale-98 cursor-pointer"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#FFE600] to-[#E0CA00] hover:opacity-90 disabled:opacity-40 text-black font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#FFE600]/20 transition active:scale-98 cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
               <span>Generate Multi-Product Showcase Link ({selectedList.length})</span>

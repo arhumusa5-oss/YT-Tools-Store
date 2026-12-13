@@ -34,7 +34,7 @@ export default function EditProductPage() {
   if (loading) {
     return (
       <div className="py-24 text-center">
-        <div className="w-8 h-8 rounded-full border-2 border-[#FF5500] border-t-transparent animate-spin mx-auto mb-3" />
+        <div className="w-8 h-8 rounded-full border-2 border-[#FFE600] border-t-transparent animate-spin mx-auto mb-3" />
         <p className="text-xs text-zinc-400">Loading product details...</p>
       </div>
     );
@@ -42,7 +42,7 @@ export default function EditProductPage() {
 
   if (!product) {
     return (
-      <div className="p-8 text-center bg-[#0C0C0E] rounded-2xl border border-[#222228]">
+      <div className="p-8 text-center bg-[#111111] rounded-2xl border border-[#222228]">
         <h2 className="text-base font-bold text-white">Product Not Found</h2>
         <p className="text-xs text-zinc-400 mt-1">This product could not be loaded.</p>
       </div>

@@ -3,77 +3,45 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   YT Tools Store - Nexcore White + Blood Red (#660000) Luxury Theme
-   With Seamless Deep Blood-Red Dark Mode Support
-   Typography: Plus Jakarta Sans + Editorial Serif Italic
+   YT Tools Store - Creator Core Obsidian (#080808) + Pure Yellow (#FFE600)
+   Typography: Bricolage Grotesque (Display) + Inter (Body)
    ========================================================================== */
 
-:root {
-  /* White & Light Surface System */
-  --bg-main: #ffffff;
-  --bg-subtle: #fcfbfb;
-  --bg-section: #f9f7f7;
-  --bg-card: #ffffff;
-  --bg-card-hover: #faf8f8;
-  --bg-elevated: #f4efef;
-  --bg-input: #ffffff;
-  
-  /* Blood Red Theme System (#660000) */
-  --blood-red: #660000;
-  --blood-red-dark: #4d0000;
-  --blood-red-light: #880000;
-  --blood-red-glow: rgba(102, 0, 0, 0.22);
-  --blood-red-soft: rgba(102, 0, 0, 0.06);
-  --blood-red-border: rgba(102, 0, 0, 0.16);
+:root,
+html.dark {
+  /* Obsidian Dark Surface System */
+  --bg-main: #080808;
+  --bg-subtle: #0d0d0d;
+  --bg-section: #0b0b0b;
+  --bg-card: #111111;
+  --bg-card-hover: #161616;
+  --bg-elevated: #1a1a1a;
+  --bg-input: #1a1a1a;
+
+  /* Pure Yellow Accent System (#FFE600) */
+  --blood-red: #ffe600;
+  --blood-red-dark: #e0ca00;
+  --blood-red-light: #fff04d;
+  --blood-red-glow: rgba(255, 230, 0, 0.28);
+  --blood-red-soft: rgba(255, 230, 0, 0.1);
+  --blood-red-border: rgba(255, 230, 0, 0.3);
 
   /* Typography Colors */
-  --text-dark: #0a0a0a;
-  --text-main: #1f2937;
-  --text-muted: #4b5563;
-  --text-dim: #6b7280;
+  --text-dark: #f0f0f0;
+  --text-main: #f0f0f0;
+  --text-muted: #888888;
+  --text-dim: #666666;
   --text-pure: #ffffff;
 
   /* Accent Utilities */
   --emerald: #10b981;
-  --border-subtle: #f0ebeb;
-  --border-card: #e8e1e1;
-  --border-focus: #660000;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-card: rgba(255, 255, 255, 0.08);
+  --border-focus: #ffe600;
 
   /* Shadows */
-  --shadow-card: 0 8px 30px -6px rgba(0, 0, 0, 0.05), 0 2px 8px -2px rgba(0, 0, 0, 0.02);
-  --shadow-red: 0 12px 30px -6px rgba(102, 0, 0, 0.25);
-}
-
-html.dark {
-  /* Dark Mode Surface System */
-  --bg-main: #060608;
-  --bg-subtle: #0d0d12;
-  --bg-section: #09090e;
-  --bg-card: #0f0f16;
-  --bg-card-hover: #15151e;
-  --bg-elevated: #171722;
-  --bg-input: #111118;
-
-  /* Blood Red in Dark Mode (High visibility & glow) */
-  --blood-red: #880000;
-  --blood-red-dark: #660000;
-  --blood-red-light: #b31217;
-  --blood-red-glow: rgba(179, 18, 23, 0.35);
-  --blood-red-soft: rgba(102, 0, 0, 0.18);
-  --blood-red-border: rgba(179, 18, 23, 0.3);
-
-  /* Typography Colors */
-  --text-dark: #ffffff;
-  --text-main: #e5e7eb;
-  --text-muted: #9ca3af;
-  --text-dim: #6b7280;
-
-  /* Borders & Shadows */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-card: rgba(255, 255, 255, 0.08);
-  --border-focus: #b31217;
   --shadow-card: 0 10px 30px -8px rgba(0, 0, 0, 0.7);
-  --shadow-red: 0 12px 30px -6px rgba(102, 0, 0, 0.5);
+  --shadow-red: 0 12px 30px -6px rgba(255, 230, 0, 0.28);
 }
 
 /* ==========================================================================
@@ -111,14 +79,30 @@ textarea,
 
 input::selection,
 textarea::selection {
-  background-color: #660000 !important;
-  color: #ffffff !important;
+  background-color: #ffe600 !important;
+  color: #000000 !important;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #1a1a1a inset !important;
+  -webkit-text-fill-color: #f0f0f0 !important;
+  caret-color: #ffe600 !important;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 input::-moz-selection,
 textarea::-moz-selection {
-  background-color: #660000 !important;
-  color: #ffffff !important;
+  background-color: #ffe600 !important;
+  color: #000000 !important;
+}
+
+::selection {
+  background-color: #ffe600;
+  color: #000000;
 }
 
 /* For elements that explicitly need to be selectable (e.g. order tracking ID, code) */
@@ -140,9 +124,9 @@ html {
 }
 
 body {
-  color: var(--text-main);
-  background-color: var(--bg-main);
-  font-family: var(--font-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #f0f0f0;
+  background-color: #080808;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -152,9 +136,13 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+}
+
 html.dark body {
-  background-color: #060608;
-  color: #e5e7eb;
+  background-color: #080808;
+  color: #f0f0f0;
 }
 
 /* Momentum scrolling on iOS devices (iPhone, iPad) */
@@ -165,35 +153,35 @@ html.dark body {
   }
 }
 
-/* Modern Geometric Grid Background Pattern */
+/* Pure Black Obsidian Backdrop (No Grid Lines) */
 .bg-grid-pattern {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background-image: 
-    linear-gradient(to right, rgba(102, 0, 0, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(102, 0, 0, 0.065) 1px, transparent 1px);
-  background-size: 36px 36px;
-  pointer-events: none;
-  z-index: 0;
-  transition: background-image 0.25s ease;
+  display: none;
 }
 
 html.dark .bg-grid-pattern {
-  background-image: 
-    linear-gradient(to right, rgba(102, 0, 0, 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(102, 0, 0, 0.12) 1px, transparent 1px);
+  display: none;
 }
 
-/* Ambient Lighting Glow Effects */
+/* Keep browser autofill dark instead of glaring white */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #121212 inset !important;
+  -webkit-text-fill-color: #f0f0f0 !important;
+  caret-color: #f0f0f0 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Ambient Lighting Glow Effects (Pure Yellow) */
 .ambient-glow {
   position: fixed;
   pointer-events: none;
   border-radius: 50%;
   filter: blur(140px);
   z-index: 0;
-  opacity: 0.28;
+  opacity: 0.35;
   transition: opacity 0.25s ease;
 }
 
@@ -202,52 +190,47 @@ html.dark .ambient-glow {
 }
 
 .glow-top {
-  width: min(600px, 90vw);
-  height: 400px;
-  background: radial-gradient(circle, rgba(102, 0, 0, 0.12) 0%, rgba(102, 0, 0, 0) 70%);
-  top: -120px;
-  left: 15%;
+  width: min(680px, 90vw);
+  height: 440px;
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.14) 0%, rgba(255, 230, 0, 0) 70%);
+  top: -150px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 html.dark .glow-top {
-  background: radial-gradient(circle, rgba(120, 0, 0, 0.3) 0%, rgba(102, 0, 0, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.14) 0%, rgba(255, 230, 0, 0) 70%);
 }
 
 .glow-right {
   width: min(500px, 80vw);
   height: 450px;
-  background: radial-gradient(circle, rgba(102, 0, 0, 0.08) 0%, rgba(102, 0, 0, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.06) 0%, rgba(255, 230, 0, 0) 70%);
   top: 45%;
   right: -50px;
 }
 
 html.dark .glow-right {
-  background: radial-gradient(circle, rgba(102, 0, 0, 0.22) 0%, rgba(102, 0, 0, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 230, 0, 0.06) 0%, rgba(255, 230, 0, 0) 70%);
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
-::-webkit-scrollbar-track {
-  background: #ffffff;
-}
+::-webkit-scrollbar-track,
 html.dark ::-webkit-scrollbar-track {
-  background: #060608;
+  background: #080808;
 }
-::-webkit-scrollbar-thumb {
-  background: #e2d9d9;
+::-webkit-scrollbar-thumb,
+html.dark ::-webkit-scrollbar-thumb {
+  background: #1e1e1e;
   border-radius: 4px;
 }
-html.dark ::-webkit-scrollbar-thumb {
-  background: #1c1c24;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #660000;
-}
+::-webkit-scrollbar-thumb:hover,
 html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #880000;
+  background: #ffe600;
 }
 
 /* Interactive Custom Dual Cursor (GPU Optimized) */
@@ -300,22 +283,16 @@ body.cursor-hover .cursor-dot {
   transform: scale(1.4);
 }
 
-/* Editorial Serif Italic Gradient Text */
-.gradient-text-red {
-  font-family: var(--font-serif), 'Playfair Display', 'Cormorant Garamond', 'Georgia', serif;
-  font-style: italic;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-  background: linear-gradient(135deg, #660000 0%, #b31217 100%);
+/* Pure Yellow Gradient Display Text */
+.gradient-text-red,
+html.dark .gradient-text-red {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #ffe600 0%, #fff275 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   display: inline;
-}
-
-html.dark .gradient-text-red {
-  background: linear-gradient(135deg, #b31217 0%, #ff4d4d 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 /* Pulsing Badge Dot */
@@ -325,18 +302,14 @@ html.dark .gradient-text-red {
   100% { transform: scale(0.9); opacity: 0.8; }
 }
 
-.pulse-dot-red {
+.pulse-dot-red,
+html.dark .pulse-dot-red {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #660000;
-  box-shadow: 0 0 10px #660000;
+  background: #ffe600;
+  box-shadow: 0 0 12px #ffe600;
   animation: pulse-ring 1.8s infinite;
-}
-
-html.dark .pulse-dot-red {
-  background: #b31217;
-  box-shadow: 0 0 12px #ff3b30;
 }
 
 /* Dropdown pop animation */
@@ -677,4 +650,79 @@ html.dark .pulse-dot-red {
 .animate-receipt-row {
   opacity: 0;
   animation: receipt-row-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==========================================================================
+   Creator Core Preview Theme (.cc-preview-root)
+   Scoped strictly to /preview routes so production remains untouched
+   ========================================================================== */
+.cc-preview-root {
+  --cc-bg: #080808;
+  --cc-sidebar: #0d0d0d;
+  --cc-card: #111111;
+  --cc-secondary: #1a1a1a;
+  --cc-muted: #1e1e1e;
+  --cc-fg: #f0f0f0;
+  --cc-muted-fg: #888888;
+  --cc-primary: #ffe600;
+  --cc-primary-dark: #e0ca00;
+  --cc-primary-rgb: 255, 230, 0;
+  --cc-primary-fg: #000000;
+  --cc-accent: #f5c518;
+  --cc-cyan: #22d3ee;
+  --cc-border: rgba(255, 255, 255, 0.08);
+  background-color: #080808;
+  color: #f0f0f0;
+  font-family: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.cc-preview-root h1,
+.cc-preview-root h2,
+.cc-preview-root h3,
+.cc-preview-root h4,
+.cc-preview-root .font-display {
+  font-family: var(--font-bricolage), 'Bricolage Grotesque', sans-serif;
+}
+
+.cc-preview-root ::selection {
+  background-color: var(--cc-primary) !important;
+  color: var(--cc-primary-fg) !important;
+}
+
+.cc-preview-grid {
+  background-image: none;
+}
+
+.cc-no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.cc-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes cc-intro-line {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.2;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.animate-cc-intro-line {
+  transform-origin: center;
+  animation: cc-intro-line 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
+/* Smooth macOS cursor mode inside /preview on desktop fine pointers */
+@media (hover: hover) and (pointer: fine) {
+  .cc-mac-cursor-active,
+  .cc-mac-cursor-active * {
+    cursor: none !important;
+  }
 }

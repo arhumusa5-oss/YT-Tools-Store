@@ -117,7 +117,7 @@ export default function NavigationLoader() {
       className="fixed top-0 left-0 right-0 z-[999999] h-[3px] bg-transparent pointer-events-none"
     >
       <div
-        className="h-full bg-gradient-to-r from-[#660000] via-[#cc1111] to-[#ff4d4d] shadow-[0_0_12px_rgba(204,17,17,0.75)] transition-all duration-200 ease-out"
+        className="h-full bg-gradient-to-r from-[#FFE600] via-[#cc1111] to-[#FFE600] shadow-[0_0_12px_rgba(204,17,17,0.75)] transition-all duration-200 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

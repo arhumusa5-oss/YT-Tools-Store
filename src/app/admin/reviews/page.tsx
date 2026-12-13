@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Review, Product } from '@/lib/types';
+import { adminConfirm } from '@/lib/adminConfirm';
 import {
   Star,
   PlusCircle,
@@ -203,7 +204,11 @@ export default function AdminReviewsPage() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to permanently delete the review from "${name}"?`)) {
+    const confirmed = await adminConfirm(
+      `Are you sure you want to permanently delete the review from "${name}"?`,
+      { title: 'Delete Review', confirmLabel: 'Delete Review', destructive: true }
+    );
+    if (!confirmed) {
       return;
     }
 
@@ -238,17 +243,22 @@ export default function AdminReviewsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">Customer Reviews</h1>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE600]/10 border border-[#FFE600]/25 text-[#FFE600] text-[10px] font-black uppercase tracking-[0.18em] mb-2.5">
+            <span>Social Proof</span>
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Customer Reviews
+          </h1>
           <p className="mt-1 text-xs sm:text-sm text-zinc-400">
-            Moderate incoming customer reviews, approve them to go live on the store, or add verified reviews.
+            Moderate incoming reviews and publish verified buyer feedback.
           </p>
         </div>
 
         <button
           onClick={handleOpenModal}
-          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#660000] via-[#800000] to-[#990000] hover:opacity-95 text-white text-xs font-black flex items-center gap-1.5 shadow-lg shadow-[#660000]/30 transition active:scale-95 cursor-pointer self-start sm:self-auto"
+          className="px-5 py-2.5 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-[#FFE600]/20 transition active:scale-95 cursor-pointer self-start sm:self-auto"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           <span>Add Review</span>
@@ -256,7 +266,7 @@ export default function AdminReviewsPage() {
       </div>
 
       {/* Public Storefront Visibility Switch Banner */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#0C0C0E] border border-[#222228] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${showReviewsOnStore ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-zinc-800/70 text-zinc-400 border border-zinc-700/50'}`}>
             <Eye className="w-5 h-5" />
@@ -304,26 +314,26 @@ export default function AdminReviewsPage() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-xl bg-[#0C0C0E] border border-[#222228] flex flex-col justify-between">
+        <div className="p-4 rounded-xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] flex flex-col justify-between">
           <span className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider">All Reviews</span>
           <span className="text-2xl font-black text-white mt-1">{reviews.length}</span>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#0C0C0E] border border-amber-500/30 flex flex-col justify-between">
+        <div className="p-4 rounded-xl bg-[#111111] border border-amber-500/30 flex flex-col justify-between">
           <span className="text-[10px] text-amber-400 uppercase font-bold tracking-wider flex items-center gap-1">
             <Clock className="w-3 h-3" /> Pending Approval
           </span>
           <span className="text-2xl font-black text-amber-400 mt-1">{pendingCount}</span>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#0C0C0E] border border-emerald-500/30 flex flex-col justify-between">
+        <div className="p-4 rounded-xl bg-[#111111] border border-emerald-500/30 flex flex-col justify-between">
           <span className="text-[10px] text-emerald-400 uppercase font-bold tracking-wider flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3" /> Live on Store
           </span>
           <span className="text-2xl font-black text-emerald-400 mt-1">{approvedCount}</span>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#0C0C0E] border border-[#222228] flex flex-col justify-between">
+        <div className="p-4 rounded-xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] flex flex-col justify-between">
           <span className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider">Average Rating</span>
           <div className="flex items-center gap-1.5 mt-1">
             <span className="text-2xl font-black text-white">{averageRating}</span>
@@ -338,8 +348,8 @@ export default function AdminReviewsPage() {
           onClick={() => setStatusFilter('all')}
           className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             statusFilter === 'all'
-              ? 'bg-[#660000] text-white shadow-sm'
-              : 'bg-[#0C0C0E] text-zinc-400 hover:text-white border border-[#222228]'
+              ? 'bg-[#FFE600] text-black shadow-sm'
+              : 'bg-[#111111] text-zinc-400 hover:text-white border border-white/[0.08]'
           }`}
         >
           All ({reviews.length})
@@ -350,7 +360,7 @@ export default function AdminReviewsPage() {
           className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             statusFilter === 'pending'
               ? 'bg-amber-600 text-white shadow-sm'
-              : 'bg-[#0C0C0E] text-amber-400 hover:text-amber-300 border border-amber-500/30'
+              : 'bg-[#111111] text-amber-400 hover:text-amber-300 border border-amber-500/30'
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
@@ -362,7 +372,7 @@ export default function AdminReviewsPage() {
           className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             statusFilter === 'approved'
               ? 'bg-emerald-600 text-white shadow-sm'
-              : 'bg-[#0C0C0E] text-emerald-400 hover:text-emerald-300 border border-emerald-500/30'
+              : 'bg-[#111111] text-emerald-400 hover:text-emerald-300 border border-emerald-500/30'
           }`}
         >
           <CheckCircle2 className="w-3.5 h-3.5" />
@@ -374,7 +384,7 @@ export default function AdminReviewsPage() {
           className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             statusFilter === 'rejected'
               ? 'bg-red-600 text-white shadow-sm'
-              : 'bg-[#0C0C0E] text-zinc-400 hover:text-white border border-[#222228]'
+              : 'bg-[#111111] text-zinc-400 hover:text-white border border-white/[0.08]'
           }`}
         >
           Hidden / Rejected ({rejectedCount})
@@ -382,7 +392,7 @@ export default function AdminReviewsPage() {
       </div>
 
       {/* Reviews Grid */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-4 sm:p-6">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-4 sm:p-6">
         {loading ? (
           <div className="py-20 text-center text-xs text-zinc-500">Loading reviews...</div>
         ) : filteredReviews.length === 0 ? (
@@ -412,7 +422,7 @@ export default function AdminReviewsPage() {
                       ? 'border-amber-500/50 shadow-md shadow-amber-500/5'
                       : isRejected
                       ? 'border-red-500/30 opacity-75'
-                      : 'border-[#222228] hover:border-[#333340]'
+                      : 'border-white/[0.08] hover:border-[#333340]'
                   }`}
                 >
                   <div className="space-y-2.5">
@@ -487,7 +497,7 @@ export default function AdminReviewsPage() {
                   </div>
 
                   {/* Customer details & Moderation Actions */}
-                  <div className="mt-4 pt-3 border-t border-[#1C1C22] space-y-3">
+                  <div className="mt-4 pt-3 border-t border-white/[0.08] space-y-3">
                     <div className="flex items-center justify-between text-[11px]">
                       <div>
                         <div className="flex items-center gap-1 font-bold text-white">
@@ -561,7 +571,7 @@ export default function AdminReviewsPage() {
       {/* Add Review Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 shadow-2xl">
+          <div className="relative w-full max-w-md bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-[#1E1E26] mb-4">
               <h3 className="font-extrabold text-white text-base">Add Verified Review</h3>
               <button
@@ -590,7 +600,7 @@ export default function AdminReviewsPage() {
                   placeholder="e.g. Hamza Tariq"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full bg-black border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#660000]"
+                  className="w-full bg-black border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                 />
               </div>
 
@@ -601,7 +611,7 @@ export default function AdminReviewsPage() {
                 <select
                   value={productTitle}
                   onChange={(e) => setProductTitle(e.target.value)}
-                  className="w-full bg-black border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#660000] cursor-pointer"
+                  className="w-full bg-black border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
                 >
                   <option value="General Store Review">General Store Review (All Products)</option>
                   {products.map((p) => (
@@ -618,7 +628,7 @@ export default function AdminReviewsPage() {
                     placeholder="Enter custom tool or service name"
                     value={customProductTitle}
                     onChange={(e) => setCustomProductTitle(e.target.value)}
-                    className="w-full mt-2 bg-black border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#660000]"
+                    className="w-full mt-2 bg-black border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                   />
                 )}
               </div>
@@ -658,7 +668,7 @@ export default function AdminReviewsPage() {
                   placeholder="e.g. Excellent service, got my Canva and YouTube Premium active within 10 minutes!"
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  className="w-full bg-black border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#660000]"
+                  className="w-full bg-black border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                 />
               </div>
 
@@ -671,7 +681,7 @@ export default function AdminReviewsPage() {
                   placeholder="e.g. Oct 21, 2026"
                   value={reviewDate}
                   onChange={(e) => setReviewDate(e.target.value)}
-                  className="w-full bg-black border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#660000]"
+                  className="w-full bg-black border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                 />
               </div>
 
@@ -727,7 +737,7 @@ export default function AdminReviewsPage() {
                   id="verified"
                   checked={isVerifiedPurchase}
                   onChange={(e) => setIsVerifiedPurchase(e.target.checked)}
-                  className="rounded border-zinc-700 text-[#660000] focus:ring-[#660000]"
+                  className="rounded border-zinc-700 text-[#FFE600] focus:ring-[#FFE600]"
                 />
                 <label htmlFor="verified" className="text-xs text-zinc-300 font-semibold cursor-pointer">
                   Mark as Verified Customer Purchase
@@ -738,7 +748,7 @@ export default function AdminReviewsPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-[#660000] via-[#800000] to-[#990000] hover:opacity-95 text-white font-bold text-xs transition cursor-pointer disabled:opacity-50"
+                  className="w-full py-3 rounded-xl bg-gradient-to-r from-[#FFE600] via-[#E0CA00] to-[#FFE600] hover:opacity-95 text-black font-bold text-xs transition cursor-pointer disabled:opacity-50"
                 >
                   {submitting ? 'Adding Review...' : 'Publish Live Review'}
                 </button>

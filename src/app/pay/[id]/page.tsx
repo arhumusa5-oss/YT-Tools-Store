@@ -31,6 +31,7 @@ import {
 import Link from 'next/link';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
 import BufferingLoader from '@/components/BufferingLoader';
+import { playAdminSound } from '@/lib/adminSound';
 
 export default function DirectPaymentInvoicePage() {
   const params = useParams();
@@ -40,6 +41,7 @@ export default function DirectPaymentInvoicePage() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const hasPlayedPaidSoundRef = useRef(false);
 
   // Payment form states
   const [paymentMethod, setPaymentMethod] = useState<'easypaisa' | 'jazzcash' | 'bank' | 'binance'>('easypaisa');
@@ -255,6 +257,13 @@ export default function DirectPaymentInvoicePage() {
     ? advanceAmountPKR
     : balanceAmountPKR;
 
+  useEffect(() => {
+    if (order && !loading && (order.paymentStatus === 'paid' || order.status === 'completed' || (order.status === 'pending' && Boolean(order.transactionId && order.transactionId !== 'N/A'))) && !hasPlayedPaidSoundRef.current) {
+      hasPlayedPaidSoundRef.current = true;
+      playAdminSound('success');
+    }
+  }, [order, loading]);
+
   const handleConfirmPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!order) return;
@@ -369,7 +378,7 @@ export default function DirectPaymentInvoicePage() {
     : splitStage === 'completed';
 
   return (
-    <main className="min-h-screen flex flex-col bg-transparent text-[#0a0a0a] dark:text-white transition-colors relative z-10">
+    <main className="min-h-screen flex flex-col bg-transparent text-[#f0f0f0] transition-colors relative z-10">
       <BufferingLoader
         show={loading || submitting}
         message={submitting ? 'Verifying Transaction...' : 'Loading Official Payment Invoice...'}
@@ -381,26 +390,26 @@ export default function DirectPaymentInvoicePage() {
       <div className="flex-1 max-w-2xl mx-auto px-4 py-10 sm:py-16 w-full animate-page-entrance">
         {loading ? (
           <div className="text-center py-24 space-y-3">
-            <div className="w-16 h-16 rounded-full border-[3.5px] border-[#e8e1e1] dark:border-white/15 mx-auto relative flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-[3.5px] border-transparent border-t-[#660000] border-r-[#990000] dark:border-t-[#ff4d4d] dark:border-r-[#ff8080] animate-spin" />
+            <div className="w-16 h-16 rounded-full border-[3.5px] border-white/10 dark:border-white/15 mx-auto relative flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full border-[3.5px] border-transparent border-t-[#FFE600] border-r-[#FFE600] dark:border-t-[#FFE600] dark:border-r-[#FFF04D] animate-spin" />
             </div>
-            <p className="text-xs text-[#6b7280] dark:text-zinc-400 font-medium">
+            <p className="text-xs text-[#888888] font-medium">
               Loading official payment invoice...
             </p>
           </div>
         ) : errorMsg || !order ? (
-          <div className="text-center py-16 px-4 bg-[#faf8f8] dark:bg-[#0c0c12] border border-[#e8e1e1] dark:border-white/10 rounded-3xl shadow-sm space-y-4">
+          <div className="text-center py-16 px-4 bg-[#111111] border border-white/10 rounded-3xl shadow-sm space-y-4">
             <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-500/20 flex items-center justify-center mx-auto">
               <AlertCircle className="w-8 h-8" />
             </div>
-            <h2 className="text-xl font-black text-[#0a0a0a] dark:text-white">Invoice Not Found</h2>
-            <p className="text-xs text-[#6b7280] dark:text-zinc-400 max-w-sm mx-auto">
+            <h2 className="text-xl font-black text-[#f0f0f0]">Invoice Not Found</h2>
+            <p className="text-xs text-[#888888] max-w-sm mx-auto">
               {errorMsg || 'This payment link may be invalid or expired. Please contact the store administrator.'}
             </p>
             <div className="pt-2">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#660000] hover:bg-[#800000] text-white font-bold text-xs shadow-md shadow-[#660000]/25 transition"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black font-bold text-xs shadow-md shadow-[#FFE600]/25 transition"
               >
                 <Store className="w-4 h-4" />
                 <span>Return to Store</span>
@@ -409,9 +418,9 @@ export default function DirectPaymentInvoicePage() {
           </div>
         ) : isCancelled ? (
           /* Cancelled Invoice View - Invoice shown, payment disabled with clear Cancelled status */
-          <div className="bg-white dark:bg-[#0c0c12] border-2 border-red-500/40 dark:border-red-500/30 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6 animate-in fade-in transition-colors">
+          <div className="bg-[#111111] border-2 border-red-500/40 dark:border-red-500/30 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6 animate-in fade-in transition-colors">
             {/* Header Badge & Title */}
-            <div className="text-center pb-5 border-b border-[#f0ebeb] dark:border-white/10">
+            <div className="text-center pb-5 border-b border-white/10">
               <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-red-100 dark:bg-red-950/70 text-red-600 dark:text-red-400 text-[10px] font-black uppercase tracking-wider mb-2 border border-red-500/30 shadow-sm">
                 <XCircle className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>OFFICIAL INVOICE • CANCELLED</span>
@@ -421,7 +430,7 @@ export default function DirectPaymentInvoicePage() {
               </h1>
               <p className="text-xs text-[#111827] dark:text-zinc-300 mt-1.5 font-medium">
                 Order <strong className="font-mono text-red-600 dark:text-red-400 font-bold">{order.id}</strong> issued for{' '}
-                <strong className="text-[#0a0a0a] dark:text-white">{order.customerName}</strong>
+                <strong className="text-[#f0f0f0]">{order.customerName}</strong>
               </p>
             </div>
 
@@ -440,7 +449,7 @@ export default function DirectPaymentInvoicePage() {
             </div>
 
             {/* Products & Pricing Breakdown (Shown clearly as requested) */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#faf8f8] dark:bg-[#12121a] border border-[#d1c7c7] dark:border-white/10 space-y-3.5">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#111111] border border-white/10 space-y-3.5">
               <div className="flex items-center justify-between pb-2 border-b border-[#e5e7eb] dark:border-white/5">
                 <span className="text-[10px] text-[#111827] dark:text-zinc-300 uppercase font-black tracking-wider block">
                   Products &amp; Pricing Breakdown
@@ -454,12 +463,12 @@ export default function DirectPaymentInvoicePage() {
                 {order.items.map((item, idx) => (
                   <div key={idx} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <Package className="w-3.5 h-3.5 text-[#660000] dark:text-[#ff6b6b] shrink-0" />
-                      <span className="font-bold text-[#0a0a0a] dark:text-white">
+                      <Package className="w-3.5 h-3.5 text-[#FFE600] dark:text-[#FFE600] shrink-0" />
+                      <span className="font-bold text-[#f0f0f0]">
                         {item.title} <span className="text-[#4b5563] dark:text-zinc-300 font-bold">x{item.quantity}</span>
                       </span>
                     </div>
-                    <span className="font-bold text-[#0a0a0a] dark:text-white">
+                    <span className="font-bold text-[#f0f0f0]">
                       {formatPrice(item.pricePKR * item.quantity, item.priceUSD * item.quantity)}
                     </span>
                   </div>
@@ -467,10 +476,10 @@ export default function DirectPaymentInvoicePage() {
               </div>
 
               {isSplit && (
-                <div className="pt-2.5 border-t border-[#d1c7c7] dark:border-white/10 text-xs space-y-1.5 text-left">
-                  <div className="flex justify-between text-[#4b5563] dark:text-zinc-400">
+                <div className="pt-2.5 border-t border-white/10 text-xs space-y-1.5 text-left">
+                  <div className="flex justify-between text-[#888888]">
                     <span>Total Deal Value:</span>
-                    <span className="font-mono font-bold text-[#0a0a0a] dark:text-white">Rs {totalAmountPKR.toLocaleString()}</span>
+                    <span className="font-mono font-bold text-[#f0f0f0]">Rs {totalAmountPKR.toLocaleString()}</span>
                   </div>
                   <div className="flex justify-between text-zinc-500 dark:text-zinc-400">
                     <span>Step 1 Advance:</span>
@@ -483,12 +492,12 @@ export default function DirectPaymentInvoicePage() {
                 </div>
               )}
 
-              <div className="pt-3 border-t border-[#d1c7c7] dark:border-white/10 flex items-center justify-between">
-                <span className="text-xs font-black uppercase text-[#0a0a0a] dark:text-white">
+              <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+                <span className="text-xs font-black uppercase text-[#f0f0f0]">
                   Total Amount:
                 </span>
                 <div className="text-right">
-                  <span className="text-xl font-black text-[#660000] dark:text-[#ff6b6b] mr-2">
+                  <span className="text-xl font-black text-[#FFE600] dark:text-[#FFE600] mr-2">
                     Rs {totalAmountPKR.toLocaleString()}
                   </span>
                   <span className="text-xs font-black text-red-600 dark:text-red-400 uppercase tracking-wide">
@@ -499,7 +508,7 @@ export default function DirectPaymentInvoicePage() {
             </div>
 
             {/* Order Details Metadata */}
-            <div className="p-4 rounded-2xl bg-[#faf8f8] dark:bg-[#12121a] border border-[#d1c7c7] dark:border-white/10 text-left text-xs space-y-2">
+            <div className="p-4 rounded-2xl bg-[#111111] border border-white/10 text-left text-xs space-y-2">
               <div className="flex justify-between">
                 <span className="text-[#111827] dark:text-zinc-300 font-bold">Order ID:</span>
                 <span className="font-mono font-black text-red-600 dark:text-red-400 text-sm">{order.id}</span>
@@ -526,7 +535,7 @@ export default function DirectPaymentInvoicePage() {
 
             {/* Disabled / Closed Indicator */}
             <div className="p-4 rounded-2xl bg-zinc-100 dark:bg-[#141420] border border-zinc-200 dark:border-white/10 text-center space-y-1">
-              <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-600 dark:text-zinc-400">
+              <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#888888] dark:text-zinc-400">
                 <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
                 <span>Payment Confirmation Disabled</span>
               </div>
@@ -548,7 +557,7 @@ export default function DirectPaymentInvoicePage() {
               </a>
               <Link
                 href="/"
-                className="py-3.5 px-6 rounded-full bg-[#faf8f8] dark:bg-[#1a1a26] hover:bg-[#eae4e4] dark:hover:bg-[#252538] text-xs font-bold text-[#0a0a0a] dark:text-white border border-[#d1c7c7] dark:border-white/10 transition text-center flex items-center justify-center gap-2 cursor-pointer"
+                className="py-3.5 px-6 rounded-full bg-[#1A1A1A] hover:bg-[#242424] text-xs font-bold text-[#f0f0f0] border border-white/10 transition text-center flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Store className="w-4 h-4" />
                 <span>Return to Store</span>
@@ -556,75 +565,164 @@ export default function DirectPaymentInvoicePage() {
             </div>
           </div>
         ) : isAlreadyPaid ? (
-          /* Already Paid Receipt Card */
-          <div className="bg-white dark:bg-[#0c0c12] border border-[#d1c7c7] dark:border-white/10 rounded-3xl p-6 sm:p-9 shadow-2xl text-center space-y-5 animate-in fade-in">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto shadow-md">
-              <CheckCircle2 className="w-8 h-8 stroke-[2.5]" />
+          /* Already Paid Receipt Card (Pure Black Minimal Professional Style) */
+          <div className="relative overflow-hidden bg-[#0E0E0E] border border-white/[0.08] rounded-2xl p-6 sm:p-9 shadow-2xl text-center space-y-6 animate-in fade-in duration-300">
+            {/* Status Icon */}
+            <div className="relative flex justify-center">
+              <div
+                className={`w-14 h-14 rounded-2xl flex items-center justify-center ${
+                  order.status === 'completed'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                    : 'bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/30'
+                }`}
+              >
+                <CheckCircle2 className="w-7 h-7 stroke-[2.25]" />
+              </div>
             </div>
 
             {order.status === 'completed' ? (
               /* Completed Order View */
-              <div>
-                <span className="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-black uppercase tracking-wider border border-emerald-500/30">
-                  Payment Verified &amp; Completed
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase tracking-[0.14em] border border-emerald-500/25">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Payment Verified &amp; Completed</span>
                 </span>
-                <h1 className="text-2xl sm:text-3xl font-black text-[#0a0a0a] dark:text-white mt-2">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
                   Thank You For Choosing Our Store
                 </h1>
-                <p className="text-xs sm:text-sm text-[#111827] dark:text-zinc-200 mt-1.5 max-w-md mx-auto font-medium">
-                  Your payment has been received successfully. We appreciate your business and trust in our digital tools!
+                <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
+                  Your payment has been received successfully. We appreciate your business and trust in our digital tools.
                 </p>
               </div>
             ) : (
               /* Pending Order View */
-              <div>
-                <span className="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[10px] font-black uppercase tracking-wider border border-amber-500/30">
-                  Payment Submitted • Awaiting Verification
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE600]/10 text-[#FFE600] text-[10px] font-bold uppercase tracking-[0.14em] border border-[#FFE600]/25">
+                  <Zap className="w-3.5 h-3.5" />
+                  <span>Payment Submitted • Awaiting Verification</span>
                 </span>
-                <h1 className="text-2xl sm:text-3xl font-black text-[#0a0a0a] dark:text-white mt-2">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
                   Payment Submitted Successfully!
                 </h1>
-                <p className="text-xs sm:text-sm text-[#111827] dark:text-zinc-200 mt-1.5 max-w-md mx-auto font-medium">
+                <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
                   Please wait, your order has been placed and is currently being verified. Our team will contact you via WhatsApp / Email shortly.
                 </p>
               </div>
             )}
 
-            <div className="p-4 rounded-2xl bg-[#faf8f8] dark:bg-[#12121a] border border-[#d1c7c7] dark:border-white/10 text-left text-xs space-y-2">
-              <div className="flex justify-between">
-                <span className="text-[#111827] dark:text-zinc-300 font-bold">Order ID:</span>
-                <span className="font-mono font-black text-[#660000] dark:text-[#ff6b6b] text-sm">{order.id}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#111827] dark:text-zinc-300 font-bold">Customer:</span>
-                <span className="font-bold text-black dark:text-white">{order.customerName}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#111827] dark:text-zinc-300 font-bold">Payment Method:</span>
-                <span className="font-extrabold uppercase text-black dark:text-white">{order.paymentMethod}</span>
-              </div>
-              {order.transactionId && order.transactionId !== 'N/A' && order.transactionId !== 'Direct/Manual' && (
-                <div className="flex justify-between">
-                  <span className="text-[#111827] dark:text-zinc-300 font-bold">Transaction ID (TID):</span>
-                  <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">{order.transactionId}</span>
-                </div>
-              )}
-              {order.paymentProofUrl && (
-                <div className="flex items-center justify-between pt-1 border-t border-[#d1c7c7] dark:border-white/10">
-                  <span className="text-[#111827] dark:text-zinc-300 font-bold">Receipt Screenshot:</span>
-                  <span className="inline-flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-400 text-[11px] bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>Attached &amp; Verified (Private)</span>
+            {/* Clean Flat Summary Grid (No Clutter, Equal Height) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left items-stretch">
+              <div className="p-3.5 min-h-[68px] rounded-xl bg-[#141414] border border-white/[0.08] flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold block">Order ID</span>
+                  <span className="font-sans font-bold tabular-nums text-[#FFE600] text-sm sm:text-base mt-0.5 block">
+                    {order.id.startsWith('#') ? order.id : `#${order.id}`}
                   </span>
                 </div>
-              )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    playAdminSound('click');
+                    copyToClipboard(order.id, 'receipt-order-id');
+                  }}
+                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0 ${
+                    copiedField === 'receipt-order-id'
+                      ? 'bg-[#FFE600] text-black'
+                      : 'bg-white/[0.08] hover:bg-[#FFE600] text-white hover:text-black'
+                  }`}
+                >
+                  {copiedField === 'receipt-order-id' ? <><Check className="w-3 h-3 stroke-[3]" /><span>Copied</span></> : <><Copy className="w-3 h-3" /><span>Copy</span></>}
+                </button>
+              </div>
 
-              {/* Submitted Custom Information */}
-              {order.customFields && order.customFields.some((f) => f.value) && (
-                <div className="pt-2 border-t border-[#d1c7c7] dark:border-white/10 space-y-1.5">
-                  <span className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400">
-                    Your Provided Information:
+              <div className="p-3.5 min-h-[68px] rounded-xl bg-[#141414] border border-white/[0.08] flex items-center">
+                <div className="min-w-0">
+                  <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold block">Customer</span>
+                  <span className="font-sans font-semibold text-white text-sm sm:text-base mt-0.5 block truncate">
+                    {order.customerName}
                   </span>
+                </div>
+              </div>
+
+              <div className="p-3.5 min-h-[68px] rounded-xl bg-[#141414] border border-white/[0.08] flex items-center">
+                <div className="min-w-0">
+                  <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold block">Payment Method</span>
+                  <span className="font-sans font-semibold uppercase text-white text-sm mt-0.5 block">
+                    {order.paymentMethod}
+                  </span>
+                </div>
+              </div>
+
+              {order.transactionId && order.transactionId !== 'N/A' && order.transactionId !== 'Direct/Manual' ? (
+                <div className="p-3.5 min-h-[68px] rounded-xl bg-[#141414] border border-white/[0.08] flex items-center">
+                  <div className="min-w-0">
+                    <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold block">Transaction ID (TID)</span>
+                    <span className="font-sans font-semibold tabular-nums text-emerald-300 text-xs sm:text-sm mt-0.5 block break-all">
+                      {order.transactionId}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-3.5 min-h-[68px] rounded-xl bg-[#141414] border border-white/[0.08] flex items-center">
+                  <div className="min-w-0">
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold block">Verification Status</span>
+                    <span className="font-semibold text-emerald-400 text-xs sm:text-sm mt-0.5 block">
+                      {order.paymentProofUrl ? 'Receipt Attached & Verified' : 'Verified by Store'}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Split Payment Breakdown (if Split Deal) */}
+            {isSplit && (
+              <div className="p-4 rounded-xl bg-[#141414] border border-white/[0.08] space-y-3 text-left">
+                <div className="flex items-center justify-between text-xs border-b border-white/[0.06] pb-2.5">
+                  <span className="text-zinc-400 font-semibold uppercase tracking-wider text-[10px]">Total Deal Value</span>
+                  <span className="font-sans font-bold tabular-nums text-white text-sm">Rs {totalAmountPKR.toLocaleString()}</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-stretch">
+                  <div className="p-3 min-h-[72px] rounded-lg bg-[#0E0E0E] border border-white/[0.08] flex flex-col justify-center">
+                    <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" /> Advance Paid
+                    </span>
+                    <span className="font-sans font-bold tabular-nums text-white text-sm mt-1 block">
+                      Rs {advanceAmountPKR.toLocaleString()}
+                    </span>
+                    <span className="font-sans tabular-nums text-[10px] text-zinc-400 mt-0.5 block truncate">
+                      TID: {order.advanceTID || 'Verified'}
+                    </span>
+                  </div>
+                  <div className="p-3 min-h-[72px] rounded-lg bg-[#0E0E0E] border border-white/[0.08] flex flex-col justify-center">
+                    <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" /> Delivery Balance Paid
+                    </span>
+                    <span className="font-sans font-bold tabular-nums text-white text-sm mt-1 block">
+                      Rs {balanceAmountPKR.toLocaleString()}
+                    </span>
+                    <span className="font-sans tabular-nums text-[10px] text-zinc-400 mt-0.5 block truncate">
+                      TID: {order.balanceTID || 'Verified'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Total Amount Paid Strip */}
+            <div className="p-4 rounded-xl bg-[#141414] border border-[#FFE600]/30 flex items-center justify-between">
+              <span className="font-sans font-semibold text-white text-sm sm:text-base">Total Amount Paid</span>
+              <span className="font-display font-extrabold tabular-nums text-[#FFE600] text-xl sm:text-2xl tracking-tight">
+                {formatPrice(order.totalPKR, order.totalUSD)}
+              </span>
+            </div>
+
+            {/* Submitted Custom Information */}
+            {order.customFields && order.customFields.some((f) => f.value) && (
+              <div className="relative p-4 rounded-2xl bg-white/[0.025] border border-white/[0.08] text-left space-y-2">
+                <span className="text-[10px] uppercase tracking-wider font-bold text-zinc-400 block">
+                  Your Provided Information
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {order.customFields
                     .filter((f) => f.value)
                     .map((f) => {
@@ -638,54 +736,32 @@ export default function DirectPaymentInvoicePage() {
                         val.startsWith('www.');
                       const href = val.startsWith('http') ? val : `https://${val}`;
                       return (
-                        <div key={f.id} className="flex flex-col sm:flex-row sm:justify-between text-xs gap-0.5">
-                          <span className="text-zinc-500 dark:text-zinc-400 font-medium">{f.label}:</span>
+                        <div key={f.id} className="p-2.5 rounded-xl bg-black/40 border border-white/[0.06] text-xs">
+                          <span className="text-zinc-400 font-medium block text-[10px] uppercase">{f.label}</span>
                           {isUrl ? (
                             <a
                               href={href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1 break-all"
+                              className="font-bold text-[#FFE600] hover:underline inline-flex items-center gap-1 break-all mt-0.5"
                             >
                               <span>{val}</span>
                               <ExternalLink className="w-3 h-3 shrink-0" />
                             </a>
                           ) : (
-                            <span className="font-bold text-black dark:text-white break-all">{val}</span>
+                            <span className="font-bold text-white break-all mt-0.5 block">{val}</span>
                           )}
                         </div>
                       );
                     })}
                 </div>
-              )}
-              {isSplit && (
-                <div className="p-3.5 rounded-xl bg-[#faf8f8] dark:bg-[#12121a] border border-[#d1c7c7] dark:border-white/10 text-xs space-y-1.5 text-left">
-                  <div className="flex justify-between">
-                    <span className="text-[#4b5563] dark:text-zinc-400 font-medium">Total Deal Value:</span>
-                    <span className="font-mono font-bold text-[#0a0a0a] dark:text-white">Rs {totalAmountPKR.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓ Advance Paid:</span>
-                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">Rs {advanceAmountPKR.toLocaleString()} ({order.advanceTID || 'Verified'})</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓ Delivery Balance Paid:</span>
-                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">Rs {balanceAmountPKR.toLocaleString()} ({order.balanceTID || 'Verified'})</span>
-                  </div>
-                </div>
-              )}
-              <div className="flex justify-between pt-2 border-t border-[#d1c7c7] dark:border-white/10">
-                <span className="font-bold text-[#111827] dark:text-zinc-200">Total Amount Paid:</span>
-                <span className="font-black text-[#660000] dark:text-[#ff6b6b] text-base">
-                  {formatPrice(order.totalPKR, order.totalUSD)}
-                </span>
               </div>
-            </div>
+            )}
 
             {/* Instruction Notes in Receipt Card if any */}
             {order.instructionNotes && order.instructionNotes.length > 0 && (
-              <div className="p-4 rounded-2xl bg-amber-500/5 dark:bg-amber-950/20 border border-amber-500/30 text-left space-y-3">
-                <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-black text-xs uppercase tracking-wider">
+              <div className="relative p-4 rounded-2xl bg-amber-500/[0.06] border border-amber-500/25 text-left space-y-3">
+                <div className="flex items-center gap-2 text-amber-300 font-black text-xs uppercase tracking-wider">
                   <FileText className="w-4 h-4 shrink-0" />
                   <span>Store Instructions &amp; Copyable Info</span>
                 </div>
@@ -693,7 +769,7 @@ export default function DirectPaymentInvoicePage() {
                   {order.instructionNotes.map((noteItem, nIdx) => (
                     <div key={noteItem.id || nIdx} className="space-y-2 text-xs">
                       {noteItem.note && (
-                        <p className="font-semibold text-[#0a0a0a] dark:text-zinc-200 leading-relaxed whitespace-pre-line">
+                        <p className="font-medium text-zinc-200 leading-relaxed whitespace-pre-line">
                           {noteItem.note}
                         </p>
                       )}
@@ -705,25 +781,32 @@ export default function DirectPaymentInvoicePage() {
                             return (
                               <div
                                 key={bIdx}
-                                className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-[#14141e] border border-amber-500/20 shadow-sm"
+                                className="flex items-center justify-between p-2.5 rounded-xl bg-black/50 border border-amber-500/20"
                               >
-                                <span className="font-mono text-xs font-bold text-[#0a0a0a] dark:text-white truncate select-all pr-2">
+                                <span className="font-mono text-xs font-bold text-white truncate select-all pr-2">
                                   {box}
                                 </span>
                                 <button
                                   type="button"
-                                  onClick={() => copyToClipboard(box, fieldId)}
-                                  className="shrink-0 p-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 transition cursor-pointer flex items-center gap-1 text-[11px] font-bold"
+                                  onClick={() => {
+                                    playAdminSound('click');
+                                    copyToClipboard(box, fieldId);
+                                  }}
+                                  className={`shrink-0 px-2.5 py-1 rounded-full transition cursor-pointer flex items-center gap-1 text-[10px] font-bold ${
+                                    isCopied
+                                      ? 'bg-[#FFE600] text-black'
+                                      : 'bg-white/[0.08] hover:bg-[#FFE600] text-white hover:text-black'
+                                  }`}
                                   title="Copy to clipboard"
                                 >
                                   {isCopied ? (
                                     <>
-                                      <Check className="w-3.5 h-3.5 text-emerald-500" />
-                                      <span className="text-emerald-600 dark:text-emerald-400">Copied!</span>
+                                      <Check className="w-3 h-3 stroke-[3]" />
+                                      <span>Copied</span>
                                     </>
                                   ) : (
                                     <>
-                                      <Copy className="w-3.5 h-3.5" />
+                                      <Copy className="w-3 h-3" />
                                       <span>Copy</span>
                                     </>
                                   )}
@@ -741,10 +824,11 @@ export default function DirectPaymentInvoicePage() {
 
             {order.status === 'completed' ? (
               /* Completed: Clean Return to Store CTA */
-              <div className="pt-2">
+              <div className="relative pt-1">
                 <Link
                   href="/"
-                  className="w-full py-4 px-6 rounded-full bg-[#660000] hover:bg-[#800000] text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#660000]/25 transition active:scale-95 cursor-pointer"
+                  onClick={() => playAdminSound('click')}
+                  className="w-full py-4 px-6 rounded-full bg-[#FFE600] hover:brightness-110 text-black font-display font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_0_28px_-4px_rgba(255,230,0,0.5)] transition active:scale-[0.98] cursor-pointer"
                 >
                   <Store className="w-4 h-4" />
                   <span>Return to Store</span>
@@ -752,16 +836,17 @@ export default function DirectPaymentInvoicePage() {
               </div>
             ) : (
               /* Pending: Track Live Order Status & Return to Store */
-              <div className="pt-2 flex flex-col sm:flex-row gap-2">
+              <div className="relative pt-1 flex flex-col sm:flex-row gap-2.5">
                 <Link
                   href={`/track-order?id=${encodeURIComponent(order.id)}`}
-                  className="flex-1 py-3.5 px-4 rounded-full bg-[#660000] hover:bg-[#800000] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#660000]/25 transition active:scale-95"
+                  onClick={() => playAdminSound('click')}
+                  className="flex-1 py-3.5 px-5 rounded-full bg-[#FFE600] hover:brightness-110 text-black font-display font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_0_24px_-6px_rgba(255,230,0,0.5)] transition active:scale-[0.98]"
                 >
                   <span>Track Live Order Status →</span>
                 </Link>
                 <Link
                   href="/"
-                  className="py-3.5 px-6 rounded-full bg-[#faf8f8] dark:bg-[#1a1a26] hover:bg-[#eae4e4] dark:hover:bg-[#252538] text-xs font-bold text-[#0a0a0a] dark:text-white border border-[#d1c7c7] dark:border-white/10 transition"
+                  className="py-3.5 px-6 rounded-full bg-[#1A1A1A] hover:bg-[#242424] text-xs font-bold text-[#f0f0f0] border border-white/10 transition"
                 >
                   Return to Store
                 </Link>
@@ -770,10 +855,10 @@ export default function DirectPaymentInvoicePage() {
           </div>
         ) : (
           /* Unpaid Invoice Payment Form */
-          <div className="bg-white dark:bg-[#0c0c12] border border-[#e8e1e1] dark:border-white/10 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6">
+          <div className="bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6">
             {/* Header Badge & Title */}
-            <div className="text-center pb-5 border-b border-[#f0ebeb] dark:border-white/10">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#660000]/10 dark:bg-[#660000]/30 text-[#660000] dark:text-[#ff6b6b] text-[10px] font-black uppercase tracking-wider mb-2 border border-[#660000]/20">
+            <div className="text-center pb-5 border-b border-white/10">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE600]/10 dark:bg-[#FFE600]/30 text-[#FFE600] dark:text-[#FFE600] text-[10px] font-black uppercase tracking-wider mb-2 border border-[#FFE600]/20">
                 <Receipt className="w-3.5 h-3.5" />
                 <span>
                   {isSplit
@@ -783,7 +868,7 @@ export default function DirectPaymentInvoicePage() {
                     : 'Official Store Payment Invoice'}
                 </span>
               </div>
-              <h1 className="text-2xl font-black text-[#0a0a0a] dark:text-white tracking-tight">
+              <h1 className="text-2xl font-black text-[#f0f0f0] tracking-tight">
                 {isSplit
                   ? splitStage === 'stage1_advance'
                     ? `Pay Advance: Rs ${advanceAmountPKR.toLocaleString()}`
@@ -791,22 +876,22 @@ export default function DirectPaymentInvoicePage() {
                   : 'Complete Your Payment'}
               </h1>
               <p className="text-xs text-[#111827] dark:text-zinc-300 mt-1 font-medium">
-                Order <strong className="font-mono text-[#660000] dark:text-[#ff6b6b]">{order.id}</strong> issued for{' '}
-                <strong className="text-[#0a0a0a] dark:text-white">{order.customerName}</strong>
+                Order <strong className="font-mono text-[#FFE600] dark:text-[#FFE600]">{order.id}</strong> issued for{' '}
+                <strong className="text-[#f0f0f0]">{order.customerName}</strong>
               </p>
             </div>
 
             {/* Split / Milestone Payment Progress Banner */}
             {isSplit && (
-              <div className="p-4 rounded-2xl bg-[#faf8f8] dark:bg-[#12121a] border border-[#d1c7c7] dark:border-white/10 space-y-3 shadow-sm">
+              <div className="p-4 rounded-2xl bg-[#111111] border border-white/10 space-y-3 shadow-sm">
                 <div className="flex items-center justify-between text-xs pb-2 border-b border-[#e5e7eb] dark:border-white/5">
-                  <div className="flex items-center gap-1.5 font-black text-xs text-[#0a0a0a] dark:text-white uppercase tracking-wider">
-                    <Receipt className="w-3.5 h-3.5 text-[#660000] dark:text-[#ff6b6b]" />
+                  <div className="flex items-center gap-1.5 font-black text-xs text-[#f0f0f0] uppercase tracking-wider">
+                    <Receipt className="w-3.5 h-3.5 text-[#FFE600] dark:text-[#FFE600]" />
                     <span>Split / Milestone Payment Tracker</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] text-[#4b5563] dark:text-zinc-400 font-medium">Total Deal: </span>
-                    <span className="font-mono font-bold text-xs text-[#0a0a0a] dark:text-white">
+                    <span className="text-[10px] text-[#888888] font-medium">Total Deal: </span>
+                    <span className="font-mono font-bold text-xs text-[#f0f0f0]">
                       Rs {totalAmountPKR.toLocaleString()}
                     </span>
                   </div>
@@ -823,7 +908,7 @@ export default function DirectPaymentInvoicePage() {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-[11px] text-[#0a0a0a] dark:text-white">Step 1: Advance</span>
+                      <span className="font-bold text-[11px] text-[#f0f0f0]">Step 1: Advance</span>
                       {splitStage === 'stage1_advance' ? (
                         <span className="px-2 py-0.5 rounded text-[9px] font-black bg-blue-600 text-white uppercase shadow-sm">
                           Due Now
@@ -834,7 +919,7 @@ export default function DirectPaymentInvoicePage() {
                         </span>
                       )}
                     </div>
-                    <div className="text-base sm:text-lg font-black font-mono text-[#0a0a0a] dark:text-white mt-1">
+                    <div className="text-base sm:text-lg font-black font-mono text-[#f0f0f0] mt-1">
                       Rs {advanceAmountPKR.toLocaleString()}
                     </div>
                     {order.advanceTID && (
@@ -851,11 +936,11 @@ export default function DirectPaymentInvoicePage() {
                         ? 'border border-emerald-500/40 bg-emerald-50/70 dark:bg-emerald-950/25 text-emerald-950 dark:text-emerald-100 shadow-sm'
                         : splitStage === 'stage2_balance'
                         ? 'border-2 border-blue-600/70 bg-blue-50/70 dark:bg-blue-950/30 text-blue-950 dark:text-blue-100 shadow-sm'
-                        : 'border border-[#d1c7c7] dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/40 text-zinc-500 dark:text-zinc-400'
+                        : 'border border-white/10 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/40 text-zinc-500 dark:text-zinc-400'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-[11px] text-[#0a0a0a] dark:text-white">Step 2: Balance</span>
+                      <span className="font-bold text-[11px] text-[#f0f0f0]">Step 2: Balance</span>
                       {splitStage === 'completed' ? (
                         <span className="px-2 py-0.5 rounded text-[9px] font-black bg-emerald-600 text-white uppercase shadow-sm">
                           Paid ✓
@@ -865,12 +950,12 @@ export default function DirectPaymentInvoicePage() {
                           Pay Now
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 uppercase">
+                        <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-zinc-200 dark:bg-zinc-800 text-[#888888] dark:text-zinc-400 uppercase">
                           On Delivery
                         </span>
                       )}
                     </div>
-                    <div className="text-base sm:text-lg font-black font-mono text-[#0a0a0a] dark:text-white mt-1">
+                    <div className="text-base sm:text-lg font-black font-mono text-[#f0f0f0] mt-1">
                       Rs {balanceAmountPKR.toLocaleString()}
                     </div>
                     {order.balanceTID && (
@@ -884,7 +969,7 @@ export default function DirectPaymentInvoicePage() {
             )}
 
             {/* Itemized Order Breakdown */}
-            <div className="p-4 rounded-2xl bg-[#faf8f8] dark:bg-[#12121a] border border-[#d1c7c7] dark:border-white/10 space-y-3">
+            <div className="p-4 rounded-2xl bg-[#111111] border border-white/10 space-y-3">
               <span className="text-[10px] text-[#111827] dark:text-zinc-300 uppercase font-black tracking-wider block">
                 Products &amp; Pricing Breakdown
               </span>
@@ -892,12 +977,12 @@ export default function DirectPaymentInvoicePage() {
                 {order.items.map((item, idx) => (
                   <div key={idx} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <Package className="w-3.5 h-3.5 text-[#660000] dark:text-[#ff6b6b] shrink-0" />
-                      <span className="font-bold text-[#0a0a0a] dark:text-white">
+                      <Package className="w-3.5 h-3.5 text-[#FFE600] dark:text-[#FFE600] shrink-0" />
+                      <span className="font-bold text-[#f0f0f0]">
                         {item.title} <span className="text-[#374151] dark:text-zinc-300 font-bold">x{item.quantity}</span>
                       </span>
                     </div>
-                    <span className="font-bold text-[#0a0a0a] dark:text-white">
+                    <span className="font-bold text-[#f0f0f0]">
                       {formatPrice(item.pricePKR * item.quantity, item.priceUSD * item.quantity)}
                     </span>
                   </div>
@@ -905,10 +990,10 @@ export default function DirectPaymentInvoicePage() {
               </div>
 
               {isSplit && (
-                <div className="pt-2.5 border-t border-[#d1c7c7] dark:border-white/10 text-xs space-y-1.5">
-                  <div className="flex justify-between text-[#4b5563] dark:text-zinc-400">
+                <div className="pt-2.5 border-t border-white/10 text-xs space-y-1.5">
+                  <div className="flex justify-between text-[#888888]">
                     <span>Total Deal Amount:</span>
-                    <span className="font-mono font-bold text-[#0a0a0a] dark:text-white">Rs {totalAmountPKR.toLocaleString()}</span>
+                    <span className="font-mono font-bold text-[#f0f0f0]">Rs {totalAmountPKR.toLocaleString()}</span>
                   </div>
                   {splitStage === 'stage1_advance' ? (
                     <div className="flex justify-between text-blue-600 dark:text-blue-400 font-bold">
@@ -930,15 +1015,15 @@ export default function DirectPaymentInvoicePage() {
                 </div>
               )}
 
-              <div className="pt-3 border-t border-[#d1c7c7] dark:border-white/10 flex items-center justify-between">
-                <span className="text-xs font-black uppercase text-[#0a0a0a] dark:text-white">
+              <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+                <span className="text-xs font-black uppercase text-[#f0f0f0]">
                   {isSplit
                     ? splitStage === 'stage1_advance'
                       ? 'Advance Amount Due Now:'
                       : 'Final Balance Due Now:'
                     : 'Total Amount Due:'}
                 </span>
-                <span className="text-xl font-black text-[#660000] dark:text-[#ff6b6b]">
+                <span className="text-xl font-black text-[#FFE600] dark:text-[#FFE600]">
                   Rs {activeDuePKR.toLocaleString()}
                 </span>
               </div>
@@ -955,7 +1040,7 @@ export default function DirectPaymentInvoicePage() {
                   {order.instructionNotes.map((noteItem, nIdx) => (
                     <div key={noteItem.id || nIdx} className="space-y-2 text-xs">
                       {noteItem.note && (
-                        <p className="font-semibold text-[#0a0a0a] dark:text-zinc-200 leading-relaxed whitespace-pre-line">
+                        <p className="font-semibold text-[#f0f0f0] dark:text-zinc-200 leading-relaxed whitespace-pre-line">
                           {noteItem.note}
                         </p>
                       )}
@@ -969,7 +1054,7 @@ export default function DirectPaymentInvoicePage() {
                                 key={bIdx}
                                 className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-[#14141e] border border-amber-500/20 shadow-sm"
                               >
-                                <span className="font-mono text-xs font-bold text-[#0a0a0a] dark:text-white truncate select-all pr-2">
+                                <span className="font-mono text-xs font-bold text-[#f0f0f0] truncate select-all pr-2">
                                   {box}
                                 </span>
                                 <button
@@ -1027,7 +1112,7 @@ export default function DirectPaymentInvoicePage() {
                       const val = customFieldValues[field.id] || '';
                       return (
                         <div key={field.id} className="space-y-1.5">
-                          <label className="block text-xs font-bold text-[#0a0a0a] dark:text-zinc-200">
+                          <label className="block text-xs font-bold text-[#f0f0f0] dark:text-zinc-200">
                             {field.label}
                             {field.required ? (
                               <span className="text-red-500 font-black ml-1">* (Required)</span>
@@ -1045,7 +1130,7 @@ export default function DirectPaymentInvoicePage() {
                               }
                               placeholder={`Enter ${field.label.toLowerCase()}...`}
                               required={field.required}
-                              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#14141e] border border-[#d1c7c7] dark:border-white/10 text-xs font-medium text-[#0a0a0a] dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#660000] dark:focus:ring-[#ff6b6b]"
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#14141e] border border-white/10 text-xs font-medium text-[#f0f0f0] placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#FFE600] dark:focus:ring-[#FFE600]"
                             />
                           ) : (
                             <input
@@ -1060,7 +1145,7 @@ export default function DirectPaymentInvoicePage() {
                                   : `Enter ${field.label.toLowerCase()}...`
                               }
                               required={field.required}
-                              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#14141e] border border-[#d1c7c7] dark:border-white/10 text-xs font-medium text-[#0a0a0a] dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#660000] dark:focus:ring-[#ff6b6b]"
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#14141e] border border-white/10 text-xs font-medium text-[#f0f0f0] placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#FFE600] dark:focus:ring-[#FFE600]"
                             />
                           )}
                         </div>
@@ -1071,7 +1156,7 @@ export default function DirectPaymentInvoicePage() {
               )}
               {/* Step 1: Payment Method Tabs */}
               <div className="space-y-2.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#0a0a0a] dark:text-white">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#f0f0f0]">
                   Step 1: Select Payment Method
                 </label>
                 <div className={`grid grid-cols-2 sm:grid-cols-${Math.min(availablePaymentMethods.length, 4)} gap-2`}>
@@ -1085,8 +1170,8 @@ export default function DirectPaymentInvoicePage() {
                         onClick={() => setPaymentMethod(m.id)}
                         className={`p-3 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between ${
                           isSelected
-                            ? `${m.activeBg} ${m.activeBorder} text-[#0a0a0a] dark:text-white shadow-sm ring-1 ring-current`
-                            : 'bg-[#faf8f8] dark:bg-[#14141e] border-[#d1c7c7] dark:border-white/10 text-[#111827] hover:text-[#0a0a0a] dark:text-zinc-200 dark:hover:text-white'
+                            ? `${m.activeBg} ${m.activeBorder} text-[#f0f0f0] shadow-sm ring-1 ring-current`
+                            : 'bg-[#1A1A1A] border-white/10 text-[#111827] hover:text-[#f0f0f0] dark:text-zinc-200 dark:hover:text-white'
                         }`}
                       >
                         <Icon className={`w-4 h-4 mb-2 ${m.color}`} />
@@ -1097,32 +1182,40 @@ export default function DirectPaymentInvoicePage() {
                   })}
                 </div>
 
-                {/* Account Details Box */}
-                <div className="p-4 rounded-xl bg-[#faf8f8] dark:bg-[#14141c] border border-[#d1c7c7] dark:border-white/10 space-y-2 text-xs">
+                {/* Account Details Box (Uniform Professional 2-Col Grid) */}
+                <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-white/[0.08] space-y-3">
                   {paymentMethod === 'easypaisa' && (
                     <>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#111827] dark:text-zinc-300 font-bold">Account Title:</span>
-                        <span className="font-extrabold text-[#0a0a0a] dark:text-white">
-                          {paymentAccounts?.easypaisa?.title || 'YT Tools Store'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#111827] dark:text-zinc-300 font-bold">EasyPaisa Number:</span>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-black text-emerald-700 dark:text-emerald-400 text-sm">
-                            {paymentAccounts?.easypaisa?.number || '0300 0000000'}
-                          </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
+                        <div className="p-3.5 min-h-[70px] rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold block">Account Title</span>
+                            <span className="font-sans font-semibold text-white text-sm sm:text-base mt-0.5 block truncate">
+                              {paymentAccounts?.easypaisa?.title || 'YT Tools Store'}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="p-3.5 min-h-[70px] rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="text-[10px] uppercase tracking-wider text-[#FFE600] font-semibold block">EasyPaisa Number</span>
+                            <span className="font-sans font-bold tabular-nums tracking-normal text-white text-sm sm:text-base mt-0.5 block truncate select-all">
+                              {paymentAccounts?.easypaisa?.number || '0300 0000000'}
+                            </span>
+                          </div>
                           <button
                             type="button"
                             onClick={() => copyToClipboard(paymentAccounts?.easypaisa?.number || '', 'ep')}
-                            className="p-1 rounded bg-[#eae4e4] dark:bg-[#20202c] hover:bg-[#ded6d6] transition cursor-pointer"
+                            className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0 ${
+                              copiedField === 'ep'
+                                ? 'bg-[#FFE600] text-black'
+                                : 'bg-white/[0.08] hover:bg-[#FFE600] text-white hover:text-black'
+                            }`}
                           >
-                            {copiedField === 'ep' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-[#111827] dark:text-zinc-200" />}
+                            {copiedField === 'ep' ? <><Check className="w-3 h-3 stroke-[3]" /><span>Copied</span></> : <><Copy className="w-3 h-3" /><span>Copy</span></>}
                           </button>
                         </div>
                       </div>
-                      <p className="text-[11px] text-[#1f2937] dark:text-zinc-200 font-medium pt-1.5 border-t border-[#d1c7c7] dark:border-white/10">
+                      <p className="text-[11px] text-zinc-400 font-medium pt-0.5">
                         {paymentAccounts?.easypaisa?.instructions || 'Send exact amount via EasyPaisa and enter Transaction ID (TID) below.'}
                       </p>
                     </>
@@ -1130,90 +1223,110 @@ export default function DirectPaymentInvoicePage() {
 
                   {paymentMethod === 'jazzcash' && (
                     <>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#111827] dark:text-zinc-300 font-bold">Account Title:</span>
-                        <span className="font-extrabold text-[#0a0a0a] dark:text-white">
-                          {paymentAccounts?.jazzcash?.title || 'YT Tools Store'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#111827] dark:text-zinc-300 font-bold">JazzCash Number:</span>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-black text-red-600 dark:text-red-400 text-sm">
-                            {paymentAccounts?.jazzcash?.number || '0300 0000000'}
-                          </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
+                        <div className="p-3.5 min-h-[70px] rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold block">Account Title</span>
+                            <span className="font-sans font-semibold text-white text-sm sm:text-base mt-0.5 block truncate">
+                              {paymentAccounts?.jazzcash?.title || 'YT Tools Store'}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="p-3.5 min-h-[70px] rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="text-[10px] uppercase tracking-wider text-[#FFE600] font-semibold block">JazzCash Number</span>
+                            <span className="font-sans font-bold tabular-nums tracking-normal text-white text-sm sm:text-base mt-0.5 block truncate select-all">
+                              {paymentAccounts?.jazzcash?.number || '0300 0000000'}
+                            </span>
+                          </div>
                           <button
                             type="button"
                             onClick={() => copyToClipboard(paymentAccounts?.jazzcash?.number || '', 'jc')}
-                            className="p-1 rounded bg-[#eae4e4] dark:bg-[#20202c] hover:bg-[#ded6d6] transition cursor-pointer"
+                            className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0 ${
+                              copiedField === 'jc'
+                                ? 'bg-[#FFE600] text-black'
+                                : 'bg-white/[0.08] hover:bg-[#FFE600] text-white hover:text-black'
+                            }`}
                           >
-                            {copiedField === 'jc' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-[#111827] dark:text-zinc-200" />}
+                            {copiedField === 'jc' ? <><Check className="w-3 h-3 stroke-[3]" /><span>Copied</span></> : <><Copy className="w-3 h-3" /><span>Copy</span></>}
                           </button>
                         </div>
                       </div>
-                      <p className="text-[11px] text-[#1f2937] dark:text-zinc-200 font-medium pt-1.5 border-t border-[#d1c7c7] dark:border-white/10">
+                      <p className="text-[11px] text-zinc-400 font-medium pt-0.5">
                         {paymentAccounts?.jazzcash?.instructions || 'Send payment via JazzCash mobile account and enter Transaction ID (TID) below.'}
                       </p>
                     </>
                   )}
 
                   {paymentMethod === 'bank' && (
-                    <>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#111827] dark:text-zinc-300 font-bold">Bank Name:</span>
-                        <span className="font-extrabold text-[#0a0a0a] dark:text-white">
-                          {paymentAccounts?.bank?.bankName || 'Meezan Bank'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#111827] dark:text-zinc-300 font-bold">Account Title:</span>
-                        <span className="font-extrabold text-[#0a0a0a] dark:text-white">
-                          {paymentAccounts?.bank?.accountTitle || 'YT Tools Store'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#111827] dark:text-zinc-300 font-bold">Account / IBAN:</span>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-black text-[#0a0a0a] dark:text-white">
-                            {paymentAccounts?.bank?.iban || paymentAccounts?.bank?.accountNumber}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => copyToClipboard(paymentAccounts?.bank?.iban || paymentAccounts?.bank?.accountNumber || '', 'iban')}
-                            className="p-1 rounded bg-[#eae4e4] dark:bg-[#20202c] hover:bg-[#ded6d6] transition cursor-pointer"
-                          >
-                            {copiedField === 'iban' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-[#111827] dark:text-zinc-200" />}
-                          </button>
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
+                        <div className="p-3.5 min-h-[70px] rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center">
+                          <div className="min-w-0">
+                            <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold block">Bank Name</span>
+                            <span className="font-sans font-semibold text-white text-sm sm:text-base mt-0.5 block truncate">
+                              {paymentAccounts?.bank?.bankName || 'Meezan Bank'}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="p-3.5 min-h-[70px] rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center">
+                          <div className="min-w-0">
+                            <span className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold block">Account Title</span>
+                            <span className="font-sans font-semibold text-white text-sm sm:text-base mt-0.5 block truncate">
+                              {paymentAccounts?.bank?.accountTitle || 'YT Tools Store'}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </>
+                      <div className="p-3.5 min-h-[70px] rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="text-[10px] uppercase tracking-wider text-[#FFE600] font-semibold block">Account / IBAN</span>
+                          <span className="font-sans font-bold tabular-nums tracking-normal text-white text-sm sm:text-base mt-0.5 block truncate select-all">
+                            {paymentAccounts?.bank?.iban || paymentAccounts?.bank?.accountNumber}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(paymentAccounts?.bank?.iban || paymentAccounts?.bank?.accountNumber || '', 'iban')}
+                          className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0 ${
+                            copiedField === 'iban'
+                              ? 'bg-[#FFE600] text-black'
+                              : 'bg-white/[0.08] hover:bg-[#FFE600] text-white hover:text-black'
+                          }`}
+                        >
+                          {copiedField === 'iban' ? <><Check className="w-3 h-3 stroke-[3]" /><span>Copied</span></> : <><Copy className="w-3 h-3" /><span>Copy</span></>}
+                        </button>
+                      </div>
+                    </div>
                   )}
 
                   {paymentMethod === 'binance' && (
-                    <>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#111827] dark:text-zinc-300 font-bold">Binance Pay ID:</span>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-amber-600 dark:text-amber-400 font-black text-sm">
-                            {paymentAccounts?.binance?.payId}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => copyToClipboard(paymentAccounts?.binance?.payId || '', 'payid')}
-                            className="p-1 rounded bg-[#eae4e4] dark:bg-[#20202c] hover:bg-[#ded6d6] transition cursor-pointer"
-                          >
-                            {copiedField === 'payid' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5 text-[#111827] dark:text-zinc-200" />}
-                          </button>
-                        </div>
+                    <div className="p-3.5 min-h-[70px] rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[10px] uppercase tracking-wider text-[#FFE600] font-semibold block">Binance Pay ID</span>
+                        <span className="font-sans font-bold tabular-nums tracking-normal text-white text-sm sm:text-base mt-0.5 block truncate select-all">
+                          {paymentAccounts?.binance?.payId}
+                        </span>
                       </div>
-                    </>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(paymentAccounts?.binance?.payId || '', 'payid')}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0 ${
+                          copiedField === 'payid'
+                            ? 'bg-[#FFE600] text-black'
+                            : 'bg-white/[0.08] hover:bg-[#FFE600] text-white hover:text-black'
+                        }`}
+                      >
+                        {copiedField === 'payid' ? <><Check className="w-3 h-3 stroke-[3]" /><span>Copied</span></> : <><Copy className="w-3 h-3" /><span>Copy</span></>}
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
 
               {/* Step 2: Transaction ID (TID) Input */}
               <div>
-                <label className="block text-xs font-bold text-[#0a0a0a] dark:text-white mb-1">
+                <label className="block text-xs font-bold text-[#f0f0f0] mb-1">
                   Step 2: Transaction ID (TID) / Sender Info <span className="text-red-600 dark:text-red-400 font-black">* (Required)</span>
                 </label>
                 <input
@@ -1222,7 +1335,7 @@ export default function DirectPaymentInvoicePage() {
                   placeholder="e.g. EasyPaisa / JazzCash TID: 01928374652 or Sender Mobile Number"
                   value={transactionId}
                   onChange={(e) => setTransactionId(e.target.value)}
-                  className="w-full px-3.5 py-3 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border-2 border-[#d1c7c7] dark:border-white/10 focus:border-[#660000] dark:focus:border-[#ff4d4d] text-xs font-bold text-[#0a0a0a] dark:text-white placeholder-[#6b7280] dark:placeholder-zinc-400 focus:outline-none transition shadow-sm"
+                  className="w-full px-3.5 py-3 rounded-xl bg-[#1A1A1A] border-2 border-white/10 focus:border-[#FFE600] dark:focus:border-[#FFE600] text-xs font-bold text-[#f0f0f0] placeholder-[#6b7280] dark:placeholder-zinc-400 focus:outline-none transition shadow-sm"
                 />
                 <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
                   Send exact payment to account above and enter your Transaction ID (TID) from payment SMS or sender number.
@@ -1234,7 +1347,7 @@ export default function DirectPaymentInvoicePage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-4 px-4 rounded-full bg-[#660000] hover:bg-[#800000] text-white font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#660000]/25 transition active:scale-98 disabled:opacity-50 cursor-pointer"
+                  className="w-full py-4 px-4 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black font-black text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#FFE600]/25 transition active:scale-98 disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? (
                     <>

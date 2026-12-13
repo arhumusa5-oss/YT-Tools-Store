@@ -71,7 +71,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     []
   );
   const [settings, setSettings] = useState<StoreSettings | null>(null);
-  const [theme, setTheme] = useState<'dark' | 'light'>('light');
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
 
   const getActiveEmail = useCallback((): string | null => {
     if (user?.email) return user.email;
@@ -161,14 +161,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const savedCurr = localStorage.getItem('yt_currency');
       if (savedCurr === 'PKR' || savedCurr === 'USD') setCurrency(savedCurr);
 
-      const savedTheme = localStorage.getItem('yt_theme') as 'dark' | 'light' | null;
-      if (savedTheme === 'dark') {
-        setTheme('dark');
-        document.documentElement.classList.add('dark');
-      } else {
-        setTheme('light');
-        document.documentElement.classList.remove('dark');
-      }
+      setTheme('dark');
+      document.documentElement.classList.add('dark');
     } catch {
       // ignore
     }

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Product } from '@/lib/types';
+import { adminConfirm } from '@/lib/adminConfirm';
 import BundleLinkModal from '@/components/admin/BundleLinkModal';
 import {
   PlusCircle,
@@ -98,11 +99,11 @@ export default function AdminProductsPage() {
   }, []);
 
   const handleSyncFromSeed = async () => {
-    if (
-      !confirm(
-        'Do you want to sync/restore the 18 products from your local store to cloud? This will ensure all products are present.'
-      )
-    ) {
+    const confirmed = await adminConfirm(
+      'Do you want to sync/restore the 18 products from your local store to cloud? This will ensure all products are present.',
+      { title: 'Sync Products to Cloud', confirmLabel: 'Sync Now', destructive: false }
+    );
+    if (!confirmed) {
       return;
     }
     try {
@@ -164,7 +165,11 @@ export default function AdminProductsPage() {
   };
 
   const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Are you sure you want to delete "${title}"? This cannot be undone.`)) {
+    const confirmed = await adminConfirm(
+      `Are you sure you want to delete "${title}"? This cannot be undone.`,
+      { title: 'Delete Product', confirmLabel: 'Delete Product', destructive: true }
+    );
+    if (!confirmed) {
       return;
     }
 
@@ -207,51 +212,47 @@ export default function AdminProductsPage() {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">Products Management</h1>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE600]/10 border border-[#FFE600]/25 text-[#FFE600] text-[10px] font-black uppercase tracking-[0.18em] mb-2.5">
+            <Package className="w-3 h-3" />
+            <span>Catalog &amp; Pricing</span>
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Products
+          </h1>
           <p className="mt-1 text-xs sm:text-sm text-zinc-400">
-            List, update prices, edit key features, and toggle sold-out status for your digital tools.
+            Update prices, edit features, and toggle sold-out status for your tools.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-          <Link
-            href="/admin/products/prices"
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] text-white text-xs font-bold shadow-md shadow-orange-500/25 hover:brightness-110 transition"
-            title="Open 10-second Quick Bulk Price & Supplier Cost Editor"
-          >
-            <Zap className="w-4 h-4 fill-white" />
-            <span>Quick Bulk Price Editor</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setBundleModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#1C1C22] hover:bg-[#25252D] text-amber-400 hover:text-amber-300 text-xs font-bold border border-amber-500/30 transition cursor-pointer"
-            title="Create a single shareable link for multiple products"
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Create Bundle Link</span>
-          </button>
-
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
           <button
             type="button"
             onClick={handleSyncFromSeed}
             disabled={syncing}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#1C1C22] hover:bg-[#25252D] text-zinc-300 hover:text-white text-xs font-semibold border border-[#2D2D38] transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#161616] hover:bg-[#222222] text-zinc-300 hover:text-white text-xs font-bold border border-white/[0.08] transition disabled:opacity-50 cursor-pointer"
             title="Sync products from store data to cloud database"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin text-[#FF5500]' : ''}`} />
-            <span>{syncing ? 'Syncing...' : 'Sync Local Products'}</span>
+            <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin text-[#FFE600]' : ''}`} />
+            <span>{syncing ? 'Syncing...' : 'Sync'}</span>
           </button>
 
           <Link
+            href="/admin/products/prices"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#161616] hover:bg-[#222222] text-white border border-white/[0.12] text-xs font-bold transition"
+            title="Open Quick Bulk Price & Supplier Cost Editor"
+          >
+            <Zap className="w-3.5 h-3.5 text-[#FFE600]" />
+            <span>Bulk Prices</span>
+          </Link>
+
+          <Link
             href="/admin/products/new"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] text-white text-xs font-bold shadow-md shadow-orange-500/25 hover:opacity-90 transition"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-extrabold shadow-lg shadow-[#FFE600]/20 transition active:scale-95"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>Add New Product</span>
+            <span>Add Product</span>
           </Link>
         </div>
       </div>
@@ -265,14 +266,14 @@ export default function AdminProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search products by title, category, keywords..."
-            className="w-full pl-10 pr-4 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs placeholder-zinc-500 focus:outline-none"
+            className="w-full pl-10 pr-4 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs placeholder-zinc-500 focus:outline-none"
           />
         </div>
 
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+          className="px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
         >
           {categories.map((c) => (
             <option key={c} value={c} className="bg-black">
@@ -283,7 +284,7 @@ export default function AdminProductsPage() {
       </div>
 
       {/* Products Table */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl overflow-hidden shadow-xl">
         {loading ? (
           <div className="py-20 text-center text-xs text-zinc-500">Loading products...</div>
         ) : filtered.length === 0 ? (
@@ -296,232 +297,204 @@ export default function AdminProductsPage() {
             <button
               onClick={handleSyncFromSeed}
               disabled={syncing}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF5500] hover:bg-[#E64A00] text-white text-xs font-bold transition shadow-lg shadow-orange-500/20"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-bold transition shadow-lg shadow-[#FFE600]/20"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
               <span>{syncing ? 'Syncing...' : 'Restore 18 Local Products to Cloud'}</span>
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-zinc-300">
-              <thead className="bg-[#08080A] text-zinc-400 uppercase font-semibold text-[10px]">
-                <tr>
-                  <th className="py-3.5 px-4">Tool / Product</th>
-                  <th className="py-3.5 px-4">Category</th>
-                  <th className="py-3.5 px-4">Price (PKR)</th>
-                  <th className="py-3.5 px-4">Key Features</th>
-                  <th className="py-3.5 px-4">Stock &amp; Highlights</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#1C1C22]">
-                {filtered.map((prod) => (
-                  <tr key={prod.id} className="hover:bg-[#141418] transition">
-                    {/* Tool info */}
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-3">
+          <div className="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filtered.map((prod) => {
+              const profitPKR = prod.costPKR ? prod.pricePKR - prod.costPKR : null;
+              const marginPct =
+                profitPKR !== null && prod.pricePKR > 0
+                  ? Math.round((profitPKR / prod.pricePKR) * 100)
+                  : null;
+
+              return (
+                <div
+                  key={prod.id}
+                  className="p-5 rounded-3xl bg-[#161616] border border-white/[0.08] hover:border-[#FFE600]/35 transition-all flex flex-col justify-between gap-4"
+                >
+                  {/* Top Row: Image + Title + Category */}
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <img
                           src={prod.images[0] || 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&auto=format&fit=crop&q=80'}
                           alt={prod.title}
-                          className="w-11 h-11 rounded-lg object-cover bg-black shrink-0 border border-[#232838]"
+                          className="w-12 h-12 rounded-2xl object-cover bg-black shrink-0 border border-white/[0.08]"
                         />
-                        <div className="min-w-0 max-w-xs">
+                        <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-bold text-white text-xs truncate">{prod.title}</span>
+                            <span className="font-display font-extrabold text-white text-base truncate">
+                              {prod.title}
+                            </span>
                             {prod.badge && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-[#FF5500]/15 text-[#FF5500] border border-[#FF5500]/30">
+                              <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/30">
                                 {prod.badge}
                               </span>
                             )}
-                            {prod.isDailyRate && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-0.5">
-                                <Zap className="w-2.5 h-2.5 fill-amber-400" />
-                                Daily Rate
-                              </span>
-                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                            <span className="px-2 py-0.5 rounded-full bg-white/[0.05] text-[10px] text-zinc-400 font-semibold">
+                              {prod.category}
+                            </span>
                             {prod.variants && prod.variants.length > 1 && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center gap-0.5" title={prod.variants.map((v) => v.name).join(' / ')}>
-                                <Layers className="w-2.5 h-2.5" />
+                              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-cyan-500/15 text-cyan-300">
                                 {prod.variants.length} Tiers
                               </span>
                             )}
-                          </div>
-                          <p className="text-[11px] text-zinc-400 truncate mt-0.5">
-                            {getDescriptionPreview(prod)}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Category */}
-                    <td className="py-3 px-4">
-                      <span className="px-2 py-1 rounded bg-black border border-[#222228] text-[10px] text-zinc-300 font-medium">
-                        {prod.category}
-                      </span>
-                    </td>
-
-                    {/* Pricing with Quick Inline Edit */}
-                    <td className="py-3 px-4 min-w-[170px]">
-                      {editingPriceId === prod.id ? (
-                        <div className="space-y-1.5 bg-[#14141C] p-2 rounded-xl border border-[#FF5500]/40">
-                          <div>
-                            <label className="text-[10px] text-gray-400 block font-semibold">Sale Price (PKR):</label>
-                            <input
-                              type="number"
-                              value={editPricePKR}
-                              onChange={(e) => setEditPricePKR(Number(e.target.value))}
-                              className="w-full bg-black border border-gray-700 rounded px-2 py-1 text-xs text-white font-bold focus:outline-none focus:border-[#FF5500]"
-                              placeholder="Price"
-                              autoFocus
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[10px] text-gray-400 block font-semibold">Original / Cut (PKR):</label>
-                            <input
-                              type="number"
-                              value={editOrigPricePKR}
-                              onChange={(e) => setEditOrigPricePKR(Number(e.target.value))}
-                              className="w-full bg-black border border-gray-700 rounded px-2 py-1 text-xs text-gray-300 focus:outline-none focus:border-gray-500"
-                              placeholder="Original"
-                            />
-                          </div>
-                          <div className="flex items-center gap-1.5 pt-1">
-                            <button
-                              type="button"
-                              onClick={() => handleSaveProductPrice(prod.id)}
-                              disabled={savingPriceId === prod.id}
-                              className="flex-1 py-1 px-2 bg-[#FF5500] hover:bg-[#E04B00] text-white text-[10px] font-bold rounded flex items-center justify-center gap-1 transition cursor-pointer disabled:opacity-50"
-                            >
-                              <Save className="w-3 h-3" />
-                              <span>{savingPriceId === prod.id ? 'Saving...' : 'Save'}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setEditingPriceId(null)}
-                              className="py-1 px-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-[10px] font-bold rounded transition cursor-pointer"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="group/price relative flex items-center justify-between">
-                          <div>
-                            <div className="font-extrabold text-white text-sm">
-                              Rs {prod.pricePKR.toLocaleString()}
-                            </div>
-                            {prod.originalPricePKR > prod.pricePKR && (
-                              <div className="text-[11px] text-zinc-500 line-through">
-                                Rs {prod.originalPricePKR.toLocaleString()}
-                              </div>
+                            {prod.isDailyRate && (
+                              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/15 text-amber-300">
+                                Daily Rate
+                              </span>
                             )}
-                            {prod.costPKR ? (
-                              <div className="text-[10px] text-emerald-400 font-semibold mt-0.5">
-                                Cost: Rs {prod.costPKR.toLocaleString()} (+Rs {(prod.pricePKR - prod.costPKR).toLocaleString()})
-                              </div>
-                            ) : null}
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => startEditingPrice(prod)}
-                            className="p-1 rounded bg-[#16161E] hover:bg-[#20202C] text-gray-400 hover:text-[#FF5500] border border-gray-700/60 opacity-70 group-hover/price:opacity-100 transition cursor-pointer ml-2"
-                            title="Quick Edit Product Price"
-                          >
-                            <Edit className="w-3 h-3" />
-                          </button>
                         </div>
-                      )}
-                    </td>
-
-                    {/* Key features count */}
-                    <td className="py-3 px-4">
-                      <span className="text-zinc-300 text-xs font-semibold">
-                        {prod.keyFeatures ? prod.keyFeatures.length : 0} Features
-                      </span>
-                      <span className="block text-[10px] text-zinc-500">
-                        {prod.deliveryType}
-                      </span>
-                      <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 truncate max-w-[140px]">
-                        {prod.buttonText || 'Order on WhatsApp'}
-                      </span>
-                    </td>
-
-                    {/* Sold out & Trending toggle */}
-                    <td className="py-3 px-4">
-                      <div className="flex flex-col gap-1.5 items-start">
-                        <button
-                          onClick={() => handleToggleSoldOut(prod.id)}
-                          disabled={togglingId === prod.id}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition border ${
-                            prod.isSoldOut
-                              ? 'bg-red-950/40 text-red-400 border-red-800 hover:bg-red-900/40'
-                              : 'bg-emerald-950/40 text-emerald-400 border-emerald-800 hover:bg-emerald-900/40'
-                          }`}
-                          title="Click to toggle Stock status"
-                        >
-                          {prod.isSoldOut ? (
-                            <>
-                              <XCircle className="w-3.5 h-3.5 text-red-400" />
-                              <span>Sold Out</span>
-                            </>
-                          ) : (
-                            <>
-                              <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                              <span>In Stock</span>
-                            </>
-                          )}
-                        </button>
-
-                        <button
-                          onClick={() => handleToggleTrending(prod)}
-                          disabled={togglingId === prod.id}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-[10px] transition border cursor-pointer ${
-                            prod.isTrending
-                              ? 'bg-orange-500/20 text-orange-400 border-orange-500/40 hover:bg-orange-500/30'
-                              : 'bg-[#101016] text-zinc-500 border-zinc-800 hover:text-zinc-300 hover:border-zinc-700'
-                          }`}
-                          title="Click to toggle Trending feature on Homepage"
-                        >
-                          <Flame className={`w-3 h-3 ${prod.isTrending ? 'fill-orange-400 text-orange-400' : 'text-zinc-500'}`} />
-                          <span>{prod.isTrending ? 'Trending' : '+ Trending'}</span>
-                        </button>
                       </div>
-                    </td>
 
-                    {/* Actions */}
-                    <td className="py-3 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
+                      {/* Circular Actions */}
+                      <div className="flex items-center gap-1 shrink-0">
                         <Link
                           href={`/product/${prod.slug || prod.id}`}
                           target="_blank"
-                          className="p-1.5 rounded-lg bg-black hover:bg-[#141418] text-zinc-400 hover:text-white border border-[#222228] transition"
+                          className="p-2 rounded-full bg-[#111111] hover:bg-[#FFE600] text-zinc-400 hover:text-black border border-white/[0.08] transition"
                           title="View on Storefront"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                         </Link>
-
                         <Link
                           href={`/admin/products/edit/${prod.id}`}
-                          className="p-1.5 rounded-lg bg-black hover:bg-[#141418] text-zinc-400 hover:text-white border border-[#222228] transition"
-                          title="Edit Product Details & Features"
+                          className="p-2 rounded-full bg-[#111111] hover:bg-[#FFE600] text-zinc-400 hover:text-black border border-white/[0.08] transition"
+                          title="Edit Product"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </Link>
-
                         <button
                           onClick={() => handleDelete(prod.id, prod.title)}
-                          className="p-1.5 rounded-lg bg-black hover:bg-red-950/40 text-zinc-400 hover:text-red-400 border border-[#222228] transition"
+                          className="p-2 rounded-full bg-[#111111] hover:bg-red-950/60 text-zinc-400 hover:text-red-400 border border-white/[0.08] transition cursor-pointer"
                           title="Delete Product"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+
+                    <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+                      {getDescriptionPreview(prod)}
+                    </p>
+                  </div>
+
+                  {/* Middle Row: Price & Inline Edit + Profit Margin Bar */}
+                  <div className="p-3.5 rounded-2xl bg-[#111111] border border-white/[0.06] space-y-2">
+                    {editingPriceId === prod.id ? (
+                      <div className="space-y-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-[10px] text-zinc-400 block font-semibold mb-1">Sale (PKR)</label>
+                            <input
+                              type="number"
+                              value={editPricePKR}
+                              onChange={(e) => setEditPricePKR(Number(e.target.value))}
+                              className="w-full bg-[#161616] border border-white/15 rounded-full px-3 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-[#FFE600]"
+                              autoFocus
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] text-zinc-400 block font-semibold mb-1">Cut (PKR)</label>
+                            <input
+                              type="number"
+                              value={editOrigPricePKR}
+                              onChange={(e) => setEditOrigPricePKR(Number(e.target.value))}
+                              className="w-full bg-[#161616] border border-white/15 rounded-full px-3 py-1.5 text-xs text-zinc-300 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleSaveProductPrice(prod.id)}
+                            disabled={savingPriceId === prod.id}
+                            className="flex-1 py-1.5 px-3 bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-extrabold rounded-full flex items-center justify-center gap-1 transition cursor-pointer"
+                          >
+                            <Save className="w-3.5 h-3.5" />
+                            <span>{savingPriceId === prod.id ? 'Saving...' : 'Save'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingPriceId(null)}
+                            className="py-1.5 px-3 bg-[#1A1A1A] text-zinc-300 text-xs font-bold rounded-full cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <div className="flex items-baseline gap-2">
+                            <span className="font-display text-xl font-extrabold text-[#FFE600]">
+                              Rs {prod.pricePKR.toLocaleString()}
+                            </span>
+                            {prod.originalPricePKR > prod.pricePKR && (
+                              <span className="text-[11px] text-zinc-500 line-through">
+                                Rs {prod.originalPricePKR.toLocaleString()}
+                              </span>
+                            )}
+                          </div>
+                          {profitPKR !== null && (
+                            <div className="text-[11px] text-emerald-400 font-semibold mt-0.5">
+                              Profit: +Rs {profitPKR.toLocaleString()} ({marginPct}% margin)
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => startEditingPrice(prod)}
+                          className="px-3 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] text-zinc-300 hover:text-[#FFE600] border border-white/[0.08] text-[11px] font-bold transition cursor-pointer"
+                        >
+                          Edit Price
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bottom Row: Stock + Trending Pills */}
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      onClick={() => handleToggleSoldOut(prod.id)}
+                      disabled={togglingId === prod.id}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-bold text-xs transition border cursor-pointer ${
+                        prod.isSoldOut
+                          ? 'bg-red-500/15 text-red-400 border-red-500/30 hover:bg-red-500/25'
+                          : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/25'
+                      }`}
+                    >
+                      {prod.isSoldOut ? (
+                        <><XCircle className="w-3.5 h-3.5" /><span>Sold Out</span></>
+                      ) : (
+                        <><CheckCircle className="w-3.5 h-3.5" /><span>In Stock</span></>
+                      )}
+                    </button>
+
+                    <button
+                      onClick={() => handleToggleTrending(prod)}
+                      disabled={togglingId === prod.id}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-bold text-xs transition border cursor-pointer ${
+                        prod.isTrending
+                          ? 'bg-[#FFE600] text-black border-[#FFE600]'
+                          : 'bg-[#111111] text-zinc-400 border-white/[0.08] hover:text-white'
+                      }`}
+                    >
+                      <Flame className={`w-3.5 h-3.5 ${prod.isTrending ? 'fill-black text-black' : 'text-zinc-500'}`} />
+                      <span>{prod.isTrending ? 'Trending' : '+ Trending'}</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

@@ -5,6 +5,7 @@ import { Product } from '@/lib/types';
 import { useCart } from '@/context/CartContext';
 import ProductCard from './ProductCard';
 import { Flame, Sparkles } from 'lucide-react';
+import { MotionReveal } from './MotionReveal';
 
 interface TrendingSectionProps {
   products: Product[];
@@ -73,46 +74,50 @@ export default function TrendingSection({ products }: TrendingSectionProps) {
     'Most popular creator tools & subscriptions hand-picked for you.';
 
   return (
-    <section className="py-10 sm:py-14 bg-gradient-to-b from-black/40 via-orange-950/5 to-transparent border-y border-[#1c1c24]/80 relative overflow-hidden">
+    <section className="py-10 sm:py-14 bg-gradient-to-b from-[#0b0b0b]/80 via-[#FFE600]/[0.03] to-transparent border-y border-white/[0.08] relative overflow-hidden">
       {/* Background ambient lighting */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-orange-600/5 blur-[120px] pointer-events-none rounded-full" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#FFE600]/[0.06] blur-[120px] pointer-events-none rounded-full" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-orange-500/15 to-red-500/15 border border-orange-500/30 text-orange-400 text-[10px] sm:text-xs font-black tracking-wider uppercase mb-2 shadow-sm shadow-orange-500/10">
-              <Flame className="w-3.5 h-3.5 text-[#FF5500] fill-[#FF5500]/30 animate-pulse" />
-              <span>{badgeText}</span>
+        <MotionReveal bidirectional>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE600]/10 border border-[#FFE600]/30 text-[#FFE600] text-[10px] sm:text-xs font-black tracking-wider uppercase mb-2 shadow-sm">
+                <Flame className="w-3.5 h-3.5 text-[#FFE600] fill-[#FFE600]/30 animate-pulse" />
+                <span>{badgeText}</span>
+              </div>
+
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#f0f0f0] tracking-[-0.03em] flex items-center gap-2">
+                <span>{title}</span>
+                <Sparkles className="w-5 h-5 text-[#FFE600] hidden sm:inline-block" />
+              </h2>
+
+              <p className="mt-1 text-xs sm:text-sm text-[#888888] max-w-xl">
+                {subtitle}
+              </p>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0a0a0a] dark:text-white tracking-tight flex items-center gap-2">
-              <span>{title}</span>
-              <Sparkles className="w-5 h-5 text-amber-400 hidden sm:inline-block" />
-            </h2>
-
-            <p className="mt-1 text-xs sm:text-sm text-[#4b5563] dark:text-zinc-400 max-w-xl">
-              {subtitle}
-            </p>
+            <div className="text-xs text-[#888888] font-medium">
+              <span className="text-[#FFE600] font-bold">{trendingProducts.length}</span> featured items
+            </div>
           </div>
-
-          <div className="text-xs text-zinc-400 font-medium">
-            <span className="text-orange-400 font-bold">{trendingProducts.length}</span> featured items
-          </div>
-        </div>
+        </MotionReveal>
 
         {/* Trending Product Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 items-stretch">
           {trendingProducts.map((prod, idx) => (
-            <div
+            <MotionReveal
               key={prod.id}
-              className="animate-card-stagger flex flex-col h-full relative group"
-              style={{ animationDelay: `${Math.min(idx, 7) * 35}ms` }}
+              delayMs={Math.min(idx, 7) * 50}
+              yOffset={16}
+              bidirectional
+              className="flex flex-col h-full relative group"
             >
               {/* Subtle top indicator glow for trending cards */}
-              <div className="absolute -top-1 left-4 right-4 h-0.5 bg-gradient-to-r from-transparent via-[#FF5500]/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20" />
+              <div className="absolute -top-1 left-4 right-4 h-0.5 bg-gradient-to-r from-transparent via-[#FFE600]/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20" />
               <ProductCard product={prod} />
-            </div>
+            </MotionReveal>
           ))}
         </div>
       </div>

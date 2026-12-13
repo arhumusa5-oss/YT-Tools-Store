@@ -38,7 +38,7 @@ export default function FaqSection() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-[#121216] border border-zinc-200 dark:border-[#222228] text-zinc-700 dark:text-zinc-300 text-xs font-semibold mb-3">
-            <HelpCircle className="w-3.5 h-3.5 text-[#FF5500]" />
+            <HelpCircle className="w-3.5 h-3.5 text-[#FFE600]" />
             <span>Got Questions?</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white">Frequently Asked Questions</h2>
@@ -51,7 +51,7 @@ export default function FaqSection() {
           {FAQS.map((faq, idx) => (
             <div
               key={idx}
-              className="rounded-2xl bg-zinc-50 dark:bg-[#0C0C0E] border border-zinc-200 dark:border-[#222228] overflow-hidden transition"
+              className="rounded-2xl bg-zinc-50 dark:bg-[#111111] border border-zinc-200 dark:border-[#222228] overflow-hidden transition"
             >
               <button
                 onClick={() => toggle(idx)}
@@ -60,7 +60,7 @@ export default function FaqSection() {
                 <span className="text-sm font-bold text-zinc-900 dark:text-white">{faq.q}</span>
                 <ChevronDown
                   className={`w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200 ${
-                    openIdx === idx ? 'rotate-180 text-[#FF5500]' : ''
+                    openIdx === idx ? 'rotate-180 text-[#FFE600]' : ''
                   }`}
                 />
               </button>

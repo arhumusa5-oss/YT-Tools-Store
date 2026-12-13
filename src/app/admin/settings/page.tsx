@@ -334,7 +334,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
   if (loading || !settings) {
     return (
       <div className="py-24 text-center">
-        <div className="w-8 h-8 rounded-full border-2 border-[#FF5500] border-t-transparent animate-spin mx-auto mb-3" />
+        <div className="w-8 h-8 rounded-full border-2 border-[#FFE600] border-t-transparent animate-spin mx-auto mb-3" />
         <p className="text-xs text-zinc-400">Loading settings...</p>
       </div>
     );
@@ -345,7 +345,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">Store & Payment Settings</h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Store & Payment Settings</h1>
           <p className="mt-1 text-xs sm:text-sm text-zinc-400">
             Configure EasyPaisa, JazzCash, Bank details, WhatsApp number, and top announcement banner.
           </p>
@@ -354,7 +354,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] hover:opacity-90 text-white font-bold text-xs shadow-lg shadow-orange-500/25 transition active:scale-95 disabled:opacity-50 self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black font-extrabold text-xs shadow-lg shadow-[#FFE600]/20 transition active:scale-95 disabled:opacity-50 self-start sm:self-auto"
         >
           {savedSuccess ? (
             <>
@@ -378,7 +378,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
       )}
 
       {/* General Store Details */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-4">
         <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
           <span>General Information</span>
         </h3>
@@ -390,7 +390,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               type="text"
               value={settings.storeName}
               onChange={(e) => setSettings({ ...settings, storeName: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
 
@@ -402,7 +402,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               type="text"
               value={settings.tagline}
               onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
         </div>
@@ -417,7 +417,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               value={settings.whatsappNumber}
               onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
               placeholder="e.g. +92 314 0796993"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
 
@@ -430,7 +430,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               value={settings.supportEmail}
               onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
               placeholder="support@yttoolsstore.pk"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
 
@@ -443,7 +443,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               value={settings.adminPin}
               onChange={(e) => setSettings({ ...settings, adminPin: e.target.value })}
               placeholder="Enter PIN / Password"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs font-mono focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs font-mono focus:outline-none"
             />
           </div>
 
@@ -456,7 +456,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               value={settings.nextOrderNumber || 2504}
               onChange={(e) => setSettings({ ...settings, nextOrderNumber: parseInt(e.target.value, 10) || 2504 })}
               placeholder="2504"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs font-mono focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs font-mono focus:outline-none"
             />
             <span className="text-[10px] text-zinc-500 mt-0.5 block">
               Sequential (e.g. 2504 = #2504)
@@ -466,10 +466,10 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
       </div>
 
       {/* Announcement Banner */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <Megaphone className="w-4 h-4 text-[#FF5500]" />
+            <Megaphone className="w-4 h-4 text-[#FFE600]" />
             <span>Top Bar Announcement</span>
           </h3>
 
@@ -480,7 +480,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               onChange={(e) =>
                 setSettings({ ...settings, announcementEnabled: e.target.checked })
               }
-              className="w-4 h-4 rounded accent-[#FF5500]"
+              className="w-4 h-4 rounded accent-[#FFE600]"
             />
             <span className="text-zinc-300">Show on Store</span>
           </label>
@@ -495,13 +495,13 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
             value={settings.announcementText}
             onChange={(e) => setSettings({ ...settings, announcementText: e.target.value })}
             placeholder="e.g. 🔥 Mega Creator Sale: Get Up to 60% OFF! Instant WhatsApp Delivery."
-            className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+            className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
           />
         </div>
       </div>
 
       {/* Storefront Customer Reviews Display */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
             <Star className="w-4 h-4 text-amber-400" />
@@ -529,10 +529,10 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
       </div>
 
       {/* Homepage Trending Products Showcase */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <Flame className="w-4 h-4 text-[#FF5500]" />
+            <Flame className="w-4 h-4 text-[#FFE600]" />
             <span>Homepage Trending Products Section</span>
           </h3>
 
@@ -549,12 +549,12 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-4 h-4 rounded accent-[#FF5500]"
+              className="w-4 h-4 rounded accent-[#FFE600]"
             />
             <span
               className={
                 settings.trendingSection?.enabled !== false
-                  ? 'text-orange-400 font-bold'
+                  ? 'text-[#FFE600] font-bold'
                   : 'text-zinc-400'
               }
             >
@@ -568,7 +568,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
         </p>
 
         {settings.trendingSection?.enabled !== false && (
-          <div className="space-y-4 pt-2 border-t border-[#1C1C24]">
+          <div className="space-y-4 pt-2 border-t border-white/[0.08]">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-1">
@@ -586,7 +586,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                       },
                     })
                   }
-                  className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
                 />
               </div>
 
@@ -606,7 +606,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                       },
                     })
                   }
-                  className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
                 />
               </div>
 
@@ -629,7 +629,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                       },
                     })
                   }
-                  className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+                  className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
                 />
               </div>
             </div>
@@ -647,7 +647,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                     placeholder="Search products..."
                     value={trendingSearch}
                     onChange={(e) => setTrendingSearch(e.target.value)}
-                    className="px-2.5 py-1 bg-black border border-[#222228] rounded-lg text-white text-[11px] focus:outline-none focus:border-[#FF5500] w-40"
+                    className="px-2.5 py-1 bg-black border border-white/[0.08] rounded-lg text-white text-[11px] focus:outline-none focus:border-[#FFE600] w-40"
                   />
                   {selectedTrendingIds.length > 0 && (
                     <button
@@ -661,7 +661,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto p-2 bg-black/60 rounded-xl border border-[#222228]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto p-2 bg-black/60 rounded-xl border border-white/[0.08]">
                 {filteredTrendingProducts.map((p) => {
                   const isSelected = selectedTrendingIds.includes(p.id);
                   return (
@@ -670,15 +670,15 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                       onClick={() => handleToggleProductTrending(p.id)}
                       className={`flex items-center gap-2.5 p-2 rounded-lg border transition cursor-pointer select-none ${
                         isSelected
-                          ? 'bg-orange-950/20 border-orange-500/50 text-white shadow-sm shadow-orange-500/10'
-                          : 'bg-[#0E0E12] border-[#1E1E24] text-zinc-400 hover:border-zinc-700'
+                          ? 'bg-orange-950/20 border-[#FFE600]/50 text-white shadow-sm shadow-[#FFE600]/10'
+                          : 'bg-[#111111] border-[#222222] text-zinc-400 hover:border-zinc-700'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => {}}
-                        className="w-4 h-4 rounded accent-[#FF5500] pointer-events-none"
+                        className="w-4 h-4 rounded accent-[#FFE600] pointer-events-none"
                       />
                       <img
                         src={p.images?.[0] || 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&auto=format&fit=crop&q=80'}
@@ -699,7 +699,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
       </div>
 
       {/* EasyPaisa Settings */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#009E49] uppercase tracking-wider flex items-center gap-2">
             <Smartphone className="w-4 h-4 text-[#009E49]" />
@@ -747,7 +747,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
 
@@ -767,7 +767,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none font-mono"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none font-mono"
             />
           </div>
         </div>
@@ -788,13 +788,13 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                 },
               })
             }
-            className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+            className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
           />
         </div>
       </div>
 
       {/* JazzCash Settings */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-[#E30613] uppercase tracking-wider flex items-center gap-2">
             <Smartphone className="w-4 h-4 text-[#E30613]" />
@@ -842,7 +842,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
 
@@ -862,7 +862,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none font-mono"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none font-mono"
             />
           </div>
         </div>
@@ -883,13 +883,13 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                 },
               })
             }
-            className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+            className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
           />
         </div>
       </div>
 
       {/* Bank & Raast Settings */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
             <Building2 className="w-4 h-4 text-blue-400" />
@@ -935,7 +935,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
 
@@ -953,7 +953,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
 
@@ -971,7 +971,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none font-mono"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none font-mono"
             />
           </div>
         </div>
@@ -993,7 +993,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none font-mono"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none font-mono"
             />
           </div>
 
@@ -1013,14 +1013,14 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none font-mono"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none font-mono"
             />
           </div>
         </div>
       </div>
 
       {/* Binance USDT Settings */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-amber-400" />
@@ -1068,7 +1068,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none font-mono"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none font-mono"
             />
           </div>
 
@@ -1088,18 +1088,18 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none font-mono"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none font-mono"
             />
           </div>
         </div>
       </div>
 
       {/* Instant Email Notifications & Alerts */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-6">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <Mail className="w-4 h-4 text-[#FF5500]" />
+              <Mail className="w-4 h-4 text-[#FFE600]" />
               <span>Instant Email Alerts (Order & Cart Notifications)</span>
             </h3>
             <p className="mt-1 text-xs text-zinc-400">
@@ -1122,12 +1122,12 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               }
               className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF5500]" />
+            <div className="w-11 h-6 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FFE600]" />
           </label>
         </div>
 
         {/* Recipient Email & Event Toggles */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#1C1C24]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/[0.08]">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
               Your Alert Email Address (Where alerts will be sent)
@@ -1145,7 +1145,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                   },
                 })
               }
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
             <p className="text-[11px] text-zinc-500 mt-1">
               All order and cart notifications will be sent to this email address.
@@ -1170,7 +1170,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                       },
                     })
                   }
-                  className="rounded border-[#333] text-[#FF5500] focus:ring-0 bg-black cursor-pointer"
+                  className="rounded border-[#333] text-[#FFE600] focus:ring-0 bg-black cursor-pointer"
                 />
                 <span className="font-semibold text-emerald-400">Order Alerts (Checkout on WhatsApp)</span>
               </label>
@@ -1188,7 +1188,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                       },
                     })
                   }
-                  className="rounded border-[#333] text-[#FF5500] focus:ring-0 bg-black cursor-pointer"
+                  className="rounded border-[#333] text-[#FFE600] focus:ring-0 bg-black cursor-pointer"
                 />
                 <span className="font-semibold text-amber-400">Add to Cart Alerts (When user clicks Add to Cart)</span>
               </label>
@@ -1197,7 +1197,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
         </div>
 
         {/* Delivery Method / Provider Selection */}
-        <div className="space-y-4 pt-4 border-t border-[#1C1C24]">
+        <div className="space-y-4 pt-4 border-t border-white/[0.08]">
           <label className="block text-xs font-semibold text-zinc-300">
             Choose Email Sending Provider:
           </label>
@@ -1214,8 +1214,8 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               }
               className={`p-4 rounded-xl border cursor-pointer transition ${
                 (settings.emailAlerts?.service || 'gmail') === 'gmail'
-                  ? 'border-[#FF5500] bg-[#FF5500]/10 text-white'
-                  : 'border-[#222228] bg-black/40 text-zinc-400 hover:border-zinc-700'
+                  ? 'border-[#FFE600] bg-[#FFE600]/10 text-white'
+                  : 'border-white/[0.08] bg-black/40 text-zinc-400 hover:border-zinc-700'
               }`}
             >
               <div className="flex items-center gap-2 font-bold text-xs">
@@ -1239,8 +1239,8 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               }
               className={`p-4 rounded-xl border cursor-pointer transition ${
                 settings.emailAlerts?.service === 'resend'
-                  ? 'border-[#FF5500] bg-[#FF5500]/10 text-white'
-                  : 'border-[#222228] bg-black/40 text-zinc-400 hover:border-zinc-700'
+                  ? 'border-[#FFE600] bg-[#FFE600]/10 text-white'
+                  : 'border-white/[0.08] bg-black/40 text-zinc-400 hover:border-zinc-700'
               }`}
             >
               <div className="flex items-center gap-2 font-bold text-xs">
@@ -1255,7 +1255,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
 
           {/* Conditional Credentials Inputs */}
           {(settings.emailAlerts?.service || 'gmail') === 'gmail' ? (
-            <div className="p-4 rounded-xl bg-black/50 border border-[#222228] space-y-3">
+            <div className="p-4 rounded-xl bg-black/50 border border-white/[0.08] space-y-3">
               <h4 className="text-xs font-bold text-white">Gmail SMTP Configuration:</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -1275,7 +1275,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                         },
                       })
                     }
-                    className="w-full px-3 py-2 bg-black border border-[#222228] focus:border-[#FF5500] rounded-lg text-white text-xs focus:outline-none"
+                    className="w-full px-3 py-2 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-lg text-white text-xs focus:outline-none"
                   />
                 </div>
 
@@ -1296,16 +1296,16 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                         },
                       })
                     }
-                    className="w-full px-3 py-2 bg-black border border-[#222228] focus:border-[#FF5500] rounded-lg text-white text-xs focus:outline-none font-mono"
+                    className="w-full px-3 py-2 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-lg text-white text-xs focus:outline-none font-mono"
                   />
                 </div>
               </div>
               <p className="text-[11px] text-zinc-500">
-                💡 Tip: Generate a 16-character App Password at: <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" className="text-[#FF5500] underline">myaccount.google.com/apppasswords</a> (Requires 2-Step Verification).
+                💡 Tip: Generate a 16-character App Password at: <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" className="text-[#FFE600] underline">myaccount.google.com/apppasswords</a> (Requires 2-Step Verification).
               </p>
             </div>
           ) : (
-            <div className="p-4 rounded-xl bg-black/50 border border-[#222228] space-y-3">
+            <div className="p-4 rounded-xl bg-black/50 border border-white/[0.08] space-y-3">
               <h4 className="text-xs font-bold text-white">Resend API Configuration:</h4>
               <div>
                 <label className="block text-[11px] font-medium text-zinc-400 mb-1">
@@ -1324,11 +1324,11 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                       },
                     })
                   }
-                  className="w-full px-3 py-2 bg-black border border-[#222228] focus:border-[#FF5500] rounded-lg text-white text-xs focus:outline-none font-mono"
+                  className="w-full px-3 py-2 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-lg text-white text-xs focus:outline-none font-mono"
                 />
               </div>
               <p className="text-[11px] text-zinc-500">
-                💡 Get your free API key at <a href="https://resend.com" target="_blank" rel="noopener noreferrer" className="text-[#FF5500] underline">resend.com</a>.
+                💡 Get your free API key at <a href="https://resend.com" target="_blank" rel="noopener noreferrer" className="text-[#FFE600] underline">resend.com</a>.
               </p>
             </div>
           )}
@@ -1355,8 +1355,8 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
       </div>
 
       {/* ================= SECTION 4: GOOGLE SHEETS AUTO-SYNC & CLOUD BACKUP ================= */}
-      <div className="p-6 rounded-2xl bg-[#0C0C0E] border border-[#222228] shadow-xl space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1C1C24] pb-4">
+      <div className="p-6 rounded-2xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] shadow-xl space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
               <FileSpreadsheet className="w-5 h-5" />
@@ -1453,7 +1453,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                 },
               })
             }
-            className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-emerald-500 rounded-xl text-white text-xs focus:outline-none font-mono"
+            className="w-full px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-emerald-500 rounded-xl text-white text-xs focus:outline-none font-mono"
           />
           <p className="text-[11px] text-zinc-500">
             Paste your Google Apps Script Web App URL ending in <code className="text-emerald-400 font-mono">/exec</code>.
@@ -1461,7 +1461,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
         </div>
 
         {/* Action Buttons: Test Connection & Sync All */}
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#1C1C24]">
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08]">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -1505,11 +1505,11 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
         )}
 
         {/* Interactive Setup Guide Toggle */}
-        <div className="pt-2 border-t border-[#1C1C24]">
+        <div className="pt-2 border-t border-white/[0.08]">
           <button
             type="button"
             onClick={() => setShowScriptCode(!showScriptCode)}
-            className="w-full flex items-center justify-between p-3.5 rounded-xl bg-black/40 hover:bg-black/60 border border-[#222228] transition text-left cursor-pointer"
+            className="w-full flex items-center justify-between p-3.5 rounded-xl bg-black/40 hover:bg-black/60 border border-white/[0.08] transition text-left cursor-pointer"
           >
             <div className="flex items-center gap-2">
               <Code className="w-4 h-4 text-emerald-400" />
@@ -1521,7 +1521,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
           </button>
 
           {showScriptCode && (
-            <div className="mt-4 p-4 rounded-xl bg-black/70 border border-[#222228] space-y-4 animate-in fade-in">
+            <div className="mt-4 p-4 rounded-xl bg-black/70 border border-white/[0.08] space-y-4 animate-in fade-in">
               <ol className="list-decimal list-inside space-y-2 text-xs text-zinc-300">
                 <li>
                   <span className="text-white font-semibold">Create or open your Google Sheet:</span> e.g. Name it <code className="text-emerald-400">"YT Tools Store Orders"</code>.
@@ -1572,11 +1572,11 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
       </div>
 
       {/* WhatsApp Automated Bot (Free) */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1C1C24] pb-4">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
           <div>
             <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <Bot className="w-4 h-4 text-[#FF5500]" />
+              <Bot className="w-4 h-4 text-[#FFE600]" />
               <span>WhatsApp Automated Bot (Free Gateway)</span>
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
@@ -1598,7 +1598,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               }
               className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF5500]"></div>
+            <div className="w-11 h-6 bg-zinc-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FFE600]"></div>
             <span className="ml-3 text-xs font-semibold text-zinc-300">
               {settings.whatsappBot?.enabled !== false ? 'Enabled' : 'Disabled'}
             </span>
@@ -1624,7 +1624,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                     },
                   })
                 }
-                className="flex-1 px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none font-mono"
+                className="flex-1 px-3.5 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none font-mono"
               />
               <a
                 href={settings.whatsappBot?.gatewayUrl || 'http://localhost:3005'}
@@ -1639,7 +1639,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                 type="button"
                 onClick={handleTestWhatsAppBot}
                 disabled={testingBot}
-                className="px-4 py-2.5 bg-[#FF5500]/15 hover:bg-[#FF5500]/25 text-[#FF5500] border border-[#FF5500]/40 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-50"
+                className="px-4 py-2.5 bg-[#FFE600]/15 hover:bg-[#FFE600]/25 text-[#FFE600] border border-[#FFE600]/40 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{testingBot ? 'Sending...' : 'Test Bot'}</span>
@@ -1661,8 +1661,8 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#1C1C24]">
-            <label className="flex items-center gap-2 cursor-pointer bg-black/40 border border-[#222228] p-3 rounded-xl hover:border-zinc-700 transition">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/[0.08]">
+            <label className="flex items-center gap-2 cursor-pointer bg-black/40 border border-white/[0.08] p-3 rounded-xl hover:border-zinc-700 transition">
               <input
                 type="checkbox"
                 checked={settings.whatsappBot?.notifyOnNewOrder !== false}
@@ -1675,7 +1675,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                     },
                   })
                 }
-                className="rounded border-[#333] text-[#FF5500] focus:ring-0 bg-black cursor-pointer"
+                className="rounded border-[#333] text-[#FFE600] focus:ring-0 bg-black cursor-pointer"
               />
               <div>
                 <span className="text-xs font-semibold text-zinc-200 block">Instant Order Confirmation</span>
@@ -1683,7 +1683,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
               </div>
             </label>
 
-            <label className="flex items-center gap-2 cursor-pointer bg-black/40 border border-[#222228] p-3 rounded-xl hover:border-zinc-700 transition">
+            <label className="flex items-center gap-2 cursor-pointer bg-black/40 border border-white/[0.08] p-3 rounded-xl hover:border-zinc-700 transition">
               <input
                 type="checkbox"
                 checked={settings.whatsappBot?.notifyOnCompleted !== false}
@@ -1696,7 +1696,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
                     },
                   })
                 }
-                className="rounded border-[#333] text-[#FF5500] focus:ring-0 bg-black cursor-pointer"
+                className="rounded border-[#333] text-[#FFE600] focus:ring-0 bg-black cursor-pointer"
               />
               <div>
                 <span className="text-xs font-semibold text-zinc-200 block">Order Completed Alert</span>
@@ -1712,7 +1712,7 @@ This Is An Automated Message From YT Tools Store Bot 🌐`,
         <button
           type="submit"
           disabled={saving}
-          className="px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] hover:opacity-90 text-white font-extrabold text-sm shadow-xl shadow-orange-500/25 transition active:scale-95 disabled:opacity-50 flex items-center gap-2"
+          className="px-8 py-3.5 rounded-xl bg-[#FFE600] hover:bg-[#E0CA00] hover:opacity-90 text-black font-extrabold text-sm shadow-xl shadow-[#FFE600]/25 transition active:scale-95 disabled:opacity-50 flex items-center gap-2"
         >
           {savedSuccess ? (
             <>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, Playfair_Display } from 'next/font/google';
+import { Plus_Jakarta_Sans, Playfair_Display, Bricolage_Grotesque, Inter } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
@@ -22,6 +22,20 @@ const fontSerif = Playfair_Display({
   weight: ['600', '700'],
   style: ['italic'],
   variable: '--font-serif',
+  display: 'swap',
+});
+
+const fontBricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-bricolage',
+  display: 'swap',
+});
+
+const fontInter = Inter({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-inter',
   display: 'swap',
 });
 
@@ -87,7 +101,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="alternate icon" href="/favicon.ico" />
@@ -112,12 +126,7 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var theme = localStorage.getItem('yt_theme');
-                  if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  } else {
-                    document.documentElement.classList.remove('dark');
-                  }
+                  document.documentElement.classList.add('dark');
                 } catch (e) {}
 
                 // Anti-drag & text selection protection (Nexcore style)
@@ -143,15 +152,12 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${fontSans.variable} ${fontSerif.variable} font-sans min-h-screen bg-white dark:bg-[#060608] text-[#1f2937] dark:text-[#e5e7eb] antialiased relative transition-colors duration-200 select-none`}>
-        {/* Geometric Grid Background Pattern */}
-        <div className="bg-grid-pattern" />
-
-        {/* Ambient Crimson Glows */}
+      <body className={`${fontSans.variable} ${fontSerif.variable} ${fontBricolage.variable} ${fontInter.variable} font-sans min-h-screen bg-[#080808] text-[#f0f0f0] antialiased relative transition-colors duration-200 select-none`}>
+        {/* Ambient Pure Yellow Glows */}
         <div className="ambient-glow glow-top" />
         <div className="ambient-glow glow-right" />
 
-        {/* Interactive Dual Cursor */}
+        {/* Smooth macOS Cursor inside Website */}
         <CustomCursor />
 
         <AuthProvider>

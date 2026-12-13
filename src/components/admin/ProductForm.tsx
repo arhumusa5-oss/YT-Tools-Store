@@ -396,7 +396,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] hover:opacity-90 text-white font-bold text-xs shadow-lg shadow-orange-500/25 transition active:scale-95 disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FFE600] to-[#E0CA00] hover:opacity-90 text-black font-bold text-xs shadow-lg shadow-[#FFE600]/25 transition active:scale-95 disabled:opacity-50"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Saving...' : isEdit ? 'Update Product' : 'Publish Product'}</span>
@@ -410,7 +410,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
       )}
 
       {/* Basic Info Card */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-[#111111] border border-[#222228] rounded-2xl p-6 space-y-4">
         <h3 className="text-sm font-bold text-white uppercase tracking-wider">
           Basic Product Details
         </h3>
@@ -418,7 +418,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Product Title <span className="text-[#FF5500]">*</span>
+              Product Title <span className="text-[#FFE600]">*</span>
             </label>
             <input
               type="text"
@@ -426,7 +426,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               value={title}
               onChange={(e) => handleTitleChange(e.target.value)}
               placeholder="e.g. Canva Pro Lifetime Activation"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
 
@@ -439,7 +439,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="canva-pro-lifetime"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs font-mono focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs font-mono focus:outline-none"
             />
           </div>
         </div>
@@ -450,7 +450,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             >
               <option value="Tools">Tools</option>
               <option value="Services">Services</option>
@@ -468,7 +468,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
                 value={customCategory}
                 onChange={(e) => setCustomCategory(e.target.value)}
                 placeholder="e.g. Automation Bots"
-                className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+                className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
               />
             </div>
           )}
@@ -478,7 +478,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
             <select
               value={badge}
               onChange={(e) => setBadge(e.target.value as Product['badge'])}
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             >
               <option value="">No Badge</option>
               <option value="HOT">HOT 🔥</option>
@@ -499,7 +499,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
             value={shortDescription}
             onChange={(e) => setShortDescription(e.target.value)}
             placeholder="Brief 1-2 line summary of what this tool does..."
-            className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+            className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
           />
         </div>
 
@@ -512,13 +512,13 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
             value={fullDescription}
             onChange={(e) => setFullDescription(e.target.value)}
             placeholder="Detailed overview for the customer, what benefits it provides, etc."
-            className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+            className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
           />
         </div>
       </div>
 
       {/* Pricing & Sold Out Card */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-[#111111] border border-[#222228] rounded-2xl p-6 space-y-4">
         <h3 className="text-sm font-bold text-white uppercase tracking-wider">
           Pricing & Stock Status
         </h3>
@@ -526,7 +526,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Sale Price (PKR) <span className="text-[#FF5500]">*</span>
+              Sale Price (PKR) <span className="text-[#FFE600]">*</span>
             </label>
             <input
               type="number"
@@ -534,7 +534,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               value={pricePKR}
               onChange={(e) => handlePKRChange(e.target.value)}
               placeholder="e.g. 1500"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none font-bold"
+              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none font-bold"
             />
           </div>
 
@@ -547,7 +547,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               value={originalPricePKR}
               onChange={(e) => handleOriginalPKRChange(e.target.value)}
               placeholder="e.g. 3000"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
         </div>
@@ -580,7 +580,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               value={costPKR}
               onChange={(e) => setCostPKR(e.target.value)}
               placeholder="e.g. 1000"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
             <p className="mt-1 text-[11px] text-zinc-500">
               Orders automatically log this cost and calculate net profit without manual entry.
@@ -596,7 +596,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               value={vendorName}
               onChange={(e) => setVendorName(e.target.value)}
               placeholder="e.g. Hero SMS, Umair, Khan Digital"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
             <p className="mt-1 text-[11px] text-zinc-500">
               Auto-fills the vendor column in Google Sheets & Admin Finances.
@@ -634,7 +634,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               type="checkbox"
               checked={isSoldOut}
               onChange={(e) => setIsSoldOut(e.target.checked)}
-              className="w-5 h-5 rounded accent-[#FF5500]"
+              className="w-5 h-5 rounded accent-[#FFE600]"
             />
             <div>
               <span className="font-bold text-white text-xs block">
@@ -649,17 +649,17 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
 
         {/* Feature in Trending Section Toggle */}
         <div className="pt-2">
-          <label className="relative flex items-center gap-3 p-4 rounded-xl bg-black border border-[#222228] cursor-pointer hover:border-orange-500/50 transition">
+          <label className="relative flex items-center gap-3 p-4 rounded-xl bg-black border border-[#222228] cursor-pointer hover:border-[#FFE600]/50 transition">
             <input
               type="checkbox"
               checked={isTrending}
               onChange={(e) => setIsTrending(e.target.checked)}
-              className="w-5 h-5 rounded accent-[#FF5500]"
+              className="w-5 h-5 rounded accent-[#FFE600]"
             />
             <div>
               <span className="font-bold text-white text-xs block flex items-center gap-2">
                 <span>Feature in Homepage Trending Section</span>
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#FFE600]/20 text-[#FFE600] border border-[#FFE600]/30">
                   Trending Showcase
                 </span>
               </span>
@@ -677,12 +677,12 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               type="checkbox"
               checked={allowQuantity}
               onChange={(e) => setAllowQuantity(e.target.checked)}
-              className="w-5 h-5 rounded accent-[#FF5500]"
+              className="w-5 h-5 rounded accent-[#FFE600]"
             />
             <div>
               <span className="font-bold text-white text-xs block flex items-center gap-2">
                 <span>Enable Quantity Selection (+ / -)</span>
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#FF5500]/20 text-[#FF5500] border border-[#FF5500]/30">
+                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#FFE600]/20 text-[#FFE600] border border-[#FFE600]/30">
                   Customer Feature
                 </span>
               </span>
@@ -695,11 +695,11 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
       </div>
 
       {/* Multi-Tier Account Types & Variants Switcher Card */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-[#111111] border border-[#222228] rounded-2xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1C1C24]">
           <div>
             <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#FF5500]" />
+              <Layers className="w-4 h-4 text-[#FFE600]" />
               <span>Multi-Tier Account Types (Single Card Switcher)</span>
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
@@ -714,7 +714,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               onChange={(e) => setHasVariants(e.target.checked)}
               className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-[#222228] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FF5500]"></div>
+            <div className="w-11 h-6 bg-[#222228] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#FFE600]"></div>
             <span className="ml-2.5 text-xs font-bold text-zinc-300">
               {hasVariants ? 'Variants Enabled' : 'Disabled'}
             </span>
@@ -730,7 +730,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
                   className="p-4 bg-black/60 rounded-xl border border-[#222228] hover:border-[#2E2E38] transition space-y-3"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-[#FF5500] uppercase tracking-wider">
+                    <span className="text-xs font-extrabold text-[#FFE600] uppercase tracking-wider">
                       Tier #{idx + 1}
                     </span>
                     {variants.length > 2 && (
@@ -748,27 +748,27 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                        Tier / Variant Name <span className="text-[#FF5500]">*</span>
+                        Tier / Variant Name <span className="text-[#FFE600]">*</span>
                       </label>
                       <input
                         type="text"
                         value={v.name}
                         onChange={(e) => handleUpdateVariant(idx, 'name', e.target.value)}
                         placeholder="e.g. Shared, Private, 1B Tokens"
-                        className="w-full px-3 py-2 bg-[#121216] border border-[#262630] focus:border-[#FF5500] rounded-lg text-white text-xs font-bold focus:outline-none"
+                        className="w-full px-3 py-2 bg-[#121216] border border-[#262630] focus:border-[#FFE600] rounded-lg text-white text-xs font-bold focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                        Sale Price (PKR) <span className="text-[#FF5500]">*</span>
+                        Sale Price (PKR) <span className="text-[#FFE600]">*</span>
                       </label>
                       <input
                         type="number"
                         value={v.pricePKR}
                         onChange={(e) => handleUpdateVariant(idx, 'pricePKR', e.target.value)}
                         placeholder="e.g. 850"
-                        className="w-full px-3 py-2 bg-[#121216] border border-[#262630] focus:border-[#FF5500] rounded-lg text-white text-xs font-bold focus:outline-none"
+                        className="w-full px-3 py-2 bg-[#121216] border border-[#262630] focus:border-[#FFE600] rounded-lg text-white text-xs font-bold focus:outline-none"
                       />
                     </div>
 
@@ -781,7 +781,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
                         value={v.originalPricePKR}
                         onChange={(e) => handleUpdateVariant(idx, 'originalPricePKR', e.target.value)}
                         placeholder="e.g. 1200"
-                        className="w-full px-3 py-2 bg-[#121216] border border-[#262630] focus:border-[#FF5500] rounded-lg text-white text-xs focus:outline-none"
+                        className="w-full px-3 py-2 bg-[#121216] border border-[#262630] focus:border-[#FFE600] rounded-lg text-white text-xs focus:outline-none"
                       />
                     </div>
                   </div>
@@ -796,7 +796,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
                         value={v.keyFeature}
                         onChange={(e) => handleUpdateVariant(idx, 'keyFeature', e.target.value)}
                         placeholder="e.g. Dedicated Email Access / 28 Days Warranty"
-                        className="w-full px-3 py-2 bg-[#121216] border border-[#262630] focus:border-[#FF5500] rounded-lg text-white text-xs focus:outline-none"
+                        className="w-full px-3 py-2 bg-[#121216] border border-[#262630] focus:border-[#FFE600] rounded-lg text-white text-xs focus:outline-none"
                       />
                     </div>
 
@@ -809,7 +809,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
                         value={v.costPKR}
                         onChange={(e) => handleUpdateVariant(idx, 'costPKR', e.target.value)}
                         placeholder="e.g. 600"
-                        className="w-full px-3 py-2 bg-[#121216] border border-[#262630] focus:border-[#FF5500] rounded-lg text-white text-xs focus:outline-none"
+                        className="w-full px-3 py-2 bg-[#121216] border border-[#262630] focus:border-[#FFE600] rounded-lg text-white text-xs focus:outline-none"
                       />
                     </div>
                   </div>
@@ -845,7 +845,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               onClick={handleAddVariant}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1A1A22] hover:bg-[#22222E] text-zinc-200 hover:text-white text-xs font-bold border border-[#2A2A38] transition cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5 text-[#FF5500]" />
+              <Plus className="w-3.5 h-3.5 text-[#FFE600]" />
               <span>Add Another Tier</span>
             </button>
           </div>
@@ -853,7 +853,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
       </div>
 
       {/* Key Features Builder Card */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-[#111111] border border-[#222228] rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-white uppercase tracking-wider">
@@ -863,7 +863,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               These checkmark bullet points will be displayed prominently on the product card and detail modal.
             </p>
           </div>
-          <span className="text-xs font-bold text-[#FF5500] bg-[#FF5500]/15 px-2.5 py-1 rounded-lg border border-[#FF5500]/30">
+          <span className="text-xs font-bold text-[#FFE600] bg-[#FFE600]/15 px-2.5 py-1 rounded-lg border border-[#FFE600]/30">
             {keyFeatures.length} Added
           </span>
         </div>
@@ -881,7 +881,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               }
             }}
             placeholder="Type a key feature (e.g. 'Activated on personal email', 'Full warranty')..."
-            className="flex-1 px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+            className="flex-1 px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
           />
           <button
             type="button"
@@ -917,7 +917,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
       </div>
 
       {/* Delivery Instructions */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-[#111111] border border-[#222228] rounded-2xl p-6 space-y-4">
         <h3 className="text-sm font-bold text-white uppercase tracking-wider">
           Digital Delivery Information
         </h3>
@@ -932,7 +932,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               value={deliveryType}
               onChange={(e) => setDeliveryType(e.target.value)}
               placeholder="e.g. Email Invitation, Instant WhatsApp, Download Link"
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
 
@@ -945,14 +945,14 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               value={deliveryNotes}
               onChange={(e) => setDeliveryNotes(e.target.value)}
               placeholder="e.g. Provide your Gmail. You will receive an invitation within 15-30 minutes."
-              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+              className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
             />
           </div>
         </div>
       </div>
 
       {/* WhatsApp Button Customization Card */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-[#111111] border border-[#222228] rounded-2xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-white uppercase tracking-wider">
@@ -976,7 +976,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
             value={buttonText}
             onChange={(e) => setButtonText(e.target.value)}
             placeholder="e.g. Order on WhatsApp, Inquire on WhatsApp, Book Service"
-            className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none"
+            className="w-full px-3.5 py-2.5 bg-black border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none"
           />
         </div>
 
@@ -998,7 +998,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
                 onClick={() => setButtonText(suggestion)}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition border ${
                   buttonText === suggestion
-                    ? 'bg-[#FF5500] text-white border-[#FF5500]'
+                    ? 'bg-[#FFE600] text-black border-[#FFE600]'
                     : 'bg-black text-zinc-400 border-[#222228] hover:text-white hover:border-zinc-700'
                 }`}
               >
@@ -1010,7 +1010,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
       </div>
 
       {/* Images Management Card */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-4">
+      <div className="bg-[#111111] border border-[#222228] rounded-2xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-white uppercase tracking-wider">
@@ -1020,7 +1020,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               Upload image files directly from your computer or paste any image URL.
             </p>
           </div>
-          <span className="text-xs font-bold text-[#FF5500] bg-[#FF5500]/15 px-2.5 py-1 rounded-lg border border-[#FF5500]/30 self-start sm:self-auto">
+          <span className="text-xs font-bold text-[#FFE600] bg-[#FFE600]/15 px-2.5 py-1 rounded-lg border border-[#FFE600]/30 self-start sm:self-auto">
             {images.length} Images Added
           </span>
         </div>
@@ -1035,7 +1035,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
           {/* Upload from Computer Box */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="p-5 rounded-xl bg-black border-2 border-dashed border-[#2A2A36] hover:border-[#FF5500] flex flex-col items-center justify-center cursor-pointer transition group text-center"
+            className="p-5 rounded-xl bg-black border-2 border-dashed border-[#2A2A36] hover:border-[#FFE600] flex flex-col items-center justify-center cursor-pointer transition group text-center"
           >
             <input
               type="file"
@@ -1046,15 +1046,15 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
             />
             {uploading ? (
               <div className="flex flex-col items-center gap-2 text-xs text-zinc-300 py-2">
-                <Loader2 className="w-6 h-6 text-[#FF5500] animate-spin" />
+                <Loader2 className="w-6 h-6 text-[#FFE600] animate-spin" />
                 <span>Uploading image from computer...</span>
               </div>
             ) : (
               <>
-                <div className="w-10 h-10 rounded-xl bg-[#141418] group-hover:bg-[#FF5500]/15 border border-[#222228] group-hover:border-[#FF5500]/30 flex items-center justify-center text-zinc-400 group-hover:text-[#FF5500] mb-2 transition">
+                <div className="w-10 h-10 rounded-xl bg-[#141418] group-hover:bg-[#FFE600]/15 border border-[#222228] group-hover:border-[#FFE600]/30 flex items-center justify-center text-zinc-400 group-hover:text-[#FFE600] mb-2 transition">
                   <UploadCloud className="w-5 h-5" />
                 </div>
-                <span className="text-xs font-bold text-white group-hover:text-[#FF5500] transition">
+                <span className="text-xs font-bold text-white group-hover:text-[#FFE600] transition">
                   Upload from Computer
                 </span>
                 <span className="text-[10px] text-zinc-500 mt-0.5">
@@ -1075,7 +1075,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
                 value={newImageInput}
                 onChange={(e) => setNewImageInput(e.target.value)}
                 placeholder="https://..."
-                className="w-full px-3 py-2 bg-[#0C0C0E] border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs focus:outline-none mb-2"
+                className="w-full px-3 py-2 bg-[#111111] border border-[#222228] focus:border-[#FFE600] rounded-xl text-white text-xs focus:outline-none mb-2"
               />
             </div>
             <button
@@ -1126,7 +1126,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               </p>
             </div>
             {imageScale < 100 && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FF5500]/15 text-[#FF5500] border border-[#FF5500]/30 self-start sm:self-auto">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/30 self-start sm:self-auto">
                 Zoomed Out: {imageScale}%
               </span>
             )}
@@ -1151,7 +1151,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
                   }}
                   className={`py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center text-center cursor-pointer border ${
                     isSelected
-                      ? 'bg-[#FF5500] text-white border-[#FF5500] shadow-md shadow-orange-500/20'
+                      ? 'bg-[#FFE600] text-black border-[#FFE600] shadow-md shadow-[#FFE600]/20'
                       : 'bg-black border-[#222228] text-zinc-400 hover:text-white hover:border-[#33333F]'
                   }`}
                 >
@@ -1177,7 +1177,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
         <button
           type="submit"
           disabled={saving}
-          className="px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] hover:opacity-90 text-white font-extrabold text-sm shadow-xl shadow-orange-500/25 transition active:scale-95 disabled:opacity-50 flex items-center gap-2"
+          className="px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#FFE600] to-[#E0CA00] hover:opacity-90 text-black font-extrabold text-sm shadow-xl shadow-[#FFE600]/25 transition active:scale-95 disabled:opacity-50 flex items-center gap-2"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Saving...' : isEdit ? 'Update Product' : 'Publish Product'}</span>

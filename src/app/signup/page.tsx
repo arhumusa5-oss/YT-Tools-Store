@@ -96,16 +96,16 @@ export default function SignUpPage() {
   };
 
   return (
-    <main className="min-h-screen flex flex-col bg-transparent text-[#0a0a0a] dark:text-white transition-colors relative z-10">
+    <main className="min-h-screen flex flex-col bg-transparent text-[#f0f0f0] transition-colors relative z-10">
       <Navbar />
 
       <div className="flex-1 flex items-center justify-center px-4 py-12 sm:py-20">
-        <div className="w-full max-w-md bg-white dark:bg-[#0c0c12] border border-[#e8e1e1] dark:border-white/10 rounded-3xl p-6 sm:p-9 shadow-2xl transition-all">
+        <div className="w-full max-w-md bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-9 shadow-2xl transition-all">
           
           {/* Back link */}
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6b7280] dark:text-zinc-400 hover:text-[#660000] dark:hover:text-[#ff4d4d] mb-6 transition"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#888888] hover:text-[#FFE600] dark:hover:text-[#FFE600] mb-6 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Store</span>
@@ -117,25 +117,25 @@ export default function SignUpPage() {
               <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
                 <UserCheck className="w-8 h-8" />
               </div>
-              <h2 className="text-xl font-black text-[#0a0a0a] dark:text-white">
+              <h2 className="text-xl font-black text-[#f0f0f0]">
                 You already have an active account
               </h2>
-              <div className="p-3.5 rounded-xl bg-[#faf8f8] dark:bg-[#12121a] border border-[#e8e1e1] dark:border-white/10 text-xs">
-                <p className="font-bold text-[#0a0a0a] dark:text-white text-sm">{user.name}</p>
-                <p className="text-[#6b7280] dark:text-zinc-400 font-mono mt-0.5">{user.email}</p>
+              <div className="p-3.5 rounded-xl bg-[#111111] border border-white/10 text-xs">
+                <p className="font-bold text-[#f0f0f0] text-sm">{user.name}</p>
+                <p className="text-[#888888] font-mono mt-0.5">{user.email}</p>
               </div>
 
               <div className="pt-2 space-y-2">
                 <Link
                   href="/"
-                  className="w-full py-3 px-4 rounded-full bg-[#660000] hover:bg-[#800000] text-white font-bold text-xs flex items-center justify-center transition shadow-lg shadow-[#660000]/25"
+                  className="w-full py-3 px-4 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black font-bold text-xs flex items-center justify-center transition shadow-lg shadow-[#FFE600]/25"
                 >
                   Return to Store Home
                 </Link>
                 <button
                   type="button"
                   onClick={() => signOut()}
-                  className="w-full py-2.5 text-xs font-bold text-[#6b7280] hover:text-red-500 transition cursor-pointer"
+                  className="w-full py-2.5 text-xs font-bold text-[#888888] hover:text-red-500 transition cursor-pointer"
                 >
                   Sign Out
                 </button>
@@ -145,26 +145,26 @@ export default function SignUpPage() {
             /* Sign Up Form */
             <div>
               <div className="text-center mb-5">
-                <div className="w-12 h-12 rounded-2xl bg-[#660000]/10 dark:bg-[#660000]/30 text-[#660000] dark:text-[#ff6b6b] border border-[#660000]/20 flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 rounded-2xl bg-[#FFE600]/10 dark:bg-[#FFE600]/30 text-[#FFE600] dark:text-[#FFE600] border border-[#FFE600]/20 flex items-center justify-center mx-auto mb-3">
                   <UserPlus className="w-6 h-6" />
                 </div>
-                <h1 className="text-2xl font-black text-[#0a0a0a] dark:text-white tracking-tight">
+                <h1 className="text-2xl font-black text-[#f0f0f0] tracking-tight">
                   Create Your Account
                 </h1>
-                <p className="text-xs text-[#6b7280] dark:text-zinc-400 mt-1">
+                <p className="text-xs text-[#888888] mt-1">
                   Enjoy synchronized cart, order tracking, and fast express checkout.
                 </p>
               </div>
 
               {/* Tab Switcher: Sign In vs Sign Up */}
-              <div className="flex rounded-2xl bg-[#f4efef] dark:bg-[#14141e] p-1 mb-6 border border-[#e8e1e1] dark:border-white/10">
+              <div className="flex rounded-2xl bg-[#1A1A1A] dark:bg-[#14141e] p-1 mb-6 border border-white/10">
                 <Link
                   href="/signin"
-                  className="flex-1 py-2 text-center text-xs font-bold text-[#6b7280] dark:text-zinc-400 hover:text-[#660000] dark:hover:text-white transition rounded-xl"
+                  className="flex-1 py-2 text-center text-xs font-bold text-[#888888] hover:text-[#FFE600] dark:hover:text-white transition rounded-xl"
                 >
                   Sign In
                 </Link>
-                <div className="flex-1 py-2 text-center text-xs font-black rounded-xl bg-[#660000] text-white shadow-sm">
+                <div className="flex-1 py-2 text-center text-xs font-black rounded-xl bg-[#FFE600] text-black shadow-sm">
                   Sign Up
                 </div>
               </div>
@@ -185,39 +185,39 @@ export default function SignUpPage() {
 
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1">
                     Full Name <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9ca3af]" />
+                    <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
                     <input
                       type="text"
                       required
                       placeholder="e.g. Ali Khan"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border border-[#e8e1e1] dark:border-white/10 text-xs text-[#0a0a0a] dark:text-white placeholder-[#9ca3af] focus:outline-none focus:border-[#660000] dark:focus:border-[#ff4d4d] transition"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-xs text-[#f0f0f0] placeholder-[#9ca3af] focus:outline-none focus:border-[#FFE600] dark:focus:border-[#FFE600] transition"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1">
                     WhatsApp / Mobile Number <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9ca3af]" />
+                    <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
                     <input
                       type="tel"
                       required
                       placeholder="e.g. +92 300 1234567 or +1 234 567 8900"
                       value={whatsappNumber}
                       onChange={(e) => handlePhoneChange(e.target.value)}
-                      className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border ${
+                      className={`w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#1A1A1A] border ${
                         phoneError
                           ? 'border-red-500 focus:border-red-500'
-                          : 'border-[#e8e1e1] dark:border-white/10 focus:border-[#660000] dark:focus:border-[#ff4d4d]'
-                      } text-xs text-[#0a0a0a] dark:text-white placeholder-[#9ca3af] focus:outline-none transition`}
+                          : 'border-white/10 focus:border-[#FFE600] dark:focus:border-[#FFE600]'
+                      } text-xs text-[#f0f0f0] placeholder-[#9ca3af] focus:outline-none transition`}
                     />
                   </div>
                   {phoneError ? (
@@ -226,47 +226,47 @@ export default function SignUpPage() {
                       <span>{phoneError}</span>
                     </p>
                   ) : (
-                    <p className="text-[10px] text-[#9ca3af] mt-1">
+                    <p className="text-[10px] text-[#888888] mt-1">
                       All countries allowed (digits 0-9 &amp; + only)
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1">
                     Email Address <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9ca3af]" />
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
                     <input
                       type="email"
                       required
                       placeholder="e.g. yourname@gmail.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border border-[#e8e1e1] dark:border-white/10 text-xs text-[#0a0a0a] dark:text-white placeholder-[#9ca3af] focus:outline-none focus:border-[#660000] dark:focus:border-[#ff4d4d] transition"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-xs text-[#f0f0f0] placeholder-[#9ca3af] focus:outline-none focus:border-[#FFE600] dark:focus:border-[#FFE600] transition"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1">
+                  <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1">
                     Password <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9ca3af]" />
+                    <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#888888]" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
                       placeholder="At least 6 characters"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border border-[#e8e1e1] dark:border-white/10 text-xs text-[#0a0a0a] dark:text-white placeholder-[#9ca3af] focus:outline-none focus:border-[#660000] dark:focus:border-[#ff4d4d] transition"
+                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-xs text-[#f0f0f0] placeholder-[#9ca3af] focus:outline-none focus:border-[#FFE600] dark:focus:border-[#FFE600] transition"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9ca3af] hover:text-[#0a0a0a] dark:hover:text-white cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#888888] hover:text-[#f0f0f0] dark:hover:text-white cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -276,7 +276,7 @@ export default function SignUpPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 rounded-full bg-[#660000] hover:bg-[#800000] text-white font-black text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-[#660000]/25 disabled:opacity-50 cursor-pointer active:scale-95"
+                  className="w-full py-3.5 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black font-black text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-[#FFE600]/25 disabled:opacity-50 cursor-pointer active:scale-95"
                 >
                   {loading ? (
                     <>
@@ -290,13 +290,13 @@ export default function SignUpPage() {
               </form>
 
               {/* Prominent Sign In CTA Button */}
-              <div className="mt-6 pt-5 border-t border-[#f0ebeb] dark:border-white/10 text-center space-y-3">
-                <p className="text-xs font-semibold text-[#6b7280] dark:text-zinc-400">
+              <div className="mt-6 pt-5 border-t border-white/10 text-center space-y-3">
+                <p className="text-xs font-semibold text-[#888888]">
                   Already have an account?
                 </p>
                 <Link
                   href="/signin"
-                  className="w-full py-3 px-4 rounded-full border-2 border-[#660000] dark:border-[#ff4d4d] text-[#660000] dark:text-[#ff4d4d] hover:bg-[#660000] hover:text-white dark:hover:bg-[#ff4d4d] dark:hover:text-black font-extrabold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-sm"
+                  className="w-full py-3 px-4 rounded-full border-2 border-[#FFE600] dark:border-[#FFE600] text-[#FFE600] dark:text-[#FFE600] hover:bg-[#FFE600] hover:text-black dark:hover:bg-[#FFE600] dark:hover:text-black font-extrabold text-xs flex items-center justify-center gap-2 transition active:scale-95 shadow-sm"
                 >
                   <LogIn className="w-4 h-4" />
                   <span>Sign In to Existing Account</span>

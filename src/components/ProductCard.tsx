@@ -164,11 +164,11 @@ function ProductCard({ product }: ProductCardProps) {
   return (
     <div
       onClick={() => setActiveProductModal(product, activeVariant?.id || null)}
-      className="group relative flex flex-col h-full rounded-2xl bg-[#0C0C0E] border border-[#222228] hover:border-[#FF5500]/70 transition-all duration-200 overflow-hidden shadow-lg shadow-black/40 hover:-translate-y-1 hover:shadow-orange-950/20 cursor-pointer"
+      className="group relative flex flex-col h-full rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-[#FFE600]/55 transition-all duration-200 overflow-hidden shadow-lg shadow-black/50 hover:-translate-y-1 hover:shadow-[0_14px_35px_-12px_rgba(255,230,0,0.18)] cursor-pointer"
     >
       {/* Image Thumbnail with Single Smart Badge & Quick View */}
       <div
-        className={`relative w-full aspect-[16/10] ${bgConfig.className} overflow-hidden flex items-center justify-center`}
+        className={`relative w-full aspect-[4/3] ${bgConfig.className} overflow-hidden flex items-center justify-center`}
         style={bgConfig.style}
       >
         {/* Ambient blurred backdrop if imageBg === 'blur' */}
@@ -222,11 +222,12 @@ function ProductCard({ product }: ProductCardProps) {
               Daily Rate
             </span>
           ) : product.badge ? (
-            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-[#FF5500] to-[#E64A00] text-white shadow-md">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/85 border border-white/10 text-[#f0f0f0] shadow-md">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FFE600]" />
               {product.badge}
             </span>
           ) : discountPercent > 0 ? (
-            <span className="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-black shadow-md">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#FFE600] text-black shadow-md">
               {discountPercent}% OFF
             </span>
           ) : null}
@@ -251,29 +252,29 @@ function ProductCard({ product }: ProductCardProps) {
         <div>
           {/* Category & Status */}
           <div className="flex items-center justify-between text-xs mb-1.5">
-            <span className="text-[10px] font-extrabold text-[#FF5500] uppercase tracking-wider">
+            <span className="text-[10px] font-extrabold text-[#FFE600] uppercase tracking-wider">
               {product.category}
             </span>
             {product.reviewsCount > 0 ? (
-              <div className="flex items-center gap-1 text-amber-400 text-[11px] font-bold">
-                <Star className="w-3 h-3 fill-amber-400" />
+              <div className="flex items-center gap-1 text-[#FFE600] text-[11px] font-bold">
+                <Star className="w-3 h-3 fill-[#FFE600]" />
                 <span>{product.rating ? product.rating.toFixed(1) : '5.0'}</span>
               </div>
             ) : (
-              <span className="flex items-center gap-1 text-[10px] text-emerald-400 font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="flex items-center gap-1 text-[10px] text-[#FFE600] font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FFE600] animate-pulse" />
                 Verified
               </span>
             )}
           </div>
 
           {/* Title */}
-          <h3 className="text-sm sm:text-base font-bold text-white group-hover:text-[#FF5500] transition-colors line-clamp-1 leading-snug">
+          <h3 className="font-display text-sm sm:text-base font-extrabold text-[#f0f0f0] group-hover:text-[#FFE600] transition-colors line-clamp-2 leading-snug">
             {product.title}
           </h3>
 
           {/* Clean 1-Line Description */}
-          <p className="mt-1 text-xs text-zinc-400 line-clamp-1 leading-relaxed">
+          <p className="mt-1 text-xs text-[#888888] line-clamp-1 leading-relaxed">
             {displayDescription}
           </p>
 
@@ -282,7 +283,7 @@ function ProductCard({ product }: ProductCardProps) {
             {product.variants && product.variants.length > 1 ? (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full h-full p-0.5 bg-[#15151B] rounded-xl border border-[#252530] flex items-center gap-1 shadow-inner"
+                className="w-full h-full p-0.5 bg-[#1a1a1a] rounded-xl border border-white/10 flex items-center gap-1 shadow-inner"
               >
                 {product.variants.map((v) => {
                   const isSelected = activeVariant?.id === v.id;
@@ -296,8 +297,8 @@ function ProductCard({ product }: ProductCardProps) {
                       }}
                       className={`flex-1 h-full px-2 rounded-lg text-[10px] font-bold transition-all text-center truncate cursor-pointer flex items-center justify-center ${
                         isSelected
-                          ? 'bg-[#FF5500] text-white shadow-sm'
-                          : 'text-zinc-400 hover:text-white hover:bg-white/5'
+                          ? 'bg-[#FFE600] text-black shadow-sm'
+                          : 'text-[#888888] hover:text-white hover:bg-white/5'
                       }`}
                       title={`${v.name} - ${formatPrice(v.pricePKR, v.priceUSD || 0)}`}
                     >
@@ -362,8 +363,8 @@ function ProductCard({ product }: ProductCardProps) {
                   onClick={handleAddToCart}
                   className={`h-9 w-9 rounded-xl flex items-center justify-center transition-all active:scale-95 border ${
                     added
-                      ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400'
-                      : 'bg-[#181820] hover:bg-[#22222C] border-[#2A2A34] text-zinc-300 hover:text-white'
+                      ? 'bg-[#FFE600]/20 border-[#FFE600] text-[#FFE600]'
+                      : 'bg-[#1a1a1a] hover:bg-[#242424] border-white/10 text-[#888888] hover:text-white'
                   }`}
                   title="Add to Cart"
                 >
@@ -373,7 +374,7 @@ function ProductCard({ product }: ProductCardProps) {
                 <button
                   type="button"
                   onClick={handleProceedToCart}
-                  className="h-9 px-3.5 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] hover:brightness-110 text-white font-bold text-xs flex items-center gap-1 shadow-md shadow-orange-500/20 transition-all active:scale-95"
+                  className="h-9 px-3.5 rounded-xl bg-[#FFE600] hover:brightness-110 text-black font-display font-extrabold text-xs flex items-center gap-1 shadow-[0_0_20px_-6px_rgba(255,230,0,0.4)] transition-all active:scale-95"
                   title="Proceed to Checkout"
                 >
                   <span>Order</span>

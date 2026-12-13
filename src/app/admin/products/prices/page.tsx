@@ -389,16 +389,16 @@ export default function QuickBulkPriceEditorPage() {
       )}
 
       {/* Header & Sub-navigation Tabs */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#222228] pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FF5500] to-[#FF8844] flex items-center justify-center shadow-lg shadow-orange-500/20">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FFE600] to-[#FF8844] flex items-center justify-center shadow-lg shadow-[#FFE600]/20">
               <Zap className="w-5 h-5 text-white" />
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
                 Quick Bulk Price & Cost Editor
-                <span className="text-[10px] uppercase tracking-wider bg-orange-500/20 text-[#FF5500] border border-orange-500/30 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[10px] uppercase tracking-wider bg-[#FFE600]/20 text-[#FFE600] border border-[#FFE600]/30 px-2 py-0.5 rounded-full font-bold">
                   Fast Mode
                 </span>
               </h1>
@@ -413,18 +413,18 @@ export default function QuickBulkPriceEditorPage() {
         <div className="flex items-center gap-2 self-start md:self-auto overflow-x-auto max-w-full">
           <Link
             href="/admin/products"
-            className="px-3.5 py-2 rounded-xl bg-[#141418] border border-[#222228] text-zinc-400 hover:text-white text-xs font-semibold flex items-center gap-2 transition"
+            className="px-3.5 py-2 rounded-xl bg-[#161616] border border-white/[0.08] text-zinc-400 hover:text-white text-xs font-semibold flex items-center gap-2 transition"
           >
             <Package className="w-3.5 h-3.5" />
             <span>Catalog Table</span>
           </Link>
-          <div className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-orange-500/20">
+          <div className="px-3.5 py-2 rounded-xl bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-bold flex items-center gap-2 shadow-md shadow-[#FFE600]/20">
             <Zap className="w-3.5 h-3.5" />
             <span>Quick Bulk Editor</span>
           </div>
           <Link
             href="/admin/products/new"
-            className="px-3 py-2 rounded-xl bg-[#141418] border border-[#222228] text-zinc-400 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition"
+            className="px-3 py-2 rounded-xl bg-[#161616] border border-white/[0.08] text-zinc-400 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition"
           >
             <span>+ Add New</span>
           </Link>
@@ -433,23 +433,23 @@ export default function QuickBulkPriceEditorPage() {
 
       {/* Top Banner: Quick Stats & Bulk Actions */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-[#0C0C0E] border border-[#222228] p-3.5 rounded-2xl">
+        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-3.5 rounded-2xl">
           <span className="text-[11px] text-zinc-400 block font-medium">Total Products</span>
           <span className="text-lg font-black text-white">{products.length}</span>
         </div>
-        <div className="bg-[#0C0C0E] border border-[#222228] p-3.5 rounded-2xl">
+        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-3.5 rounded-2xl">
           <span className="text-[11px] text-zinc-400 block font-medium">Unsaved Edits</span>
-          <span className={`text-lg font-black ${modifiedProductIds.length > 0 ? 'text-[#FF5500]' : 'text-zinc-500'}`}>
+          <span className={`text-lg font-black ${modifiedProductIds.length > 0 ? 'text-[#FFE600]' : 'text-zinc-500'}`}>
             {modifiedProductIds.length} modified
           </span>
         </div>
-        <div className="bg-[#0C0C0E] border border-[#222228] p-3.5 rounded-2xl">
+        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-3.5 rounded-2xl">
           <span className="text-[11px] text-zinc-400 block font-medium">Without Supplier Cost</span>
           <span className="text-lg font-black text-amber-400">
             {products.filter((p) => (drafts[p.id]?.costPKR || p.costPKR || 0) <= 0).length}
           </span>
         </div>
-        <div className="bg-[#0C0C0E] border border-[#222228] p-3.5 rounded-2xl">
+        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] p-3.5 rounded-2xl">
           <span className="text-[11px] text-zinc-400 block font-medium">Sold Out Tools</span>
           <span className="text-lg font-black text-red-400">
             {products.filter((p) => drafts[p.id]?.isSoldOut ?? p.isSoldOut).length}
@@ -458,7 +458,7 @@ export default function QuickBulkPriceEditorPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-4 space-y-3.5">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-4 space-y-3.5">
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
@@ -468,7 +468,7 @@ export default function QuickBulkPriceEditorPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by tool name (e.g. ChatGPT, Canva, Prime), category, or vendor..."
-              className="w-full pl-10 pr-9 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs sm:text-sm focus:outline-none transition"
+              className="w-full pl-10 pr-9 py-2.5 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white text-xs sm:text-sm focus:outline-none transition"
             />
             {search && (
               <button
@@ -485,21 +485,21 @@ export default function QuickBulkPriceEditorPage() {
             onClick={() => setShowMarkupTool(!showMarkupTool)}
             className={`px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
               showMarkupTool
-                ? 'bg-orange-500/20 text-[#FF5500] border-orange-500/40'
-                : 'bg-[#141418] text-zinc-300 border-[#222228] hover:text-white hover:border-[#333]'
+                ? 'bg-[#FFE600]/20 text-[#FFE600] border-[#FFE600]/40'
+                : 'bg-[#161616] text-zinc-300 border-white/[0.08] hover:text-white hover:border-[#333]'
             }`}
           >
-            <SlidersHorizontal className="w-4 h-4 text-[#FF5500]" />
+            <SlidersHorizontal className="w-4 h-4 text-[#FFE600]" />
             <span>Storewide Markup Tool</span>
           </button>
         </div>
 
         {/* Collapsible Quick Markup / Percentage Adjuster */}
         {showMarkupTool && (
-          <div className="p-4 rounded-xl bg-[#141418] border border-orange-500/30 space-y-3 animate-fadeIn">
+          <div className="p-4 rounded-xl bg-[#161616] border border-[#FFE600]/30 space-y-3 animate-fadeIn">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#FF5500]" />
+                <Sparkles className="w-4 h-4 text-[#FFE600]" />
                 1-Click Storewide Markup / Margin Adjuster
               </span>
               <span className="text-[11px] text-zinc-400">
@@ -512,7 +512,7 @@ export default function QuickBulkPriceEditorPage() {
                 <select
                   value={markupTarget}
                   onChange={(e) => setMarkupTarget(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-black border border-[#222228] rounded-lg text-white font-medium focus:border-[#FF5500] focus:outline-none"
+                  className="w-full px-3 py-2 bg-black border border-white/[0.08] rounded-lg text-white font-medium focus:border-[#FFE600] focus:outline-none"
                 >
                   <option value="sell">Customer Sale Price (PKR)</option>
                   <option value="cost">Supplier Cost Price (PKR)</option>
@@ -523,7 +523,7 @@ export default function QuickBulkPriceEditorPage() {
                 <select
                   value={markupType}
                   onChange={(e) => setMarkupType(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-black border border-[#222228] rounded-lg text-white font-medium focus:border-[#FF5500] focus:outline-none"
+                  className="w-full px-3 py-2 bg-black border border-white/[0.08] rounded-lg text-white font-medium focus:border-[#FFE600] focus:outline-none"
                 >
                   <option value="percent">Percentage (%)</option>
                   <option value="flat">Fixed Amount (PKR)</option>
@@ -536,14 +536,14 @@ export default function QuickBulkPriceEditorPage() {
                   value={markupValue}
                   onChange={(e) => setMarkupValue(Number(e.target.value))}
                   placeholder="e.g. 10 or 200"
-                  className="w-full px-3 py-2 bg-black border border-[#222228] rounded-lg text-white font-bold focus:border-[#FF5500] focus:outline-none"
+                  className="w-full px-3 py-2 bg-black border border-white/[0.08] rounded-lg text-white font-bold focus:border-[#FFE600] focus:outline-none"
                 />
               </div>
               <div className="flex items-end">
                 <button
                   type="button"
                   onClick={applyQuickMarkup}
-                  className="w-full py-2 bg-gradient-to-r from-[#FF5500] to-[#E64A00] text-white font-bold rounded-lg hover:brightness-110 transition shadow-md shadow-orange-500/20 text-xs"
+                  className="w-full py-2 bg-[#FFE600] hover:bg-[#E0CA00] text-black font-bold rounded-lg hover:brightness-110 transition shadow-md shadow-[#FFE600]/20 text-xs"
                 >
                   Apply to {filteredProducts.length} Tools
                 </button>
@@ -553,13 +553,13 @@ export default function QuickBulkPriceEditorPage() {
         )}
 
         {/* Quick Filter Status Tabs */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#1C1C22]">
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/[0.08]">
           <button
             onClick={() => setActiveFilterTab('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               activeFilterTab === 'all'
                 ? 'bg-white text-black font-bold'
-                : 'bg-[#141418] text-zinc-400 hover:text-white'
+                : 'bg-[#161616] text-zinc-400 hover:text-white'
             }`}
           >
             All ({products.length})
@@ -568,8 +568,8 @@ export default function QuickBulkPriceEditorPage() {
             onClick={() => setActiveFilterTab('modified')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
               activeFilterTab === 'modified'
-                ? 'bg-[#FF5500] text-white font-bold shadow-md shadow-orange-500/30'
-                : 'bg-[#141418] text-zinc-400 hover:text-white'
+                ? 'bg-[#FFE600] text-black font-bold shadow-md shadow-[#FFE600]/30'
+                : 'bg-[#161616] text-zinc-400 hover:text-white'
             }`}
           >
             <span>Unsaved Changes</span>
@@ -584,7 +584,7 @@ export default function QuickBulkPriceEditorPage() {
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
               activeFilterTab === 'dailyrate'
                 ? 'bg-amber-500 text-black font-bold shadow-md shadow-amber-500/20'
-                : 'bg-[#141418] text-zinc-400 hover:text-white'
+                : 'bg-[#161616] text-zinc-400 hover:text-white'
             }`}
           >
             <Zap className="w-3.5 h-3.5 fill-current" />
@@ -598,7 +598,7 @@ export default function QuickBulkPriceEditorPage() {
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
               activeFilterTab === 'nocost'
                 ? 'bg-amber-500 text-black font-bold'
-                : 'bg-[#141418] text-zinc-400 hover:text-white'
+                : 'bg-[#161616] text-zinc-400 hover:text-white'
             }`}
           >
             <span>No Cost Set</span>
@@ -611,7 +611,7 @@ export default function QuickBulkPriceEditorPage() {
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               activeFilterTab === 'lowmargin'
                 ? 'bg-red-500 text-white font-bold'
-                : 'bg-[#141418] text-zinc-400 hover:text-white'
+                : 'bg-[#161616] text-zinc-400 hover:text-white'
             }`}
           >
             Low Margin (&lt;20%)
@@ -621,7 +621,7 @@ export default function QuickBulkPriceEditorPage() {
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               activeFilterTab === 'soldout'
                 ? 'bg-zinc-300 text-black font-bold'
-                : 'bg-[#141418] text-zinc-400 hover:text-white'
+                : 'bg-[#161616] text-zinc-400 hover:text-white'
             }`}
           >
             Sold Out ({products.filter((p) => drafts[p.id]?.isSoldOut ?? p.isSoldOut).length})
@@ -633,7 +633,7 @@ export default function QuickBulkPriceEditorPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-2.5 py-1.5 bg-[#141418] border border-[#222228] text-zinc-300 text-xs rounded-lg focus:outline-none focus:border-[#FF5500]"
+              className="px-2.5 py-1.5 bg-[#161616] border border-white/[0.08] text-zinc-300 text-xs rounded-lg focus:outline-none focus:border-[#FFE600]"
             >
               {categories.map((c) => (
                 <option key={c} value={c}>
@@ -648,11 +648,11 @@ export default function QuickBulkPriceEditorPage() {
       {/* Main Product Cards List */}
       {loading ? (
         <div className="py-20 text-center">
-          <div className="w-10 h-10 border-2 border-[#FF5500] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-10 h-10 border-2 border-[#FFE600] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-xs text-zinc-400">Loading catalog pricing...</p>
         </div>
       ) : filteredProducts.length === 0 ? (
-        <div className="py-16 text-center bg-[#0C0C0E] border border-[#222228] rounded-2xl">
+        <div className="py-16 text-center bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl">
           <Package className="w-10 h-10 text-zinc-600 mx-auto mb-2.5" />
           <h3 className="text-sm font-bold text-white">No products found</h3>
           <p className="text-xs text-zinc-500 mt-1 max-w-sm mx-auto">
@@ -683,15 +683,15 @@ export default function QuickBulkPriceEditorPage() {
                 key={prod.id}
                 className={`p-3.5 sm:p-4 rounded-2xl transition-all duration-200 border ${
                   isModified
-                    ? 'bg-[#12100E] border-[#FF5500] shadow-lg shadow-orange-500/10'
-                    : 'bg-[#0C0C0E] border-[#222228] hover:border-[#2D2D38]'
+                    ? 'bg-[#12100E] border-[#FFE600] shadow-lg shadow-[#FFE600]/10'
+                    : 'bg-[#111111] border-white/[0.08] hover:border-white/[0.08]'
                 }`}
               >
                 {/* Product Card Content */}
                 <div className="flex flex-col lg:flex-row lg:items-center gap-3.5 justify-between">
                   {/* Left: Product Thumbnail & Meta */}
                   <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-                    <div className="w-12 h-12 rounded-xl bg-black border border-[#222228] overflow-hidden shrink-0 relative flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-black border border-white/[0.08] overflow-hidden shrink-0 relative flex items-center justify-center">
                       {prod.images && prod.images[0] ? (
                         <Image
                           src={prod.images[0]}
@@ -712,7 +712,7 @@ export default function QuickBulkPriceEditorPage() {
                           {prod.title}
                         </span>
                         {isModified && (
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-[#FF5500] text-white">
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-[#FFE600] text-black">
                             Unsaved
                           </span>
                         )}
@@ -722,7 +722,7 @@ export default function QuickBulkPriceEditorPage() {
                             Daily Rate
                           </span>
                         )}
-                        <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#1C1C24] text-zinc-400 font-medium">
+                        <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/[0.08] text-zinc-400 font-medium">
                           {prod.category}
                         </span>
                       </div>
@@ -763,7 +763,7 @@ export default function QuickBulkPriceEditorPage() {
                   </div>
 
                   {/* Middle / Right: Fast Pricing & Stock Controls */}
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0 pt-2 lg:pt-0 border-t border-[#1C1C22] lg:border-t-0">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0 pt-2 lg:pt-0 border-t border-white/[0.08] lg:border-t-0">
                     {/* Supplier Cost Input */}
                     <div className="flex-1 sm:flex-initial">
                       <label className="block text-[10px] text-zinc-400 font-bold mb-1 uppercase tracking-wider">
@@ -776,13 +776,13 @@ export default function QuickBulkPriceEditorPage() {
                         value={draft.costPKR || ''}
                         onChange={(e) => updateDraft(prod.id, { costPKR: Number(e.target.value) || 0 })}
                         placeholder="Cost Rs"
-                        className="w-full sm:w-28 px-3 py-2 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white font-bold text-xs focus:outline-none transition"
+                        className="w-full sm:w-28 px-3 py-2 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white font-bold text-xs focus:outline-none transition"
                       />
                     </div>
 
                     {/* Sell Price Input */}
                     <div className="flex-1 sm:flex-initial">
-                      <label className="block text-[10px] text-[#FF5500] font-bold mb-1 uppercase tracking-wider">
+                      <label className="block text-[10px] text-[#FFE600] font-bold mb-1 uppercase tracking-wider">
                         Sell Price (Rs)
                       </label>
                       <input
@@ -792,7 +792,7 @@ export default function QuickBulkPriceEditorPage() {
                         value={draft.pricePKR || ''}
                         onChange={(e) => updateDraft(prod.id, { pricePKR: Number(e.target.value) || 0 })}
                         placeholder="Sell Rs"
-                        className="w-full sm:w-28 px-3 py-2 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white font-black text-xs sm:text-sm focus:outline-none transition shadow-inner"
+                        className="w-full sm:w-28 px-3 py-2 bg-black border border-white/[0.08] focus:border-[#FFE600] rounded-xl text-white font-black text-xs sm:text-sm focus:outline-none transition shadow-inner"
                       />
                     </div>
 
@@ -831,7 +831,7 @@ export default function QuickBulkPriceEditorPage() {
                         className={`h-[38px] px-3 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                           draft.isDailyRate
                             ? 'bg-amber-500/20 text-amber-400 border border-amber-500/50 hover:bg-amber-500/30 shadow-sm shadow-amber-500/20'
-                            : 'bg-[#141418] text-zinc-500 border border-[#222228] hover:text-zinc-300'
+                            : 'bg-[#161616] text-zinc-500 border border-white/[0.08] hover:text-zinc-300'
                         }`}
                         title="Toggle '⚡ Daily Live Rate' badge and WhatsApp button on store"
                       >
@@ -852,7 +852,7 @@ export default function QuickBulkPriceEditorPage() {
                         className={`h-[38px] px-3 rounded-xl font-bold text-xs flex items-center gap-1.5 transition ${
                           isModified
                             ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-900/30'
-                            : 'bg-[#18181D] text-zinc-600 border border-[#222228] cursor-not-allowed'
+                            : 'bg-[#18181D] text-zinc-600 border border-white/[0.08] cursor-not-allowed'
                         }`}
                         title="Save changes for this product only"
                       >
@@ -868,7 +868,7 @@ export default function QuickBulkPriceEditorPage() {
                         <button
                           type="button"
                           onClick={() => resetRow(prod)}
-                          className="h-[38px] w-9 rounded-xl bg-[#141418] hover:bg-[#202028] border border-[#222228] text-zinc-400 hover:text-white flex items-center justify-center transition"
+                          className="h-[38px] w-9 rounded-xl bg-[#161616] hover:bg-[#202028] border border-white/[0.08] text-zinc-400 hover:text-white flex items-center justify-center transition"
                           title="Undo changes to this tool"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
@@ -887,7 +887,7 @@ export default function QuickBulkPriceEditorPage() {
                       value={draft.vendorName}
                       onChange={(e) => updateDraft(prod.id, { vendorName: e.target.value })}
                       placeholder="e.g. Hero SMS, Umair, Nexus Tech"
-                      className="px-2.5 py-1 bg-black/60 border border-[#222228] focus:border-[#FF5500] rounded-lg text-zinc-300 text-[11px] flex-1 max-w-xs focus:outline-none"
+                      className="px-2.5 py-1 bg-black/60 border border-white/[0.08] focus:border-[#FFE600] rounded-lg text-zinc-300 text-[11px] flex-1 max-w-xs focus:outline-none"
                     />
                   </div>
                   <div className="flex items-center gap-2">
@@ -897,7 +897,7 @@ export default function QuickBulkPriceEditorPage() {
                       value={draft.originalPricePKR || ''}
                       onChange={(e) => updateDraft(prod.id, { originalPricePKR: Number(e.target.value) || 0 })}
                       placeholder="Orig Rs"
-                      className="w-20 px-2 py-0.5 bg-black/60 border border-[#222228] focus:border-[#FF5500] rounded-lg text-zinc-300 text-[11px] focus:outline-none"
+                      className="w-20 px-2 py-0.5 bg-black/60 border border-white/[0.08] focus:border-[#FFE600] rounded-lg text-zinc-300 text-[11px] focus:outline-none"
                     />
                     <Link
                       href={`/admin/products/edit/${prod.id}`}
@@ -915,9 +915,9 @@ export default function QuickBulkPriceEditorPage() {
 
       {/* Floating Bottom Action Bar for Bulk Saves */}
       {modifiedProductIds.length > 0 && (
-        <div className="fixed bottom-4 left-4 right-4 md:left-72 md:right-8 z-40 bg-[#12100E]/95 backdrop-blur-xl border-2 border-[#FF5500] p-4 rounded-2xl shadow-2xl shadow-orange-950/60 flex flex-col sm:flex-row items-center justify-between gap-3 animate-slideUp">
+        <div className="fixed bottom-4 left-4 right-4 md:left-72 md:right-8 z-40 bg-[#12100E]/95 backdrop-blur-xl border-2 border-[#FFE600] p-4 rounded-2xl shadow-2xl shadow-orange-950/60 flex flex-col sm:flex-row items-center justify-between gap-3 animate-slideUp">
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            <div className="w-9 h-9 rounded-xl bg-[#FF5500] text-white flex items-center justify-center shrink-0 font-black text-sm">
+            <div className="w-9 h-9 rounded-xl bg-[#FFE600] text-black flex items-center justify-center shrink-0 font-black text-sm">
               {modifiedProductIds.length}
             </div>
             <div>
@@ -935,7 +935,7 @@ export default function QuickBulkPriceEditorPage() {
               type="button"
               onClick={discardAll}
               disabled={savingAll}
-              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-[#1C1C22] hover:bg-[#282830] text-zinc-300 text-xs font-semibold transition"
+              className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white/[0.08] hover:bg-[#282830] text-zinc-300 text-xs font-semibold transition"
             >
               Discard All
             </button>
@@ -943,7 +943,7 @@ export default function QuickBulkPriceEditorPage() {
               type="button"
               onClick={handleSaveAll}
               disabled={savingAll}
-              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] hover:brightness-110 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-orange-500/30 transition"
+              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#FFE600] hover:bg-[#E0CA00] hover:brightness-110 text-black font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#FFE600]/30 transition"
             >
               {savingAll ? (
                 <>

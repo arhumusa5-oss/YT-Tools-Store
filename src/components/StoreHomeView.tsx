@@ -16,6 +16,7 @@ import WhatsAppIcon from '@/components/WhatsAppIcon';
 import { Product } from '@/lib/types';
 import { PackageX, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { MotionReveal } from './MotionReveal';
 
 const ITEMS_PER_PAGE = 8;
 const CACHE_KEY = 'yt_products_cache_v1';
@@ -53,7 +54,7 @@ export default function StoreHomeView({
   const hasServerProducts = Boolean(initialProducts && initialProducts.length > 0);
   const [products, setProducts] = useState<Product[]>(initialProducts || []);
   const [loading, setLoading] = useState<boolean>(!hasServerProducts);
-  const [activeCategory, setActiveCategory] = useState('Tools');
+  const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const { settings, setActiveProductModal } = useCart();
@@ -210,10 +211,16 @@ export default function StoreHomeView({
     }
   }, []);
 
-  // Zero-delay instant category switch (animated via sliding pill & staggered card reveal)
+  // Zero-delay instant category switch (tap active tab again to return to mixed view)
   const handleCategoryChange = useCallback(
     (cat: string) => {
-      if (cat === activeCategory) return;
+      if (cat === activeCategory) {
+        if (cat !== 'All') {
+          setActiveCategory('All');
+          setCurrentPage(1);
+        }
+        return;
+      }
       setActiveCategory(cat);
       setCurrentPage(1);
     },
@@ -227,14 +234,15 @@ export default function StoreHomeView({
 
   // Memoized Filter and Sort
   const sortedProducts = useMemo(() => {
-    const isServicesCategory = activeCategory === 'Services';
     const q = searchQuery.toLowerCase().trim();
     const qWords = q ? q.split(/[\s\-_/]+/) : [];
 
     const filtered = products.filter((prod) => {
-      const isService = (prod.category || '').toLowerCase() === 'services';
-      const matchesCategory = isServicesCategory ? isService : !isService;
-      if (!matchesCategory) return false;
+      if (activeCategory !== 'All') {
+        const isService = (prod.category || '').toLowerCase() === 'services';
+        const matchesCategory = activeCategory === 'Services' ? isService : !isService;
+        if (!matchesCategory) return false;
+      }
 
       if (!q) return true;
 
@@ -299,7 +307,7 @@ export default function StoreHomeView({
   }, [settings?.whatsappNumber]);
 
   return (
-    <main className="min-h-screen flex flex-col bg-transparent text-[#1f2937] transition-colors duration-150 relative z-10">
+    <main className="min-h-screen flex flex-col bg-transparent text-[#f0f0f0] transition-colors duration-150 relative z-10">
       {/* Top Bar Announcement */}
       <AnnouncementBar />
 
@@ -315,6 +323,16 @@ export default function StoreHomeView({
         onSelectProduct={handleSelectSuggestion}
         isSearching={false}
         onExploreClick={handleSearchSubmit}
+        onBrowseToolsClick={() => {
+          setActiveCategory('Tools');
+          setCurrentPage(1);
+          handleSearchSubmit();
+        }}
+        onExploreServicesClick={() => {
+          setActiveCategory('Services');
+          setCurrentPage(1);
+          handleSearchSubmit();
+        }}
       />
 
       {/* Featured Trending Products Section */}
@@ -326,47 +344,61 @@ export default function StoreHomeView({
       <section ref={productsSectionRef} id="products" className="py-16 sm:py-24 bg-transparent">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header & Categories */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-            <div>
-              <span className="inline-block text-[11px] font-extrabold uppercase tracking-widest text-[#660000] dark:text-[#ff6b6b] mb-2">
-                DIGITAL CATALOG
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0a0a0a] dark:text-white tracking-tight">
-                {activeCategory === 'Services' ? 'Available Services & ' : 'Available Tools & '}
-                <span className="font-serif italic font-bold bg-gradient-to-r from-[#660000] to-[#a00000] dark:from-[#ff4d4d] dark:to-[#ff8080] bg-clip-text text-transparent">
-                  {activeCategory === 'Services' ? 'Solutions' : 'Subscriptions'}
+          <MotionReveal bidirectional>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+              <div>
+                <span className="inline-block text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#FFE600] mb-2">
+                  DIGITAL CATALOG
                 </span>
-              </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#4b5563] dark:text-zinc-400 font-normal max-w-xl">
-                {activeCategory === 'Services'
-                  ? 'Explore professional digital services, setups, and accounts.'
-                  : 'Browse our listed tools with warranty and direct activation.'}
-              </p>
-            </div>
+                <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#f0f0f0] tracking-[-0.03em]">
+                  {activeCategory === 'Services'
+                    ? 'Available Services & '
+                    : activeCategory === 'Tools'
+                    ? 'Available Tools & '
+                    : 'All Tools & '}
+                  <span className="text-[#FFE600]">
+                    {activeCategory === 'Services'
+                      ? 'Solutions'
+                      : activeCategory === 'Tools'
+                      ? 'Subscriptions'
+                      : 'Services'}
+                  </span>
+                </h2>
+                <p className="mt-1.5 text-xs sm:text-sm text-[#888888] font-normal max-w-xl">
+                  {activeCategory === 'Services'
+                    ? 'Explore professional digital services, setups, and accounts.'
+                    : activeCategory === 'Tools'
+                    ? 'Browse our listed tools with warranty and direct activation.'
+                    : 'Browse all creator tools, subscriptions, and digital services in one place.'}
+                </p>
+              </div>
 
-            {/* Category Filter Pills (Smooth Sliding Indicator) */}
-            <CategoryFilter
-              activeCategory={activeCategory}
-              setActiveCategory={handleCategoryChange}
-            />
-          </div>
+              {/* Category Filter Pills (Smooth Sliding Indicator) */}
+              <CategoryFilter
+                activeCategory={activeCategory}
+                setActiveCategory={handleCategoryChange}
+              />
+            </div>
+          </MotionReveal>
 
           {/* Active Search / Filter Status */}
-          {(searchQuery || activeCategory === 'Services') && (
-            <div className="mb-8 flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-[#0e0e16] border border-[#e8e1e1] dark:border-white/10 shadow-sm text-xs animate-pop-fade-in">
-              <span className="text-[#1f2937] dark:text-zinc-300 font-medium">
+          {(searchQuery || activeCategory !== 'All') && (
+            <div className="mb-8 flex items-center justify-between p-4 rounded-2xl bg-[#111111] border border-white/[0.08] shadow-sm text-xs animate-pop-fade-in">
+              <span className="text-[#f0f0f0] font-medium">
                 Showing{' '}
                 {activeCategory === 'Services' ? (
-                  <span className="font-extrabold text-[#0a0a0a] dark:text-white">&ldquo;Services&rdquo;</span>
+                  <span className="font-extrabold text-white">&ldquo;Services&rdquo;</span>
+                ) : activeCategory === 'Tools' ? (
+                  <span className="font-extrabold text-white">&ldquo;Tools&rdquo;</span>
                 ) : (
-                  <span className="font-extrabold text-[#0a0a0a] dark:text-white">&ldquo;Tools&rdquo;</span>
+                  <span className="font-extrabold text-white">&ldquo;All Mixed&rdquo;</span>
                 )}
                 {searchQuery && (
                   <>
-                    {' '}matching <span className="font-extrabold text-[#660000] dark:text-[#ff4d4d]">&ldquo;{searchQuery}&rdquo;</span>
+                    {' '}matching <span className="font-extrabold text-[#FFE600]">&ldquo;{searchQuery}&rdquo;</span>
                   </>
                 )}
-                <span className="text-[#6b7280] dark:text-zinc-400 ml-2 font-normal">
+                <span className="text-[#888888] ml-2 font-normal">
                   ({sortedProducts.length} items found)
                 </span>
               </span>
@@ -375,9 +407,9 @@ export default function StoreHomeView({
                 type="button"
                 onClick={() => {
                   setSearchQuery('');
-                  handleCategoryChange('Tools');
+                  handleCategoryChange('All');
                 }}
-                className="text-[#660000] dark:text-[#ff4d4d] hover:text-[#4d0000] dark:hover:text-[#ff8080] font-bold text-xs hover:underline transition cursor-pointer"
+                className="text-[#FFE600] hover:underline font-bold text-xs transition cursor-pointer"
               >
                 Reset Filter
               </button>
@@ -386,26 +418,26 @@ export default function StoreHomeView({
 
           {/* Product Grid */}
           {loading ? (
-            /* Sleek Instant Skeleton Shimmer Cards (Zero Screen Blocker!) */
+            /* Sleek Instant Skeleton Shimmer Cards */
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
               {Array.from({ length: ITEMS_PER_PAGE }).map((_, i) => (
                 <div
                   key={i}
-                  className="flex flex-col rounded-2xl bg-[#0C0C0E] border border-[#222228] overflow-hidden shadow-lg"
+                  className="flex flex-col rounded-2xl bg-[#111111] border border-white/[0.08] overflow-hidden shadow-lg"
                 >
-                  <div className="w-full aspect-[16/10] bg-[#16161C] animate-shimmer" />
+                  <div className="w-full aspect-[16/10] bg-[#1a1a1a] animate-shimmer" />
                   <div className="p-4 flex flex-col gap-3">
                     <div className="flex items-center justify-between">
-                      <div className="h-2.5 w-14 rounded bg-[#1C1C24] animate-shimmer" />
-                      <div className="h-2.5 w-12 rounded bg-[#1C1C24] animate-shimmer" />
+                      <div className="h-2.5 w-14 rounded bg-[#1e1e1e] animate-shimmer" />
+                      <div className="h-2.5 w-12 rounded bg-[#1e1e1e] animate-shimmer" />
                     </div>
-                    <div className="h-4 w-3/4 rounded bg-[#1C1C24] animate-shimmer" />
-                    <div className="h-3 w-full rounded bg-[#181820] animate-shimmer" />
-                    <div className="pt-3 border-t border-[#1F1F26] flex items-center justify-between gap-2">
-                      <div className="h-6 w-20 rounded bg-[#1C1C24] animate-shimmer" />
+                    <div className="h-4 w-3/4 rounded bg-[#1e1e1e] animate-shimmer" />
+                    <div className="h-3 w-full rounded bg-[#1a1a1a] animate-shimmer" />
+                    <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
+                      <div className="h-6 w-20 rounded bg-[#1e1e1e] animate-shimmer" />
                       <div className="flex items-center gap-1.5">
-                        <div className="h-9 w-9 rounded-xl bg-[#1C1C24] animate-shimmer" />
-                        <div className="h-9 w-20 rounded-xl bg-[#1C1C24] animate-shimmer" />
+                        <div className="h-9 w-9 rounded-xl bg-[#1e1e1e] animate-shimmer" />
+                        <div className="h-9 w-20 rounded-xl bg-[#1e1e1e] animate-shimmer" />
                       </div>
                     </div>
                   </div>
@@ -413,13 +445,13 @@ export default function StoreHomeView({
               ))}
             </div>
           ) : products.length === 0 ? (
-            /* Clean Empty State when Admin hasn't added products yet */
-            <div className="py-20 px-4 text-center rounded-3xl bg-white dark:bg-[#0e0e16] border border-[#e8e1e1] dark:border-white/10 max-w-2xl mx-auto shadow-sm">
-              <div className="w-16 h-16 rounded-2xl bg-[#f4efef] dark:bg-[#161622] border border-[#e8e1e1] dark:border-white/10 flex items-center justify-center mx-auto mb-4 text-[#660000] dark:text-[#ff4d4d]">
+            /* Clean Empty State */
+            <div className="py-20 px-4 text-center rounded-3xl bg-[#111111] border border-white/[0.08] max-w-2xl mx-auto shadow-sm">
+              <div className="w-16 h-16 rounded-2xl bg-[#1a1a1a] border border-white/10 flex items-center justify-center mx-auto mb-4 text-[#FFE600]">
                 <PackageX className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-bold text-[#0a0a0a] dark:text-white">Catalog Is Being Updated</h3>
-              <p className="mt-2 text-xs sm:text-sm text-[#4b5563] dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
+              <h3 className="font-display text-lg font-bold text-[#f0f0f0]">Catalog Is Being Updated</h3>
+              <p className="mt-2 text-xs sm:text-sm text-[#888888] max-w-md mx-auto leading-relaxed">
                 Products will appear here once listed from the Admin Panel. If you require any tool right now, feel free to contact us directly on WhatsApp.
               </p>
               <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -434,7 +466,7 @@ export default function StoreHomeView({
                 </a>
                 <button
                   onClick={() => fetchProducts(false)}
-                  className="w-full sm:w-auto px-5 py-3 rounded-full bg-[#f4efef] dark:bg-[#1a1a26] hover:bg-[#eae4e4] dark:hover:bg-[#252538] text-[#1f2937] dark:text-zinc-200 text-xs font-semibold border border-[#e8e1e1] dark:border-white/10 flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-3 rounded-full bg-[#1a1a1a] hover:bg-[#242424] text-[#f0f0f0] text-xs font-semibold border border-white/10 flex items-center justify-center gap-2 transition cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>Refresh Catalog</span>
@@ -443,21 +475,21 @@ export default function StoreHomeView({
             </div>
           ) : sortedProducts.length === 0 ? (
             /* Empty Filter / Search State */
-            <div className="py-16 text-center rounded-3xl bg-white dark:bg-[#0e0e16] border border-[#e8e1e1] dark:border-white/10 shadow-sm">
-              <PackageX className="w-12 h-12 text-[#9ca3af] dark:text-zinc-500 mx-auto mb-3" />
-              <h3 className="text-base font-bold text-[#0a0a0a] dark:text-white">
+            <div className="py-16 text-center rounded-3xl bg-[#111111] border border-white/[0.08] shadow-sm">
+              <PackageX className="w-12 h-12 text-[#888888] mx-auto mb-3" />
+              <h3 className="font-display text-base font-bold text-[#f0f0f0]">
                 {activeCategory === 'Services' ? 'No services found' : 'No tools match your search'}
               </h3>
-              <p className="mt-1 text-xs text-[#6b7280] dark:text-zinc-400 max-w-sm mx-auto">
+              <p className="mt-1 text-xs text-[#888888] max-w-sm mx-auto">
                 Try searching for a different keyword or reset filters.
               </p>
               <button
                 type="button"
                 onClick={() => {
                   setSearchQuery('');
-                  handleCategoryChange('Tools');
+                  handleCategoryChange('All');
                 }}
-                className="mt-4 px-5 py-2.5 rounded-full bg-[#660000] hover:bg-[#4d0000] text-white text-xs font-bold transition shadow-md cursor-pointer"
+                className="mt-4 px-5 py-2.5 rounded-full bg-[#FFE600] hover:brightness-110 text-black text-xs font-extrabold transition shadow-md cursor-pointer"
               >
                 Reset Search
               </button>
@@ -469,25 +501,27 @@ export default function StoreHomeView({
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 items-stretch"
               >
                 {paginatedProducts.map((prod, idx) => (
-                  <div
+                  <MotionReveal
                     key={prod.id}
-                    className="animate-card-stagger flex flex-col h-full"
-                    style={{ animationDelay: `${Math.min(idx, 7) * 35}ms` }}
+                    delayMs={Math.min(idx, 7) * 40}
+                    yOffset={16}
+                    bidirectional
+                    className="flex flex-col h-full"
                   >
                     <ProductCard product={prod} />
-                  </div>
+                  </MotionReveal>
                 ))}
               </div>
 
               {/* Pagination Controls */}
               {totalPages > 1 && (
-                <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-[#e8e1e1] dark:border-white/10">
-                  <div className="text-xs text-[#6b7280] dark:text-zinc-400 font-medium">
-                    Showing <span className="font-bold text-[#0a0a0a] dark:text-white">{startIndex + 1}</span>–
-                    <span className="font-bold text-[#0a0a0a] dark:text-white">
+                <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-white/[0.08]">
+                  <div className="text-xs text-[#888888] font-medium">
+                    Showing <span className="font-bold text-[#f0f0f0]">{startIndex + 1}</span>–
+                    <span className="font-bold text-[#f0f0f0]">
                       {Math.min(startIndex + ITEMS_PER_PAGE, sortedProducts.length)}
                     </span>{' '}
-                    of <span className="font-bold text-[#0a0a0a] dark:text-white">{sortedProducts.length}</span> items (A–Z)
+                    of <span className="font-bold text-[#f0f0f0]">{sortedProducts.length}</span> items (A–Z)
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -496,7 +530,7 @@ export default function StoreHomeView({
                       type="button"
                       onClick={() => handlePageChange(currentPage - 1)}
                       disabled={currentPage === 1}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer bg-white dark:bg-[#101018] border-[#e8e1e1] dark:border-white/10 text-[#1f2937] dark:text-zinc-200 hover:border-[#660000] dark:hover:border-[#ff4d4d]"
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer bg-[#111111] border-white/10 text-[#f0f0f0] hover:border-[#FFE600]"
                     >
                       <ChevronLeft className="w-4 h-4" />
                       <span>Previous</span>
@@ -513,8 +547,8 @@ export default function StoreHomeView({
                             onClick={() => handlePageChange(pageNum)}
                             className={`w-9 h-9 rounded-xl text-xs font-bold transition flex items-center justify-center cursor-pointer ${
                               isActive
-                                ? 'bg-gradient-to-r from-[#660000] to-[#800000] dark:from-[#ff4d4d] dark:to-[#cc0000] text-white shadow-md shadow-[#660000]/25'
-                                : 'bg-white dark:bg-[#101018] border border-[#e8e1e1] dark:border-white/10 text-[#4b5563] dark:text-zinc-300 hover:border-[#660000] dark:hover:border-[#ff4d4d]'
+                                ? 'bg-[#FFE600] text-black font-black shadow-[0_0_20px_-6px_rgba(255,230,0,0.45)]'
+                                : 'bg-[#111111] border border-white/10 text-[#888888] hover:text-white hover:border-[#FFE600]'
                             }`}
                           >
                             {pageNum}
@@ -528,7 +562,7 @@ export default function StoreHomeView({
                       type="button"
                       onClick={() => handlePageChange(currentPage + 1)}
                       disabled={currentPage === totalPages}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer bg-white dark:bg-[#101018] border-[#e8e1e1] dark:border-white/10 text-[#1f2937] dark:text-zinc-200 hover:border-[#660000] dark:hover:border-[#ff4d4d]"
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer bg-[#111111] border-white/10 text-[#f0f0f0] hover:border-[#FFE600]"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-4 h-4" />

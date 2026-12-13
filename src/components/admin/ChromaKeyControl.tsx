@@ -377,7 +377,7 @@ export default function ChromaKeyControl({
                 }}
                 className={`py-2 px-2.5 rounded-xl text-xs font-semibold transition border flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer ${
                   isSelected
-                    ? 'bg-[#FF5500] text-white border-[#FF5500] shadow-md shadow-orange-500/20'
+                    ? 'bg-[#FFE600] text-black border-[#FFE600] shadow-md shadow-[#FFE600]/20'
                     : 'bg-black border-[#222228] text-zinc-400 hover:text-white hover:border-[#33333F]'
                 }`}
               >
@@ -395,7 +395,7 @@ export default function ChromaKeyControl({
             onClick={handleSelectChromaMode}
             className={`py-2 px-2.5 rounded-xl text-xs font-semibold transition border flex flex-col items-center justify-center gap-0.5 text-center cursor-pointer ${
               isCustomActive
-                ? 'bg-[#FF5500] text-white border-[#FF5500] shadow-md shadow-orange-500/20'
+                ? 'bg-[#FFE600] text-black border-[#FFE600] shadow-md shadow-[#FFE600]/20'
                 : 'bg-black border-[#222228] text-zinc-400 hover:text-white hover:border-[#33333F]'
             }`}
           >
@@ -423,7 +423,7 @@ export default function ChromaKeyControl({
               <div className="flex items-center gap-2">
                 {/* Color Picker Swatch */}
                 <label
-                  className="relative flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#14141C] border border-[#2A2A36] hover:border-[#FF5500]/60 cursor-pointer transition"
+                  className="relative flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#14141C] border border-[#2A2A36] hover:border-[#FFE600]/60 cursor-pointer transition"
                   title="Open Color Picker"
                 >
                   <input
@@ -450,7 +450,7 @@ export default function ChromaKeyControl({
                   }}
                   placeholder="#0F172A"
                   maxLength={9}
-                  className="w-24 px-2.5 py-1.5 rounded-lg bg-[#14141C] border border-[#2A2A36] text-xs font-mono text-white uppercase focus:outline-none focus:border-[#FF5500]"
+                  className="w-24 px-2.5 py-1.5 rounded-lg bg-[#14141C] border border-[#2A2A36] text-xs font-mono text-white uppercase focus:outline-none focus:border-[#FFE600]"
                 />
               </div>
 
@@ -460,7 +460,7 @@ export default function ChromaKeyControl({
                   <button
                     type="button"
                     onClick={handleNativeEyeDropper}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FF5500]/15 hover:bg-[#FF5500]/25 text-[#FF7733] border border-[#FF5500]/40 text-[11px] font-bold transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFE600]/15 hover:bg-[#FFE600]/25 text-[#FFF04D] border border-[#FFE600]/40 text-[11px] font-bold transition cursor-pointer"
                     title="Pick any color from your logo or screen"
                   >
                     <Pipette className="w-3.5 h-3.5" />
@@ -521,7 +521,7 @@ export default function ChromaKeyControl({
                         title={`Use ${swatchHex}`}
                         className={`w-6 h-6 rounded-full transition cursor-pointer border-2 ${
                           active
-                            ? 'border-[#FF5500] scale-110 ring-2 ring-[#FF5500]/40'
+                            ? 'border-[#FFE600] scale-110 ring-2 ring-[#FFE600]/40'
                             : 'border-white/25 hover:scale-110 hover:border-white'
                         }`}
                         style={{ backgroundColor: swatchHex }}
@@ -586,7 +586,7 @@ export default function ChromaKeyControl({
           </div>
 
           <div className="text-xs text-zinc-300 space-y-1">
-            <span className="font-bold block text-[11px] uppercase tracking-wider text-[#FF5500]">
+            <span className="font-bold block text-[11px] uppercase tracking-wider text-[#FFE600]">
               Live Card Thumbnail Preview
             </span>
             <p className="text-[11px] text-zinc-400 leading-relaxed">

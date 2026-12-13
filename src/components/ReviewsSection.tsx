@@ -157,19 +157,19 @@ export default function ReviewsSection() {
   };
 
   return (
-    <section id="reviews" className="py-16 sm:py-24 border-b border-[#e8e1e1] dark:border-white/10 bg-[#f9f7f7]/70 dark:bg-[#07070b]/60 transition-colors duration-200">
+    <section id="reviews" className="py-16 sm:py-24 border-b border-white/10 bg-[#f9f7f7]/70 dark:bg-[#07070b]/60 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
-            <span className="inline-block text-[11px] font-extrabold uppercase tracking-widest text-[#660000] dark:text-[#ff6b6b] mb-2">
+            <span className="inline-block text-[11px] font-extrabold uppercase tracking-widest text-[#FFE600] dark:text-[#FFE600] mb-2">
               PROVEN SATISFACTION &amp; TRUST
             </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0a0a0a] dark:text-white tracking-tight">
-              Verified Customer <span className="font-serif italic font-bold bg-gradient-to-r from-[#660000] to-[#a00000] dark:from-[#ff4d4d] dark:to-[#ff8080] bg-clip-text text-transparent">Reviews &amp; Feedback</span>
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#f0f0f0] tracking-tight">
+              Verified Customer <span className="font-serif italic font-bold bg-gradient-to-r from-[#FFE600] to-[#FFE600] dark:from-[#FFE600] dark:to-[#FFF04D] bg-clip-text text-transparent">Reviews &amp; Feedback</span>
             </h2>
-            <p className="mt-2 text-xs sm:text-sm text-[#4b5563] dark:text-zinc-400 max-w-xl font-normal">
+            <p className="mt-2 text-xs sm:text-sm text-[#888888] max-w-xl font-normal">
               Real feedback from creators, editors, and digital agencies using our tools.
             </p>
           </div>
@@ -177,7 +177,7 @@ export default function ReviewsSection() {
           <button
             type="button"
             onClick={handleOpenModal}
-            className="self-start sm:self-auto px-5 py-2.5 rounded-full bg-[#660000] hover:bg-[#800000] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#660000]/25 transition active:scale-95 cursor-pointer"
+            className="self-start sm:self-auto px-5 py-2.5 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#FFE600]/25 transition active:scale-95 cursor-pointer"
           >
             <Star className="w-3.5 h-3.5 fill-current text-amber-300" />
             <span>Write a Customer Review</span>
@@ -186,17 +186,17 @@ export default function ReviewsSection() {
 
         {/* Reviews Cards Grid */}
         {loading ? (
-          <div className="py-12 text-center text-xs text-[#6b7280]">Loading verified reviews...</div>
+          <div className="py-12 text-center text-xs text-[#888888]">Loading verified reviews...</div>
         ) : reviews.length === 0 ? (
-          <div className="p-10 rounded-3xl bg-white dark:bg-[#0c0c12] border border-[#e8e1e1] dark:border-white/10 text-center max-w-md mx-auto space-y-3">
-            <MessageSquareQuote className="w-8 h-8 text-[#660000] dark:text-[#ff6b6b] mx-auto opacity-70" />
-            <h3 className="text-sm font-bold text-[#0a0a0a] dark:text-white">Be the first to leave a review!</h3>
-            <p className="text-xs text-[#6b7280] dark:text-zinc-400">
+          <div className="p-10 rounded-3xl bg-[#111111] border border-white/10 text-center max-w-md mx-auto space-y-3">
+            <MessageSquareQuote className="w-8 h-8 text-[#FFE600] dark:text-[#FFE600] mx-auto opacity-70" />
+            <h3 className="text-sm font-bold text-[#f0f0f0]">Be the first to leave a review!</h3>
+            <p className="text-xs text-[#888888]">
               Share your experience with our digital tools and fast delivery.
             </p>
             <button
               onClick={handleOpenModal}
-              className="mt-2 px-4 py-2 rounded-full bg-[#660000] text-white text-xs font-bold"
+              className="mt-2 px-4 py-2 rounded-full bg-[#FFE600] text-black text-xs font-bold"
             >
               Write First Review
             </button>
@@ -206,7 +206,7 @@ export default function ReviewsSection() {
             {reviews.map((rev) => (
               <div
                 key={rev.id}
-                className="p-6 rounded-3xl bg-white dark:bg-[#0e0e16] border border-[#e8e1e1] dark:border-white/10 hover:border-[#660000] dark:hover:border-[#ff4d4d] transition-all duration-300 shadow-sm dark:shadow-none hover:shadow-[0_12px_30px_rgba(102,0,0,0.1)] hover:-translate-y-1 flex flex-col justify-between"
+                className="p-6 rounded-3xl bg-[#111111] border border-white/10 hover:border-[#FFE600] dark:hover:border-[#FFE600] transition-all duration-300 shadow-sm dark:shadow-none hover:shadow-[0_12px_30px_rgba(255,230,0,0.1)] hover:-translate-y-1 flex flex-col justify-between"
               >
                 <div>
                   {/* Stars */}
@@ -224,7 +224,7 @@ export default function ReviewsSection() {
                   </div>
 
                   {/* Comment */}
-                  <p className="text-xs sm:text-sm text-[#1f2937] dark:text-zinc-300 leading-relaxed italic">
+                  <p className="text-xs sm:text-sm text-[#f0f0f0]/85 leading-relaxed italic">
                     &ldquo;{rev.comment}&rdquo;
                   </p>
 
@@ -234,7 +234,7 @@ export default function ReviewsSection() {
                       <button
                         type="button"
                         onClick={() => setPreviewImage(rev.imageUrl!)}
-                        className="group/img relative inline-block rounded-xl overflow-hidden border border-[#e8e1e1] dark:border-white/10 hover:border-[#660000] dark:hover:border-[#ff4d4d] transition-all cursor-pointer shadow-sm"
+                        className="group/img relative inline-block rounded-xl overflow-hidden border border-white/10 hover:border-[#FFE600] dark:hover:border-[#FFE600] transition-all cursor-pointer shadow-sm"
                         title="Click to view full image"
                       >
                         <img
@@ -252,10 +252,10 @@ export default function ReviewsSection() {
                 </div>
 
                 {/* Author & Verification */}
-                <div className="mt-5 pt-4 border-t border-[#f0ebeb] dark:border-white/10 flex items-center justify-between">
+                <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-xs text-[#0a0a0a] dark:text-white">
+                      <span className="font-bold text-xs text-[#f0f0f0]">
                         {rev.customerName}
                       </span>
                       {rev.isVerifiedPurchase && (
@@ -265,12 +265,12 @@ export default function ReviewsSection() {
                         </span>
                       )}
                     </div>
-                    <span className="text-[10px] text-[#6b7280] dark:text-zinc-400 block truncate max-w-[170px] mt-0.5">
+                    <span className="text-[10px] text-[#888888] block truncate max-w-[170px] mt-0.5">
                       {rev.productTitle}
                     </span>
                   </div>
 
-                  <span className="text-[10px] text-[#9ca3af] dark:text-zinc-500">{rev.date}</span>
+                  <span className="text-[10px] text-[#888888] dark:text-zinc-500">{rev.date}</span>
                 </div>
               </div>
             ))}
@@ -285,24 +285,24 @@ export default function ReviewsSection() {
             }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm dark:bg-black/60 overflow-y-auto animate-in fade-in duration-200"
           >
-            <div className="relative w-full max-w-md bg-white dark:bg-[#0c0c12] border border-[#e8e1e1] dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
-              <div className="flex items-center justify-between pb-3 border-b border-[#f0ebeb] dark:border-white/10 mb-4">
+            <div className="relative w-full max-w-md bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+              <div className="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#660000]/10 text-[#660000] dark:text-[#ff6b6b] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-[#FFE600]/10 text-[#FFE600] dark:text-[#FFE600] flex items-center justify-center">
                     <Star className="w-4 h-4 fill-current" />
                   </div>
                   <div>
-                    <h3 className="font-black text-[#0a0a0a] dark:text-white text-base">
+                    <h3 className="font-black text-[#f0f0f0] text-base">
                       Write a Customer Review
                     </h3>
-                    <p className="text-[11px] text-[#6b7280] dark:text-zinc-400">
+                    <p className="text-[11px] text-[#888888]">
                       Share your experience with our products
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setModalOpen(false)}
-                  className="p-1 rounded-lg text-[#6b7280] hover:text-[#0a0a0a] dark:hover:text-white cursor-pointer"
+                  className="p-1 rounded-lg text-[#888888] hover:text-[#f0f0f0] dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -314,7 +314,7 @@ export default function ReviewsSection() {
                   <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-7 h-7 stroke-[2.5]" />
                   </div>
-                  <h4 className="text-lg font-black text-[#0a0a0a] dark:text-white">
+                  <h4 className="text-lg font-black text-[#f0f0f0]">
                     Thank You For Your Review!
                   </h4>
                   <p className="text-xs text-[#4b5563] dark:text-zinc-300 leading-relaxed max-w-xs mx-auto">
@@ -323,7 +323,7 @@ export default function ReviewsSection() {
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="w-full py-3 rounded-full bg-[#660000] hover:bg-[#800000] text-white text-xs font-bold transition shadow-md"
+                    className="w-full py-3 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-bold transition shadow-md"
                   >
                     Done
                   </button>
@@ -339,7 +339,7 @@ export default function ReviewsSection() {
                   )}
 
                   <div>
-                    <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1">
                       Your Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -348,18 +348,18 @@ export default function ReviewsSection() {
                       placeholder="e.g. Hamza Tariq"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border border-[#e8e1e1] dark:border-white/10 text-xs text-[#0a0a0a] dark:text-white focus:outline-none focus:border-[#660000] dark:focus:border-[#ff4d4d]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-xs text-[#f0f0f0] focus:outline-none focus:border-[#FFE600] dark:focus:border-[#FFE600]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1">
                       Product / Tool Used
                     </label>
                     <select
                       value={productTitle}
                       onChange={(e) => setProductTitle(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border border-[#e8e1e1] dark:border-white/10 text-xs text-[#0a0a0a] dark:text-white focus:outline-none focus:border-[#660000] dark:focus:border-[#ff4d4d] cursor-pointer"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-xs text-[#f0f0f0] focus:outline-none focus:border-[#FFE600] dark:focus:border-[#FFE600] cursor-pointer"
                     >
                       <option value="General Store Review">General Store Review (All Tools)</option>
                       {products.map((p) => (
@@ -376,13 +376,13 @@ export default function ReviewsSection() {
                         placeholder="Enter the product or tool name"
                         value={customProductTitle}
                         onChange={(e) => setCustomProductTitle(e.target.value)}
-                        className="w-full mt-2 px-3.5 py-2.5 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border border-[#e8e1e1] dark:border-white/10 text-xs text-[#0a0a0a] dark:text-white focus:outline-none focus:border-[#660000]"
+                        className="w-full mt-2 px-3.5 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-xs text-[#f0f0f0] focus:outline-none focus:border-[#FFE600]"
                       />
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1">
                       Your Rating (1 to 5 Stars)
                     </label>
                     <div className="flex items-center gap-2">
@@ -407,7 +407,7 @@ export default function ReviewsSection() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1">
+                    <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1">
                       Your Review / Experience <span className="text-red-500">*</span>
                     </label>
                     <textarea
@@ -416,18 +416,18 @@ export default function ReviewsSection() {
                       placeholder="Share what you liked, activation speed, customer service, etc."
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border border-[#e8e1e1] dark:border-white/10 text-xs text-[#0a0a0a] dark:text-white focus:outline-none focus:border-[#660000] dark:focus:border-[#ff4d4d]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-xs text-[#f0f0f0] focus:outline-none focus:border-[#FFE600] dark:focus:border-[#FFE600]"
                     />
                   </div>
 
                   {/* Optional Image / Screenshot Proof Upload */}
                   <div>
-                    <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1">
-                      Attach Screenshot / Photo Proof <span className="text-[#6b7280] font-normal text-[11px]">(Optional)</span>
+                    <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1">
+                      Attach Screenshot / Photo Proof <span className="text-[#888888] font-normal text-[11px]">(Optional)</span>
                     </label>
 
                     {imageUrl ? (
-                      <div className="relative inline-block rounded-xl overflow-hidden border border-[#e8e1e1] dark:border-white/10 p-1 bg-white dark:bg-[#161622]">
+                      <div className="relative inline-block rounded-xl overflow-hidden border border-white/10 p-1 bg-white dark:bg-[#161622]">
                         <img
                           src={imageUrl}
                           alt="Review attachment preview"
@@ -443,7 +443,7 @@ export default function ReviewsSection() {
                         </button>
                       </div>
                     ) : (
-                      <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-[#e8e1e1] dark:border-white/10 hover:border-[#660000] dark:hover:border-[#ff4d4d] rounded-2xl cursor-pointer bg-[#faf8f8] dark:bg-[#14141e] transition-colors group">
+                      <label className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-white/10 hover:border-[#FFE600] dark:hover:border-[#FFE600] rounded-2xl cursor-pointer bg-[#1A1A1A] transition-colors group">
                         <input
                           type="file"
                           accept="image/*"
@@ -452,17 +452,17 @@ export default function ReviewsSection() {
                           className="hidden"
                         />
                         {uploadingImage ? (
-                          <div className="flex items-center gap-2 text-xs text-[#660000] dark:text-[#ff6b6b] font-bold">
+                          <div className="flex items-center gap-2 text-xs text-[#FFE600] dark:text-[#FFE600] font-bold">
                             <Loader2 className="w-4 h-4 animate-spin" />
                             <span>Uploading photo...</span>
                           </div>
                         ) : (
                           <div className="flex flex-col items-center gap-1 text-center">
-                            <Upload className="w-5 h-5 text-[#6b7280] group-hover:text-[#660000] dark:group-hover:text-[#ff4d4d] transition-colors" />
-                            <span className="text-xs font-bold text-[#1f2937] dark:text-zinc-200">
+                            <Upload className="w-5 h-5 text-[#888888] group-hover:text-[#FFE600] dark:group-hover:text-[#FFE600] transition-colors" />
+                            <span className="text-xs font-bold text-[#f0f0f0]">
                               Upload Proof Screenshot / Image
                             </span>
-                            <span className="text-[10px] text-[#6b7280]">
+                            <span className="text-[10px] text-[#888888]">
                               JPG, PNG, WebP up to 10MB
                             </span>
                           </div>
@@ -475,7 +475,7 @@ export default function ReviewsSection() {
                     <button
                       type="submit"
                       disabled={submitting || uploadingImage}
-                      className="w-full py-3.5 rounded-full bg-[#660000] hover:bg-[#800000] text-white font-black text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-[#660000]/25 disabled:opacity-50 cursor-pointer active:scale-95"
+                      className="w-full py-3.5 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black font-black text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-[#FFE600]/25 disabled:opacity-50 cursor-pointer active:scale-95"
                     >
                       {submitting ? (
                         <>

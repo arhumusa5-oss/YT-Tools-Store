@@ -63,21 +63,21 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="w-full max-w-md bg-white dark:bg-[#0c0c12] border border-[#e8e1e1] dark:border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+    <div className="w-full max-w-md bg-[#111111] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
       {/* Brand Header */}
       <div className="text-center mb-6">
         <Link href="/" className="inline-flex items-center gap-2 mb-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#660000] via-[#800000] to-[#990000] flex items-center justify-center shadow-md">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FFE600] via-[#E0CA00] to-[#FFE600] flex items-center justify-center shadow-md">
             <Play className="w-4 h-4 text-white fill-white ml-0.5" />
           </div>
-          <span className="font-extrabold text-xl text-[#0a0a0a] dark:text-white">
+          <span className="font-extrabold text-xl text-[#f0f0f0]">
             YT Tools Store
           </span>
         </Link>
-        <h1 className="text-xl sm:text-2xl font-black text-[#0a0a0a] dark:text-white tracking-tight">
+        <h1 className="text-xl sm:text-2xl font-black text-[#f0f0f0] tracking-tight">
           Set New Password
         </h1>
-        <p className="mt-1 text-xs text-[#6b7280] dark:text-zinc-400">
+        <p className="mt-1 text-xs text-[#888888]">
           Enter a new secure password for your account.
         </p>
       </div>
@@ -94,15 +94,15 @@ function ResetPasswordForm() {
           <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
           </div>
-          <h2 className="text-base font-black text-[#0a0a0a] dark:text-white">
+          <h2 className="text-base font-black text-[#f0f0f0]">
             Password Reset Successfully!
           </h2>
-          <p className="text-xs text-[#6b7280] dark:text-zinc-400">
+          <p className="text-xs text-[#888888]">
             Redirecting to home page in a few seconds...
           </p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#660000] text-white text-xs font-bold shadow-md"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FFE600] text-black text-xs font-bold shadow-md"
           >
             <span>Return to Store</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -111,7 +111,7 @@ function ResetPasswordForm() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1.5">
+            <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1.5">
               New Password
             </label>
             <div className="relative">
@@ -123,12 +123,12 @@ function ResetPasswordForm() {
                 placeholder="At least 6 characters"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border border-[#e8e1e1] dark:border-white/10 text-xs text-[#0a0a0a] dark:text-white placeholder-zinc-400 focus:outline-none focus:border-[#660000] dark:focus:border-[#ff4d4d]"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-xs text-[#f0f0f0] placeholder-zinc-400 focus:outline-none focus:border-[#FFE600] dark:focus:border-[#FFE600]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[#888888] dark:hover:text-zinc-200"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -136,7 +136,7 @@ function ResetPasswordForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#1f2937] dark:text-zinc-300 mb-1.5">
+            <label className="block text-xs font-bold text-[#f0f0f0]/85 mb-1.5">
               Confirm New Password
             </label>
             <div className="relative">
@@ -148,7 +148,7 @@ function ResetPasswordForm() {
                 placeholder="Confirm your password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#faf8f8] dark:bg-[#14141e] border border-[#e8e1e1] dark:border-white/10 text-xs text-[#0a0a0a] dark:text-white placeholder-zinc-400 focus:outline-none focus:border-[#660000] dark:focus:border-[#ff4d4d]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#1A1A1A] border border-white/10 text-xs text-[#f0f0f0] placeholder-zinc-400 focus:outline-none focus:border-[#FFE600] dark:focus:border-[#FFE600]"
               />
             </div>
           </div>
@@ -156,7 +156,7 @@ function ResetPasswordForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 px-4 rounded-xl bg-[#660000] hover:bg-[#520000] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#660000]/25 transition active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 px-4 rounded-xl bg-[#FFE600] hover:bg-[#E0CA00] text-black font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#FFE600]/25 transition active:scale-[0.98] disabled:opacity-50 cursor-pointer"
           >
             {loading ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -175,7 +175,7 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen bg-transparent flex items-center justify-center p-4 relative z-10">
       <Suspense
         fallback={
-          <div className="w-8 h-8 rounded-full border-2 border-[#660000] border-t-transparent animate-spin" />
+          <div className="w-8 h-8 rounded-full border-2 border-[#FFE600] border-t-transparent animate-spin" />
         }
       >
         <ResetPasswordForm />

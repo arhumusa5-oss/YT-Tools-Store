@@ -222,7 +222,7 @@ export default function ProductModal() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative w-full max-w-[365px] sm:max-w-md md:max-w-3xl bg-[#0E0E12] border border-[#222228] rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl shadow-black/80 transition-all ${
+        className={`relative w-full max-w-[365px] sm:max-w-md md:max-w-3xl bg-[#111111] border border-[#222228] rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl shadow-black/80 transition-all ${
           isClosing ? 'animate-modal-card-out' : 'animate-modal-card-in'
         }`}
       >
@@ -258,9 +258,9 @@ export default function ProductModal() {
         </div>
 
         {/* Modal Body Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 max-h-[92dvh] md:max-h-[88vh] overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-[#0E0E12] [&::-webkit-scrollbar-thumb]:bg-zinc-700/70 [&::-webkit-scrollbar-thumb]:rounded-full">
+        <div className="grid grid-cols-1 md:grid-cols-2 max-h-[92dvh] md:max-h-[88vh] overflow-y-auto [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-[#111111] [&::-webkit-scrollbar-thumb]:bg-zinc-700/70 [&::-webkit-scrollbar-thumb]:rounded-full">
           {/* Left Column: Image & Guarantees */}
-          <div className="p-2.5 sm:p-3.5 md:p-6 bg-[#09090C] border-b md:border-b-0 md:border-r border-[#1C1C24] flex flex-col justify-between">
+          <div className="p-2.5 sm:p-3.5 md:p-6 bg-[#0D0D0D] border-b md:border-b-0 md:border-r border-[#1C1C24] flex flex-col justify-between">
             <div>
               {/* Product Image */}
               {(() => {
@@ -313,7 +313,7 @@ export default function ProductModal() {
                       onClick={() => setActiveImageIndex(i)}
                       className={`relative w-10 h-10 md:w-14 md:h-14 rounded-lg md:rounded-xl overflow-hidden border-2 transition shrink-0 ${
                         activeImageIndex === i
-                          ? 'border-[#FF5500] shadow-sm'
+                          ? 'border-[#FFE600] shadow-sm'
                           : 'border-transparent opacity-60 hover:opacity-100'
                       }`}
                     >
@@ -342,7 +342,7 @@ export default function ProductModal() {
             <div className="space-y-2.5 md:space-y-4">
               {/* Category, Rating & Live Rate Badge */}
               <div className="flex items-center gap-1.5 md:gap-2 flex-wrap md:pr-24">
-                <span className="px-1.5 md:px-2 py-0.5 rounded-md text-[9px] md:text-[10px] font-black uppercase tracking-wider bg-orange-500/15 text-[#FF5500] border border-orange-500/30">
+                <span className="px-1.5 md:px-2 py-0.5 rounded-md text-[9px] md:text-[10px] font-black uppercase tracking-wider bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/30">
                   {product.category}
                 </span>
 
@@ -379,7 +379,7 @@ export default function ProductModal() {
                         onClick={() => handleSelectVariant(v.id)}
                         className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
                           isSelected
-                            ? 'bg-[#FF5500] text-white shadow-md shadow-orange-500/20'
+                            ? 'bg-[#FFE600] text-black shadow-md shadow-[#FFE600]/20'
                             : 'text-zinc-400 hover:text-white hover:bg-white/5'
                         }`}
                       >
@@ -440,8 +440,8 @@ export default function ProductModal() {
 
               {/* Delivery Note (Subtle callout) */}
               {product.deliveryNotes && (
-                <div className="p-2 md:p-3 rounded-lg md:rounded-xl bg-orange-500/10 border border-orange-500/20 text-[11px] md:text-xs text-zinc-300 flex items-start gap-2 leading-snug">
-                  <Clock className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#FF5500] shrink-0 mt-0.5" />
+                <div className="p-2 md:p-3 rounded-lg md:rounded-xl bg-[#FFE600]/10 border border-[#FFE600]/20 text-[11px] md:text-xs text-zinc-300 flex items-start gap-2 leading-snug">
+                  <Clock className="w-3.5 h-3.5 md:w-4 md:h-4 text-[#FFE600] shrink-0 mt-0.5" />
                   <div>
                     <strong className="text-white block font-bold text-[10px] md:text-[11px]">Delivery Time:</strong>
                     <span>{product.deliveryNotes}</span>
@@ -486,7 +486,7 @@ export default function ProductModal() {
                           setQuantity(1);
                         }
                       }}
-                      className="w-12 md:w-16 h-6 md:h-7 text-center text-xs font-black text-white bg-[#1C1C24] border border-[#2E2E38] rounded-lg px-1 focus:outline-none focus:border-[#FF5500] focus:ring-1 focus:ring-[#FF5500] transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className="w-12 md:w-16 h-6 md:h-7 text-center text-xs font-black text-white bg-[#1C1C24] border border-[#2E2E38] rounded-lg px-1 focus:outline-none focus:border-[#FFE600] focus:ring-1 focus:ring-[#FFE600] transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                     />
                     <button
                       type="button"
@@ -546,7 +546,7 @@ export default function ProductModal() {
                     <button
                       type="button"
                       onClick={handleProceedToCart}
-                      className="h-10 md:h-11 px-2.5 sm:px-4 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E64A00] hover:brightness-110 text-white font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap shadow-lg shadow-orange-500/25 transition active:scale-95 flex-[1.45] cursor-pointer"
+                      className="h-10 md:h-11 px-2.5 sm:px-4 rounded-xl bg-gradient-to-r from-[#FFE600] to-[#E0CA00] hover:brightness-110 text-black font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap shadow-lg shadow-[#FFE600]/25 transition active:scale-95 flex-[1.45] cursor-pointer"
                       title="Proceed to Checkout"
                     >
                       <span>Proceed to Checkout</span>

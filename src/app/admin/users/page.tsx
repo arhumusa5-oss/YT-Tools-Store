@@ -12,6 +12,8 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import WhatsAppIcon from '@/components/WhatsAppIcon';
+import { AnimatedNumber } from '@/components/admin/AnimatedNumber';
+import { adminConfirm } from '@/lib/adminConfirm';
 
 interface CustomerUser {
   id: string;
@@ -47,7 +49,11 @@ export default function AdminUsersPage() {
   }, []);
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to delete customer account "${name}"?`)) {
+    const confirmed = await adminConfirm(
+      `Are you sure you want to delete customer account "${name}"?`,
+      { title: 'Delete Customer', confirmLabel: 'Delete Account', destructive: true }
+    );
+    if (!confirmed) {
       return;
     }
 
@@ -82,42 +88,47 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-6 max-w-6xl">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
-            <Users className="w-7 h-7 text-[#FF5500]" />
-            <span>Registered Customers</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE600]/10 border border-[#FFE600]/25 text-[#FFE600] text-[10px] font-black uppercase tracking-[0.18em] mb-2.5">
+            <Users className="w-3 h-3" />
+            <span>Customer Directory</span>
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Registered Customers
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-zinc-400">
-            View, search, and contact all users who created accounts on YT Tools Store.
+            View, search, and contact registered store buyers.
           </p>
         </div>
 
         <button
           onClick={fetchUsers}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold border border-zinc-700 transition active:scale-95 disabled:opacity-50 self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#161616] hover:bg-[#222222] text-white text-xs font-bold border border-white/[0.08] transition active:scale-95 disabled:opacity-50 self-start sm:self-auto cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#FFE600]' : ''}`} />
           <span>Refresh</span>
         </button>
       </div>
 
       {/* Top Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-4 sm:p-5">
-          <span className="text-xs font-semibold text-zinc-400">Total Registered Users</span>
-          <p className="text-2xl font-black text-white mt-1">{users.length}</p>
-        </div>
-        <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-4 sm:p-5">
-          <span className="text-xs font-semibold text-zinc-400">WhatsApp Verified Leads</span>
-          <p className="text-2xl font-black text-emerald-400 mt-1">
-            {users.filter((u) => u.whatsappNumber && u.whatsappNumber.length >= 10).length}
+        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-3xl p-5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Total Users</span>
+          <p className="font-display text-3xl font-extrabold text-white mt-2">
+            <AnimatedNumber value={users.length} />
           </p>
         </div>
-        <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl p-4 sm:p-5">
+        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-3xl p-5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">WhatsApp Verified</span>
+          <p className="font-display text-3xl font-extrabold text-[#FFE600] mt-2">
+            <AnimatedNumber value={users.filter((u) => u.whatsappNumber && u.whatsappNumber.length >= 10).length} />
+          </p>
+        </div>
+        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-4 sm:p-5">
           <span className="text-xs font-semibold text-zinc-400">Filtered Results</span>
-          <p className="text-2xl font-black text-[#FF5500] mt-1">{filteredUsers.length}</p>
+          <p className="text-2xl font-black text-[#FFE600] mt-1">{filteredUsers.length}</p>
         </div>
       </div>
 
@@ -129,15 +140,15 @@ export default function AdminUsersPage() {
           placeholder="Search customers by name, email, or WhatsApp number..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-3 bg-[#0C0C0E] border border-[#222228] focus:border-[#FF5500] rounded-2xl text-white text-xs sm:text-sm focus:outline-none placeholder-zinc-500 font-medium"
+          className="w-full pl-10 pr-4 py-3 bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] focus:border-[#FFE600] rounded-2xl text-white text-xs sm:text-sm focus:outline-none placeholder-zinc-500 font-medium"
         />
       </div>
 
       {/* Customers Table */}
-      <div className="bg-[#0C0C0E] border border-[#222228] rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl overflow-hidden shadow-xl">
         {loading ? (
           <div className="py-24 text-center">
-            <div className="w-8 h-8 rounded-full border-2 border-[#FF5500] border-t-transparent animate-spin mx-auto mb-3" />
+            <div className="w-8 h-8 rounded-full border-2 border-[#FFE600] border-t-transparent animate-spin mx-auto mb-3" />
             <p className="text-xs text-zinc-400">Loading customers list...</p>
           </div>
         ) : filteredUsers.length === 0 ? (
@@ -153,7 +164,7 @@ export default function AdminUsersPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#141418] border-b border-[#222228] text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
+              <thead className="bg-[#161616] border-b border-white/[0.08] text-zinc-400 font-bold uppercase tracking-wider text-[10px]">
                 <tr>
                   <th className="py-3.5 px-4">Customer Name</th>
                   <th className="py-3.5 px-4">WhatsApp Number</th>
@@ -183,7 +194,7 @@ export default function AdminUsersPage() {
                       {/* Name */}
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#660000] to-[#990000] text-white flex items-center justify-center font-black text-xs uppercase shadow-sm">
+                          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FFE600] to-[#FFE600] text-black flex items-center justify-center font-black text-xs uppercase shadow-sm">
                             {user.name.charAt(0)}
                           </div>
                           <div>

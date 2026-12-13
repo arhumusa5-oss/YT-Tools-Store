@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Order, Product, InvoiceCustomField, InvoiceInstructionNote } from '@/lib/types';
+import { playAdminSound } from '@/lib/adminSound';
+import { adminConfirm } from '@/lib/adminConfirm';
 import {
   ShoppingBag,
   Search,
@@ -67,6 +69,15 @@ export default function AdminOrdersPage() {
   const now = new Date();
   const defaultYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const [customYearMonth, setCustomYearMonth] = useState<string>(defaultYearMonth);
+
+  const isFirstFilterRef = useRef(true);
+  useEffect(() => {
+    if (isFirstFilterRef.current) {
+      isFirstFilterRef.current = false;
+      return;
+    }
+    playAdminSound('tab');
+  }, [filterPeriod, customYearMonth]);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [adminNotesMap, setAdminNotesMap] = useState<Record<string, string>>({});
@@ -74,7 +85,7 @@ export default function AdminOrdersPage() {
   const [bundleModalOpen, setBundleModalOpen] = useState(false);
 
   // Modern SaaS Table View vs Cards View + Slide-Over Drawer
-  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [viewMode] = useState<'table' | 'cards'>('table');
   const [selectedOrderForDrawer, setSelectedOrderForDrawer] = useState<Order | null>(null);
 
   // Direct Invoice / Payment Link Generator State
@@ -935,8 +946,9 @@ export default function AdminOrdersPage() {
   };
 
   const handleDeleteOrder = async (id: string, orderNumber: string) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to permanently delete order ${orderNumber}? This action cannot be undone.`
+    const confirmed = await adminConfirm(
+      `Are you sure you want to permanently delete order ${orderNumber}? This action cannot be undone.`,
+      { title: `Delete Order ${orderNumber}`, confirmLabel: 'Delete Order', destructive: true }
     );
     if (!confirmed) return;
 
@@ -1248,48 +1260,35 @@ export default function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white">Customer Orders</h1>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE600]/10 border border-[#FFE600]/25 text-[#FFE600] text-[10px] font-black uppercase tracking-[0.18em] mb-2.5">
+            <ShoppingBag className="w-3 h-3" />
+            <span>Order Operations</span>
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Customer Orders
+          </h1>
           <p className="mt-1 text-xs sm:text-sm text-zinc-400">
-            View transaction IDs, inspect payment screenshots, update activation status, and generate direct payment recovery links.
+            Inspect payment proofs, update order status, and send recovery links.
           </p>
         </div>
 
-        <div className="flex items-center flex-wrap gap-2.5">
+        <div className="flex items-center flex-wrap gap-2">
           <button
-            onClick={openCreateManualOrderModal}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E04B00] hover:from-[#FF6611] hover:to-[#FF5500] text-white text-xs font-black flex items-center gap-1.5 shadow-lg shadow-orange-500/25 transition active:scale-95 cursor-pointer"
-            title="Record past sales, custom offline deals, or manual orders with custom dates & discounted product prices"
+            type="button"
+            onClick={() => fetchOrders()}
+            className="px-4 py-2.5 rounded-full bg-[#161616] hover:bg-[#222222] text-zinc-300 hover:text-white border border-white/[0.08] text-xs font-bold transition cursor-pointer"
           >
-            <Plus className="w-4 h-4 stroke-[3]" />
-            <span>+ Add / Record Past Order</span>
+            Refresh
           </button>
 
           <button
             onClick={openCreateModal}
-            className="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#660000] via-[#800000] to-[#990000] hover:opacity-95 text-white text-xs font-black flex items-center gap-1.5 shadow-lg shadow-[#660000]/30 transition active:scale-95 cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-[#FFE600]/20 transition active:scale-95 cursor-pointer"
           >
-            <Receipt className="w-4 h-4" />
-            <span>Create Payment Link</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setBundleModalOpen(true)}
-            className="px-3.5 py-2.5 rounded-xl bg-[#1C1C26] hover:bg-[#252535] text-amber-400 hover:text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
-            title="Create multi-product showcase bundle link"
-          >
-            <Layers className="w-4 h-4" />
-            <span>Create Bundle Link</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => fetchOrders()}
-            className="px-3.5 py-2.5 rounded-xl bg-[#161926] hover:bg-[#202538] text-zinc-300 hover:text-white border border-[#2B3147] text-xs font-semibold transition cursor-pointer"
-          >
-            Refresh
+            <Receipt className="w-3.5 h-3.5" />
+            <span>Payment Link</span>
           </button>
 
           <button
@@ -1298,20 +1297,19 @@ export default function AdminOrdersPage() {
               setDeleteAllConfirmInput('');
               setIsDeleteAllModalOpen(true);
             }}
-            className="px-3.5 py-2.5 rounded-xl bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-200 border border-red-500/40 text-xs font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow-sm"
-            title="Permanently delete all customer orders from store"
+            className="p-2.5 rounded-full bg-[#161616] hover:bg-red-950/60 text-zinc-400 hover:text-red-400 border border-white/[0.08] hover:border-red-500/40 transition cursor-pointer"
+            title="Delete All Orders"
           >
-            <Trash2 className="w-4 h-4 text-red-500" />
-            <span>Delete All Orders</span>
+            <Trash2 className="w-4 h-4" />
           </button>
         </div>
       </div>
 
       {/* ================= TIME RANGE FILTER BAR ================= */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#0C0C0E] border border-[#222228] shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <Calendar className="w-4 h-4 text-[#FF5500]" />
+            <Calendar className="w-4 h-4 text-[#FFE600]" />
             <span>Orders Time Period Filter</span>
           </div>
           <p className="text-[11px] text-zinc-400">
@@ -1325,10 +1323,10 @@ export default function AdminOrdersPage() {
           <button
             type="button"
             onClick={() => setFilterPeriod('lifetime')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               filterPeriod === 'lifetime'
-                ? 'bg-[#FF5500] text-white shadow-md shadow-orange-500/25'
-                : 'bg-[#161620] hover:bg-[#20202c] text-zinc-300 border border-[#2b2b3a]'
+                ? 'bg-[#FFE600] text-black shadow-md shadow-[#FFE600]/20'
+                : 'bg-[#181818] hover:bg-[#222222] text-zinc-300 border border-white/[0.08]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -1339,10 +1337,10 @@ export default function AdminOrdersPage() {
           <button
             type="button"
             onClick={() => setFilterPeriod('this_month')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               filterPeriod === 'this_month'
-                ? 'bg-[#FF5500] text-white shadow-md shadow-orange-500/25'
-                : 'bg-[#161620] hover:bg-[#20202c] text-zinc-300 border border-[#2b2b3a]'
+                ? 'bg-[#FFE600] text-black shadow-md shadow-[#FFE600]/20'
+                : 'bg-[#181818] hover:bg-[#222222] text-zinc-300 border border-white/[0.08]'
             }`}
           >
             <CalendarDays className="w-3.5 h-3.5" />
@@ -1353,10 +1351,10 @@ export default function AdminOrdersPage() {
           <button
             type="button"
             onClick={() => setFilterPeriod('last_month')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
               filterPeriod === 'last_month'
-                ? 'bg-[#FF5500] text-white shadow-md shadow-orange-500/25'
-                : 'bg-[#161620] hover:bg-[#20202c] text-zinc-300 border border-[#2b2b3a]'
+                ? 'bg-[#FFE600] text-black shadow-md shadow-[#FFE600]/20'
+                : 'bg-[#181818] hover:bg-[#222222] text-zinc-300 border border-white/[0.08]'
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
@@ -1373,17 +1371,17 @@ export default function AdminOrdersPage() {
                   setFilterPeriod('custom_month');
                 }
               }}
-              className={`px-3 py-2 pr-8 rounded-xl text-xs font-bold transition cursor-pointer appearance-none ${
+              className={`px-4 py-2 pr-8 rounded-full text-xs font-bold transition cursor-pointer appearance-none ${
                 filterPeriod === 'custom_month'
-                  ? 'bg-[#FF5500] text-white border border-[#FF5500] shadow-md shadow-orange-500/25'
-                  : 'bg-[#161620] hover:bg-[#20202c] text-zinc-300 border border-[#2b2b3a]'
+                  ? 'bg-[#FFE600] text-black border border-[#FFE600] shadow-md shadow-[#FFE600]/20'
+                  : 'bg-[#181818] hover:bg-[#222222] text-zinc-300 border border-white/[0.08]'
               }`}
             >
-              <option value="" disabled className="bg-[#101018] text-zinc-400">
+              <option value="" disabled className="bg-[#111111] text-zinc-400">
                 📅 Specific Month...
               </option>
               {availableMonths.map((m) => (
-                <option key={m.key} value={m.key} className="bg-[#101018] text-white">
+                <option key={m.key} value={m.key} className="bg-[#111111] text-white">
                   {m.label}
                 </option>
               ))}
@@ -1396,7 +1394,7 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Active Time & Results Pill */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#08080A] border border-[#1C1C24] text-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#080808] border border-white/[0.08] text-xs">
         <div className="flex items-center gap-2 flex-wrap">
           {search.trim() ? (
             <>
@@ -1409,7 +1407,7 @@ export default function AdminOrdersPage() {
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="text-[11px] text-[#FF5500] hover:underline ml-2 cursor-pointer font-bold"
+                className="text-[11px] text-[#FFE600] hover:underline ml-2 cursor-pointer font-bold"
               >
                 (Clear Search)
               </button>
@@ -1423,7 +1421,7 @@ export default function AdminOrdersPage() {
                 <button
                   type="button"
                   onClick={() => setFilterPeriod('lifetime')}
-                  className="text-[11px] text-[#FF5500] hover:underline ml-2 cursor-pointer"
+                  className="text-[11px] text-[#FFE600] hover:underline ml-2 cursor-pointer"
                 >
                   (Reset to Lifetime)
                 </button>
@@ -1452,7 +1450,7 @@ export default function AdminOrdersPage() {
               setShowSearchSuggestions(true);
             }}
             placeholder="Search by Order ID (#2505), Customer name, WhatsApp, TID, Tool..."
-            className="w-full pl-10 pr-9 py-2.5 bg-black border border-[#222228] focus:border-[#FF5500] rounded-xl text-white text-xs placeholder-zinc-500 focus:outline-none transition-colors"
+            className="w-full pl-10 pr-9 py-2.5 bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] focus:border-[#FFE600] rounded-full text-white text-xs placeholder-zinc-500 focus:outline-none transition-colors"
           />
           {search && (
             <button
@@ -1470,8 +1468,8 @@ export default function AdminOrdersPage() {
 
           {/* Live Search Suggestions Dropdown */}
           {showSearchSuggestions && searchSuggestions.length > 0 && (
-            <div className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-[#0e0e14] border border-[#2b2b3a] rounded-xl shadow-2xl overflow-hidden divide-y divide-[#1e1e28] animate-in fade-in duration-150">
-              <div className="px-3 py-1.5 bg-[#14141c] text-[10px] font-black uppercase tracking-wider text-zinc-400 flex items-center justify-between">
+            <div className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-[#111111] border border-white/[0.12] rounded-xl shadow-2xl overflow-hidden divide-y divide-[#222222] animate-in fade-in duration-150">
+              <div className="px-3 py-1.5 bg-[#161616] text-[10px] font-black uppercase tracking-wider text-zinc-400 flex items-center justify-between">
                 <span>Matching Suggestions</span>
                 <span className="text-[9px] text-zinc-500">Click to filter</span>
               </div>
@@ -1484,7 +1482,7 @@ export default function AdminOrdersPage() {
                       setSearch(item.searchValue);
                       setShowSearchSuggestions(false);
                     }}
-                    className="px-3.5 py-2 hover:bg-[#1a1a26] cursor-pointer transition flex items-center justify-between text-xs"
+                    className="px-3.5 py-2 hover:bg-[#1A1A1A] cursor-pointer transition flex items-center justify-between text-xs"
                   >
                     <div className="min-w-0 pr-2">
                       <div className="flex items-center gap-2">
@@ -1502,7 +1500,7 @@ export default function AdminOrdersPage() {
                         {item.sub}
                       </div>
                     </div>
-                    <span className="text-[10px] text-orange-400 font-bold shrink-0">Filter →</span>
+                    <span className="text-[10px] text-[#FFE600] font-bold shrink-0">Filter →</span>
                   </div>
                 ))}
               </div>
@@ -1512,115 +1510,28 @@ export default function AdminOrdersPage() {
 
         <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0">
           <div className="flex gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setStatusFilter('All')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
-                statusFilter === 'All'
-                  ? 'bg-[#660000] text-white shadow-sm'
-                  : 'bg-[#0C0C0E] text-zinc-400 hover:text-white border border-[#222228]'
-              }`}
-            >
-              All ({orders.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('pending')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
-                statusFilter === 'pending'
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'bg-[#0C0C0E] text-amber-400 hover:text-white border border-[#222228]'
-              }`}
-            >
-              Pending
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('processing')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
-                statusFilter === 'processing'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'bg-[#0C0C0E] text-blue-400 hover:text-white border border-[#222228]'
-              }`}
-            >
-              Processing
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('completed')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
-                statusFilter === 'completed'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-[#0C0C0E] text-emerald-400 hover:text-white border border-[#222228]'
-              }`}
-            >
-              Completed
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('expiring_soon')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 flex items-center gap-1.5 ${
-                statusFilter === 'expiring_soon'
-                  ? 'bg-amber-500 text-black font-black shadow-md'
-                  : 'bg-[#18150a] text-amber-400 hover:text-amber-300 border border-amber-500/30'
-              }`}
-            >
-              <Clock className="w-3.5 h-3.5" />
-              <span>Expiring Soon ({renewalStats.expiringSoonCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('expired')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 flex items-center gap-1.5 ${
-                statusFilter === 'expired'
-                  ? 'bg-red-600 text-white font-black shadow-md'
-                  : 'bg-[#1a0a0a] text-red-400 hover:text-red-300 border border-red-500/30'
-              }`}
-            >
-              <AlertCircle className="w-3.5 h-3.5" />
-              <span>Expired ({renewalStats.expiredCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('cancelled')}
-              className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer shrink-0 ${
-                statusFilter === 'cancelled'
-                  ? 'bg-zinc-800 text-white shadow-sm'
-                  : 'bg-[#0C0C0E] text-zinc-500 hover:text-white border border-[#222228]'
-              }`}
-            >
-              Cancelled
-            </button>
-          </div>
-
-          {/* View Mode Toggle (Table View vs Cards View) */}
-          <div className="flex items-center gap-1 bg-[#0A0A0E] border border-[#22222E] p-1 rounded-xl shrink-0">
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                viewMode === 'table'
-                  ? 'bg-[#1E1E2A] text-white shadow-sm'
-                  : 'text-zinc-500 hover:text-zinc-300'
-              }`}
-              title="Table View (Sleek SaaS)"
-            >
-              <LayoutList className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Table</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('cards')}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                viewMode === 'cards'
-                  ? 'bg-[#1E1E2A] text-white shadow-sm'
-                  : 'text-zinc-500 hover:text-zinc-300'
-              }`}
-              title="Card View (Expanded)"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Cards</span>
-            </button>
+            {[
+              { id: 'All', label: `All (${orders.length})` },
+              { id: 'pending', label: 'Pending' },
+              { id: 'processing', label: 'Processing' },
+              { id: 'completed', label: 'Completed' },
+              { id: 'expiring_soon', label: `Expiring (${renewalStats.expiringSoonCount})` },
+              { id: 'expired', label: `Expired (${renewalStats.expiredCount})` },
+              { id: 'cancelled', label: 'Cancelled' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                  statusFilter === tab.id
+                    ? 'bg-[#FFE600] text-black shadow-md shadow-[#FFE600]/20'
+                    : 'bg-[#111111] text-zinc-400 hover:text-white border border-white/[0.08]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -1629,7 +1540,7 @@ export default function AdminOrdersPage() {
       {loading ? (
         <div className="py-24 text-center text-xs text-zinc-500">Loading orders...</div>
       ) : filtered.length === 0 ? (
-        <div className="py-20 text-center bg-[#0C0C0E] border border-[#222228] rounded-2xl p-6 space-y-3">
+        <div className="py-20 text-center bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] rounded-2xl p-6 space-y-3">
           <div className="w-12 h-12 rounded-xl bg-zinc-800 text-zinc-400 flex items-center justify-center mx-auto mb-2">
             <ShoppingBag className="w-6 h-6" />
           </div>
@@ -1646,7 +1557,7 @@ export default function AdminOrdersPage() {
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="px-4 py-2 rounded-xl bg-[#FF5500] hover:bg-[#E04B00] text-white text-xs font-bold transition cursor-pointer shadow-md shadow-orange-500/20"
+                className="px-4 py-2 rounded-xl bg-[#FFE600] hover:bg-[#E04B00] text-black text-xs font-bold transition cursor-pointer shadow-md shadow-[#FFE600]/20"
               >
                 Clear Search
               </button>
@@ -1655,7 +1566,7 @@ export default function AdminOrdersPage() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('All')}
-                className="px-4 py-2 rounded-xl bg-[#161622] hover:bg-[#20202c] text-white text-xs font-bold border border-[#2a2a38] transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#161616] hover:bg-[#222222] text-white text-xs font-bold border border-white/[0.12] transition cursor-pointer"
               >
                 Show All Statuses
               </button>
@@ -1664,7 +1575,7 @@ export default function AdminOrdersPage() {
               <button
                 type="button"
                 onClick={() => setFilterPeriod('lifetime')}
-                className="px-4 py-2 rounded-xl bg-[#161622] hover:bg-[#20202c] text-white text-xs font-bold border border-[#2a2a38] transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#161616] hover:bg-[#222222] text-white text-xs font-bold border border-white/[0.12] transition cursor-pointer"
               >
                 Show All-Time Orders
               </button>
@@ -1672,22 +1583,22 @@ export default function AdminOrdersPage() {
           </div>
         </div>
       ) : viewMode === 'table' ? (
-        /* ================= ULTRA-SLEEK MODERN SAAS ORDERS TABLE ================= */
-        <div className="bg-[#0C0C10] border border-[#1E1E28] rounded-2xl overflow-hidden shadow-2xl">
+        /* ================= PREMIUM GLASS ORDERS TABLE ================= */
+        <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] rounded-3xl overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.06)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-[#1E1E28] bg-[#08080C]/80 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                  <th className="py-3.5 px-4">Order ID & Date</th>
+                <tr className="border-b border-white/[0.07] bg-white/[0.02] text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                  <th className="py-3.5 px-5">Order</th>
                   <th className="py-3.5 px-4">Customer</th>
-                  <th className="py-3.5 px-4">Tool(s) Ordered</th>
-                  <th className="py-3.5 px-4">Payment & Amount</th>
-                  <th className="py-3.5 px-4 text-center">Receipt Proof</th>
+                  <th className="py-3.5 px-4">Tools</th>
+                  <th className="py-3.5 px-4">Amount</th>
+                  <th className="py-3.5 px-4 text-center">Receipt</th>
                   <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
+                  <th className="py-3.5 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1A1A24]">
+              <tbody className="divide-y divide-white/[0.05]">
                 {filtered.map((order) => {
                   const nowTime = Date.now();
                   const diffDays = order.subscriptionExpiryDate
@@ -1701,47 +1612,45 @@ export default function AdminOrdersPage() {
                     <tr
                       key={order.id}
                       onClick={() => setSelectedOrderForDrawer(order)}
-                      className="hover:bg-[#14141E]/90 transition-colors group cursor-pointer"
+                      className="hover:bg-white/[0.035] transition-colors group cursor-pointer"
                     >
                       {/* Order ID & Date */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-black text-sm text-white group-hover:text-emerald-400 transition-colors">
+                      <td className="py-4 px-5 whitespace-nowrap">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-display font-extrabold text-base text-white group-hover:text-[#FFE600] transition-colors">
                             {order.id}
                           </span>
                           {order.isDirectInvoice && (
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/30">
                               Invoice
                             </span>
                           )}
                           {order.isSplitPayment && (
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[9px] font-bold border ${
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                                 order.splitPaymentStatus === 'fully_paid'
-                                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
                                   : order.splitPaymentStatus === 'advance_paid' ||
                                     (order.advancePaidPKR || 0) > 0
-                                  ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-                                  : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                                  ? 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30'
+                                  : 'bg-[#FFE600]/15 text-[#FFE600] border-[#FFE600]/30'
                               }`}
                             >
                               {order.splitPaymentStatus === 'fully_paid'
-                                ? 'Split: 100% Paid'
+                                ? 'Split Paid'
                                 : order.splitPaymentStatus === 'advance_paid' ||
                                   (order.advancePaidPKR || 0) > 0
-                                ? `Adv Paid: Rs ${(order.advancePaidPKR || 0).toLocaleString()}`
-                                : `Adv Due: Rs ${(
-                                    order.advanceAmountPKR || Math.round(order.totalPKR / 2)
-                                  ).toLocaleString()}`}
+                                ? `Adv Rs ${(order.advancePaidPKR || 0).toLocaleString()}`
+                                : `Adv Due`}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-zinc-500 mt-0.5">
+                        <div className="text-[11px] text-zinc-300 font-medium mt-1">
                           {new Date(order.createdAt).toLocaleDateString([], {
                             month: 'short',
                             day: 'numeric',
                           })}{' '}
-                          at{' '}
+                          ·{' '}
                           {new Date(order.createdAt).toLocaleTimeString([], {
                             hour: '2-digit',
                             minute: '2-digit',
@@ -1751,7 +1660,7 @@ export default function AdminOrdersPage() {
 
                       {/* Customer Info */}
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-white text-xs truncate max-w-[160px]">
+                        <div className="font-semibold text-white text-[13px] truncate max-w-[160px]">
                           {order.customerName}
                         </div>
                         <div className="flex items-center gap-1.5 mt-0.5">
@@ -1763,7 +1672,7 @@ export default function AdminOrdersPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="text-[#25D366] hover:opacity-80 p-0.5 transition"
+                            className="text-[#25D366]/80 hover:text-[#25D366] transition"
                             title="Chat on WhatsApp"
                           >
                             <WhatsAppIcon className="w-3 h-3 fill-current" />
@@ -1773,21 +1682,16 @@ export default function AdminOrdersPage() {
 
                       {/* Items */}
                       <td className="py-3.5 px-4">
-                        <div className="space-y-1 max-w-[220px]">
+                        <div className="space-y-0.5 max-w-[220px]">
                           {order.items.slice(0, 2).map((item, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center gap-1 text-[11px] text-zinc-300 truncate"
-                            >
-                              <span className="w-1.5 h-1.5 rounded-full bg-zinc-600 shrink-0" />
-                              <span className="truncate">{item.title}</span>
-                              <span className="text-zinc-500 shrink-0">(x{item.quantity})</span>
+                            <div key={idx} className="text-xs text-zinc-300 truncate">
+                              {item.title}{' '}
+                              <span className="text-zinc-500 font-mono text-[11px]">×{item.quantity}</span>
                             </div>
                           ))}
                           {order.items.length > 2 && (
-                            <div className="text-[10px] text-zinc-500 font-semibold">
-                              +{order.items.length - 2} more item
-                              {order.items.length - 2 > 1 ? 's' : ''}
+                            <div className="text-[10px] text-zinc-500">
+                              +{order.items.length - 2} more
                             </div>
                           )}
                         </div>
@@ -1795,32 +1699,19 @@ export default function AdminOrdersPage() {
 
                       {/* Payment & Amount */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        <div className="font-mono font-bold text-white text-xs">
+                        <div className="font-display font-bold text-white text-sm">
                           Rs {order.totalPKR.toLocaleString()}
                         </div>
                         {order.isSplitPayment ? (
-                          <div className="space-y-0.5 mt-0.5">
-                            <div className="flex items-center gap-1 text-[10px] font-mono">
-                              <span className="text-blue-400 font-bold">Adv:</span>
-                              <span className="text-zinc-300 truncate max-w-[110px]" title={order.advanceTID || 'Pending'}>
-                                {order.advanceTID || (order.advancePaidPKR ? 'Paid' : 'Awaiting')}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-1 text-[10px] font-mono">
-                              <span className="text-purple-400 font-bold">Bal:</span>
-                              <span className="text-zinc-300 truncate max-w-[110px]" title={order.balanceTID || 'On Delivery'}>
-                                {order.balanceTID || (order.balancePaidPKR ? 'Paid' : 'On Delivery')}
-                              </span>
-                            </div>
+                          <div className="text-[10px] text-zinc-400 font-mono mt-0.5">
+                            Adv: {order.advanceTID || 'Pending'} · Bal: {order.balanceTID || 'Delivery'}
                           </div>
                         ) : (
-                          <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="px-1.5 py-0.2 rounded text-[10px] font-extrabold uppercase bg-zinc-800 text-zinc-300 border border-zinc-700">
-                              {order.paymentMethod}
-                            </span>
-                            <span className="font-mono text-[10px] text-zinc-400 truncate max-w-[100px]">
-                              {order.transactionId ||
-                                (order.paymentStatus === 'unpaid' ? 'Awaiting TID' : 'N/A')}
+                          <div className="text-[11px] text-zinc-400 mt-0.5">
+                            <span className="uppercase font-medium text-zinc-300">{order.paymentMethod}</span>
+                            <span className="text-zinc-600 mx-1.5">·</span>
+                            <span className="font-mono text-zinc-400 truncate max-w-[100px] inline-block align-bottom">
+                              {order.transactionId || (order.paymentStatus === 'unpaid' ? 'Awaiting TID' : 'N/A')}
                             </span>
                           </div>
                         )}
@@ -1927,7 +1818,7 @@ export default function AdminOrdersPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedOrderForDrawer(order)}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/30 text-emerald-300 hover:text-white text-[11px] font-bold flex items-center gap-1 transition cursor-pointer"
+                            className="px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-[#FFE600] text-zinc-200 hover:text-black border border-white/[0.1] text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer"
                             title="Open detailed order drawer"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -1938,15 +1829,15 @@ export default function AdminOrdersPage() {
                           <button
                             type="button"
                             onClick={() => handleCopyInvoiceLink(order.id)}
-                            className={`p-1.5 rounded-lg border text-xs transition cursor-pointer ${
+                            className={`p-1.5 rounded-full border text-xs transition cursor-pointer ${
                               copiedInvoiceId === order.id
-                                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                                : 'bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-400 hover:text-white'
+                                ? 'bg-[#FFE600]/20 text-[#FFE600] border-[#FFE600]/40'
+                                : 'bg-white/[0.04] hover:bg-white/[0.1] border-white/[0.08] text-zinc-400 hover:text-white'
                             }`}
                             title="Copy customer payment invoice link"
                           >
                             {copiedInvoiceId === order.id ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-400 stroke-[3]" />
+                              <Check className="w-3.5 h-3.5 text-[#FFE600] stroke-[3]" />
                             ) : (
                               <Copy className="w-3.5 h-3.5" />
                             )}
@@ -1959,7 +1850,7 @@ export default function AdminOrdersPage() {
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/30 text-[#25D366] transition"
+                            className="p-2 rounded-full bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/30 text-[#25D366] transition"
                             title="Chat on WhatsApp"
                           >
                             <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
@@ -1969,7 +1860,7 @@ export default function AdminOrdersPage() {
                           <button
                             type="button"
                             onClick={() => openEditOrderModal(order)}
-                            className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-400 hover:text-amber-400 transition cursor-pointer"
+                            className="p-2 rounded-full bg-[#161616] hover:bg-[#222222] border border-white/[0.08] text-zinc-400 hover:text-[#FFE600] transition cursor-pointer"
                             title="Edit order details"
                           >
                             <Edit className="w-3.5 h-3.5" />
@@ -1980,7 +1871,7 @@ export default function AdminOrdersPage() {
                             type="button"
                             onClick={() => handleDeleteOrder(order.id, order.id)}
                             disabled={deletingId === order.id}
-                            className="p-1.5 rounded-lg bg-red-950/30 hover:bg-red-900/50 border border-red-500/30 text-red-400 hover:text-white transition cursor-pointer"
+                            className="p-2 rounded-full bg-[#161616] hover:bg-red-950/60 border border-white/[0.08] hover:border-red-500/40 text-zinc-400 hover:text-red-400 transition cursor-pointer"
                             title="Delete order"
                           >
                             {deletingId === order.id ? (
@@ -2014,12 +1905,12 @@ export default function AdminOrdersPage() {
             return (
               <div
                 key={order.id}
-                className="bg-[#0C0C0E] border border-[#222228] hover:border-[#33333E] rounded-2xl p-4 sm:p-6 transition space-y-4"
+                className="bg-white/[0.03] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-[#FFE600]/30 rounded-3xl p-5 sm:p-6 transition space-y-4"
               >
                 {/* Header Row */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1E1E26]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <span className="font-mono text-base font-black text-white">{order.id}</span>
+                    <span className="font-display text-lg font-extrabold text-[#FFE600]">{order.id}</span>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${getStatusBadge(
                         order.status
@@ -2028,7 +1919,7 @@ export default function AdminOrdersPage() {
                       {order.status}
                     </span>
                     {order.isDirectInvoice && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/30">
                         Direct Invoice
                       </span>
                     )}
@@ -2037,21 +1928,21 @@ export default function AdminOrdersPage() {
                     <button
                       type="button"
                       onClick={() => handleCopyInvoiceLink(order.id)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 border transition cursor-pointer active:scale-95 ${
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 border transition cursor-pointer active:scale-95 ${
                         copiedInvoiceId === order.id
-                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                          : 'bg-purple-950/40 hover:bg-purple-900/60 text-purple-300 hover:text-white border-purple-500/30'
+                          ? 'bg-[#FFE600] text-black border-[#FFE600]'
+                          : 'bg-[#161616] hover:bg-[#222222] text-zinc-200 border-white/[0.08]'
                       }`}
                       title="Copy customer payment invoice link"
                     >
                       {copiedInvoiceId === order.id ? (
                         <>
-                          <Check className="w-3 h-3 text-emerald-400 stroke-[3]" />
+                          <Check className="w-3 h-3 stroke-[3]" />
                           <span>Invoice Link Copied!</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3 h-3 text-purple-400" />
+                          <Copy className="w-3 h-3 text-[#FFE600]" />
                           <span>Copy Invoice Link</span>
                         </>
                       )}
@@ -2061,25 +1952,25 @@ export default function AdminOrdersPage() {
                       href={getInvoiceUrl(order.id)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-400 hover:text-purple-300 transition cursor-pointer"
+                      className="p-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-white/[0.08] text-zinc-400 hover:text-[#FFE600] transition cursor-pointer"
                       title="Open Invoice page in new tab"
                     >
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-zinc-500 font-medium">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-zinc-500 font-medium mr-1">
                       {new Date(order.createdAt).toLocaleDateString()} at{' '}
                       {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                     <button
                       type="button"
                       onClick={() => openEditOrderModal(order)}
-                      className="px-2.5 py-1.5 rounded-xl bg-[#161622] hover:bg-[#20202e] border border-zinc-700 text-zinc-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                      title="Edit order details, custom date, or discounted product prices"
+                      className="px-3.5 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                      title="Edit order details"
                     >
-                      <Edit className="w-3.5 h-3.5 text-amber-400" />
+                      <Edit className="w-3.5 h-3.5 text-[#FFE600]" />
                       <span>Edit</span>
                     </button>
 
@@ -2087,7 +1978,7 @@ export default function AdminOrdersPage() {
                       type="button"
                       onClick={() => handleDeleteOrder(order.id, order.id)}
                       disabled={deletingId === order.id}
-                      className="px-2.5 py-1.5 rounded-xl bg-red-950/40 hover:bg-red-900/60 border border-red-500/30 text-red-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-red-950/40 hover:bg-red-900/60 border border-red-500/30 text-red-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
                       title="Permanently delete this order"
                     >
                       {deletingId === order.id ? (
@@ -2102,23 +1993,23 @@ export default function AdminOrdersPage() {
 
                 {/* Dedicated Customer Payment Invoice Bar */}
                 {(order.isDirectInvoice || order.paymentStatus === 'unpaid' || order.status === 'pending' || order.status === 'cancelled') && (
-                  <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border ${
+                  <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border ${
                     order.status === 'cancelled'
                       ? 'bg-red-950/20 border-red-500/30'
-                      : 'bg-purple-950/20 border-purple-500/30'
+                      : 'bg-[#16140A] border-[#FFE600]/30'
                   }`}>
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                         order.status === 'cancelled'
                           ? 'bg-red-500/20 text-red-300'
-                          : 'bg-purple-500/20 text-purple-300'
+                          : 'bg-[#FFE600]/15 text-[#FFE600]'
                       }`}>
                         <Receipt className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className={`text-[10px] font-black uppercase tracking-wider ${
-                            order.status === 'cancelled' ? 'text-red-300' : 'text-purple-300'
+                            order.status === 'cancelled' ? 'text-red-300' : 'text-[#FFE600]'
                           }`}>
                             Customer Payment Invoice Link
                           </span>
@@ -2138,10 +2029,10 @@ export default function AdminOrdersPage() {
                       <button
                         type="button"
                         onClick={() => handleCopyInvoiceLink(order.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition cursor-pointer shadow-sm active:scale-95 ${
+                        className={`px-4 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer shadow-sm active:scale-95 ${
                           copiedInvoiceId === order.id
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-purple-600 hover:bg-purple-500 text-white'
+                            ? 'bg-emerald-500 text-black'
+                            : 'bg-[#FFE600] hover:bg-[#E0CA00] text-black'
                         }`}
                       >
                         {copiedInvoiceId === order.id ? (
@@ -2235,7 +2126,7 @@ export default function AdminOrdersPage() {
                         </span>
                       </div>
                     )}
-                    <div className="flex items-center justify-between pt-1 border-t border-[#1C1C24]">
+                    <div className="flex items-center justify-between pt-1 border-t border-white/[0.08]">
                       <span className="text-zinc-400">Total Deal:</span>
                       <span className="font-black text-white text-sm">
                         Rs {order.totalPKR.toLocaleString()}
@@ -2402,7 +2293,7 @@ export default function AdminOrdersPage() {
                   </div>
 
                   {order.channelOrDeliveryNote && (
-                    <div className="mt-2.5 pt-2 border-t border-[#1C1C24] text-[11px] text-zinc-400">
+                    <div className="mt-2.5 pt-2 border-t border-white/[0.08] text-[11px] text-zinc-400">
                       <strong className="text-zinc-300">Customer Note:</strong> {order.channelOrDeliveryNote}
                     </div>
                   )}
@@ -2605,7 +2496,7 @@ export default function AdminOrdersPage() {
                       value={order.status}
                       disabled={isUpdating}
                       onChange={(e) => handleStatusChange(order.id, e.target.value as Order['status'])}
-                      className="w-full bg-[#161622] border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#660000] cursor-pointer"
+                      className="w-full bg-[#161616] border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
                     >
                       <option value="pending">Pending (Awaiting Verification)</option>
                       <option value="processing">Processing / Running (Activating Tool)</option>
@@ -2621,7 +2512,7 @@ export default function AdminOrdersPage() {
                       type="date"
                       value={expiryDateMap[order.id] || ''}
                       onChange={(e) => handleExpiryDateChange(order.id, e.target.value)}
-                      className="bg-[#161622] border border-[#2B2B3E] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#660000] cursor-pointer"
+                      className="bg-[#161616] border border-[#2B2B3E] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
                     />
                   </div>
 
@@ -2632,12 +2523,12 @@ export default function AdminOrdersPage() {
                       placeholder="Dispatch Note (e.g. login credentials or activation link delivered)"
                       value={adminNotesMap[order.id] || ''}
                       onChange={(e) => handleAdminNotesChange(order.id, e.target.value)}
-                      className="flex-1 bg-[#161622] border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#660000]"
+                      className="flex-1 bg-[#161616] border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FFE600]"
                     />
                     <button
                       onClick={() => handleSaveNotes(order.id)}
                       disabled={isUpdating}
-                      className="px-3 py-2 rounded-xl bg-[#202538] hover:bg-[#2a3048] text-white text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                      className="px-3 py-2 rounded-xl bg-[#222222] hover:bg-[#2a3048] text-white text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
                     >
                       <Save className="w-3.5 h-3.5" />
                       <span>Save</span>
@@ -2656,26 +2547,26 @@ export default function AdminOrdersPage() {
           {/* Backdrop */}
           <div
             onClick={() => setSelectedOrderForDrawer(null)}
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
+            className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity"
           />
 
-          <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-            <div className="w-screen max-w-xl bg-[#0B0B10] border-l border-[#20202E] shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-200">
-              {/* Drawer Header */}
-              <div className="p-4 sm:p-5 border-b border-[#1E1E28] bg-[#0E0E14] flex items-center justify-between gap-3 shrink-0">
+          <div className="relative z-10 flex items-center justify-center min-h-full p-3 sm:p-6 pointer-events-none">
+            <div className="pointer-events-auto w-full max-w-5xl bg-[#0D0D0D]/90 backdrop-blur-2xl border border-white/[0.1] rounded-3xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+              {/* Popup Header */}
+              <div className="p-5 sm:px-6 border-b border-white/[0.08] bg-white/[0.02] flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="font-mono text-lg font-black text-white">
+                  <span className="font-display text-xl font-extrabold text-[#FFE600]">
                     {selectedOrderForDrawer.id}
                   </span>
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${getStatusBadge(
+                    className={`px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${getStatusBadge(
                       selectedOrderForDrawer.status
                     )}`}
                   >
                     {selectedOrderForDrawer.status}
                   </span>
                   {selectedOrderForDrawer.isDirectInvoice && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/30">
                       Direct Invoice
                     </span>
                   )}
@@ -2711,31 +2602,31 @@ export default function AdminOrdersPage() {
                       setSelectedOrderForDrawer(null);
                       openEditOrderModal(ord);
                     }}
-                    className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white transition cursor-pointer"
+                    className="p-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 hover:text-white transition cursor-pointer"
                     title="Edit Order"
                   >
-                    <Edit className="w-4 h-4 text-amber-400" />
+                    <Edit className="w-4 h-4 text-[#FFE600]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedOrderForDrawer(null)}
-                    className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-400 hover:text-white transition cursor-pointer"
-                    title="Close Drawer (Esc)"
+                    className="p-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-400 hover:text-white transition cursor-pointer"
+                    title="Close Popup (Esc)"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               </div>
 
-              {/* Drawer Top Action Bar */}
-              <div className="px-4 py-2.5 bg-[#09090D] border-b border-[#1A1A24] flex items-center gap-2 flex-wrap text-xs shrink-0">
+              {/* Popup Top Action Bar */}
+              <div className="px-5 py-3 bg-white/[0.02] border-b border-white/[0.08] flex items-center gap-2 flex-wrap text-xs shrink-0">
                 <button
                   type="button"
                   onClick={() => handleCopyInvoiceLink(selectedOrderForDrawer.id)}
-                  className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition cursor-pointer text-xs ${
+                  className={`px-3.5 py-1.5 rounded-full font-bold flex items-center gap-1.5 transition cursor-pointer text-xs ${
                     copiedInvoiceId === selectedOrderForDrawer.id
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-purple-950/50 hover:bg-purple-900/60 border border-purple-500/30 text-purple-300 hover:text-white'
+                      ? 'bg-[#FFE600] text-black'
+                      : 'bg-[#FFE600]/15 hover:bg-[#FFE600]/25 border border-[#FFE600]/30 text-[#FFE600]'
                   }`}
                 >
                   {copiedInvoiceId === selectedOrderForDrawer.id ? (
@@ -2745,7 +2636,7 @@ export default function AdminOrdersPage() {
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-purple-400" />
+                      <Copy className="w-3.5 h-3.5" />
                       <span>Copy Invoice Link</span>
                     </>
                   )}
@@ -2755,7 +2646,7 @@ export default function AdminOrdersPage() {
                   href={getInvoiceUrl(selectedOrderForDrawer.id)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white font-medium flex items-center gap-1 transition"
+                  className="px-3.5 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-white/[0.08] text-zinc-300 hover:text-white font-semibold flex items-center gap-1 transition"
                   title="Open live invoice page in new tab"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
@@ -2768,15 +2659,15 @@ export default function AdminOrdersPage() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold flex items-center gap-1.5 transition shadow-sm ml-auto"
+                  className="px-4 py-1.5 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold flex items-center gap-1.5 transition shadow-sm ml-auto"
                 >
                   <WhatsAppIcon className="w-3.5 h-3.5 fill-current text-white" />
                   <span>Chat Customer</span>
                 </a>
               </div>
 
-              {/* Drawer Scrollable Content */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+              {/* Horizontal 2-Column Glass Content */}
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
                 {/* Split Payment Management Card */}
                 {selectedOrderForDrawer.isSplitPayment && (
                   <div className="p-4 rounded-xl bg-purple-950/20 border border-purple-500/30 space-y-3">
@@ -2944,15 +2835,15 @@ export default function AdminOrdersPage() {
                 )}
 
                 {/* 1. Customer Dossier */}
-                <div className="p-4 rounded-xl bg-black/60 border border-[#1A1A24] space-y-2.5">
-                  <span className="text-[10px] text-zinc-500 uppercase font-black tracking-wider block">
+                <div className="p-4 rounded-2xl bg-[#161616] border border-white/[0.08] space-y-2.5">
+                  <span className="text-[10px] text-zinc-400 uppercase font-black tracking-wider block">
                     Customer Information
                   </span>
-                  <div className="flex items-center gap-2 font-bold text-white text-sm">
-                    <User className="w-4 h-4 text-emerald-400" />
+                  <div className="flex items-center gap-2 font-display font-bold text-white text-base">
+                    <User className="w-4 h-4 text-[#FFE600]" />
                     <span>{selectedOrderForDrawer.customerName}</span>
                   </div>
-                  <div className="flex items-center justify-between text-xs pt-1 border-t border-[#161622]">
+                  <div className="flex items-center justify-between text-xs pt-1 border-t border-white/[0.06]">
                     <span className="text-zinc-400 flex items-center gap-1.5">
                       <Phone className="w-3.5 h-3.5 text-zinc-500" />
                       <span className="font-mono">{selectedOrderForDrawer.customerWhatsApp}</span>
@@ -2975,13 +2866,13 @@ export default function AdminOrdersPage() {
                 </div>
 
                 {/* 2. Ordered Products */}
-                <div className="p-4 rounded-xl bg-black/60 border border-[#1A1A24] space-y-3">
-                  <span className="text-[10px] text-zinc-500 uppercase font-black tracking-wider block">
+                <div className="p-4 rounded-2xl bg-[#161616] border border-white/[0.08] space-y-3">
+                  <span className="text-[10px] text-zinc-400 uppercase font-black tracking-wider block">
                     Ordered Products ({selectedOrderForDrawer.items.length})
                   </span>
                   <div className="space-y-2">
                     {selectedOrderForDrawer.items.map((item, idx) => (
-                      <div key={idx} className="flex items-center justify-between text-xs py-1 border-b border-[#14141E] last:border-0">
+                      <div key={idx} className="flex items-center justify-between text-xs py-1 border-b border-white/[0.06] last:border-0">
                         <div className="text-zinc-200">
                           <span className="font-semibold text-white">{item.title}</span>
                           <span className="text-zinc-500 ml-1.5 font-mono">x{item.quantity}</span>
@@ -2993,9 +2884,9 @@ export default function AdminOrdersPage() {
                     ))}
                   </div>
 
-                  <div className="pt-2 border-t border-[#1E1E28] flex items-center justify-between text-xs">
+                  <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-xs">
                     <span className="text-zinc-400 font-bold">Total Order Value:</span>
-                    <span className="text-sm font-black text-emerald-400 font-mono">
+                    <span className="font-display text-base font-extrabold text-[#FFE600]">
                       Rs {selectedOrderForDrawer.totalPKR.toLocaleString()}
                     </span>
                   </div>
@@ -3198,7 +3089,7 @@ export default function AdminOrdersPage() {
                       value={selectedOrderForDrawer.status}
                       disabled={updatingId === selectedOrderForDrawer.id}
                       onChange={(e) => handleStatusChange(selectedOrderForDrawer.id, e.target.value as Order['status'])}
-                      className="w-full bg-[#161622] border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+                      className="w-full bg-[#161616] border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
                     >
                       <option value="pending">Pending (Awaiting Verification)</option>
                       <option value="processing">Processing / Running (Activating Tool)</option>
@@ -3234,7 +3125,7 @@ export default function AdminOrdersPage() {
                       onChange={(e) =>
                         handleExpiryDateChange(selectedOrderForDrawer.id, e.target.value)
                       }
-                      className="w-full bg-[#161622] border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+                      className="w-full bg-[#161616] border border-[#2B2B3E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
                     />
                   </div>
 
@@ -3249,7 +3140,7 @@ export default function AdminOrdersPage() {
                       onChange={(e) =>
                         handleAdminNotesChange(selectedOrderForDrawer.id, e.target.value)
                       }
-                      className="w-full bg-[#161622] border border-[#2B2B3E] rounded-xl p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#161616] border border-[#2B2B3E] rounded-xl p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
@@ -3308,122 +3199,170 @@ export default function AdminOrdersPage() {
 
       {/* ================= CREATE PAYMENT LINK MODAL ================= */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
-          <div className="relative w-full max-w-xl my-6 bg-[#0c0c12] border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-[#660000] text-white flex items-center justify-center shadow-sm">
-                  <Receipt className="w-5 h-5" />
+        <div
+          onClick={() => setIsCreateModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-5xl max-h-[88vh] bg-[#0D0D0D]/95 backdrop-blur-2xl border border-white/[0.1] rounded-3xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200"
+          >
+            <div className="px-6 py-4 border-b border-white/[0.08] bg-white/[0.02] flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-2xl bg-[#FFE600] text-black flex items-center justify-center shadow-lg shadow-[#FFE600]/20">
+                  <Receipt className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-black text-white">
-                    Generate Direct Payment Link
+                  <h2 className="font-display text-lg font-extrabold text-white">
+                    Generate Payment Link
                   </h2>
                   <p className="text-[11px] text-zinc-400">
-                    For direct WhatsApp / social customers. Pre-fills order details &amp; generates a unique payment link.
+                    Create a direct invoice link for WhatsApp or social customers.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
+                className="p-2 rounded-full bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.1] border border-white/[0.08] transition cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {generatedLink ? (
-              /* Success Generated Link Card */
-              <div className="space-y-4 animate-in fade-in">
-                <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 text-center space-y-2">
-                  <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-md">
-                    <Check className="w-6 h-6 stroke-[3]" />
+              /* Success Generated Link Card (Creator Core 2-Column Glass Layout) */
+              <div className="p-5 sm:p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 animate-in fade-in">
+                {/* Left Column: Hero Status & Order Receipt Card */}
+                <div className="lg:col-span-5 p-5 rounded-2xl bg-gradient-to-br from-[#FFE600]/[0.10] via-white/[0.03] to-white/[0.02] border border-[#FFE600]/25 flex flex-col justify-between gap-4">
+                  <div className="space-y-3">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE600] text-black text-[10px] font-extrabold uppercase tracking-wider shadow-[0_0_20px_-4px_rgba(255,230,0,0.6)]">
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      <span>Invoice Ready</span>
+                    </div>
+                    <div>
+                      <h3 className="font-display text-lg sm:text-xl font-extrabold text-white tracking-tight">
+                        Payment Link Generated!
+                      </h3>
+                      <p className="text-xs text-zinc-400 mt-1">
+                        Share this unique checkout link with your customer to collect payment &amp; screenshot.
+                      </p>
+                    </div>
                   </div>
-                  <h3 className="text-base font-bold text-white">
-                    Payment Link Generated Successfully!
-                  </h3>
-                  <p className="text-xs text-zinc-300">
-                    Order <strong className="font-mono text-emerald-400">{generatedOrder?.id}</strong> created for{' '}
-                    <strong className="text-white">{generatedOrder?.customerName}</strong> (Total: Rs {generatedOrder?.totalPKR.toLocaleString()})
-                  </p>
+
+                  <div className="p-3.5 rounded-xl bg-black/40 border border-white/[0.08] space-y-2 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-zinc-400 font-semibold">Order ID</span>
+                      <span className="font-mono font-extrabold text-[#FFE600]">#{generatedOrder?.id}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-zinc-400 font-semibold">Customer</span>
+                      <span className="font-bold text-white truncate max-w-[160px]">{generatedOrder?.customerName}</span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1.5 border-t border-white/[0.06]">
+                      <span className="text-zinc-400 font-semibold">Total Amount</span>
+                      <span className="font-display font-extrabold text-white text-sm">
+                        Rs {generatedOrder?.totalPKR.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Unique URL Box */}
-                <div>
-                  <label className="block text-[11px] font-bold text-zinc-400 uppercase mb-1">
-                    Unique Payment Invoice Link:
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      readOnly
-                      value={generatedLink}
-                      className="flex-1 px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-mono text-white focus:outline-none select-all"
-                    />
+                {/* Right Column: Link Box & Action Pills */}
+                <div className="lg:col-span-7 flex flex-col justify-between gap-4 p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                      Unique Payment Invoice URL
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        readOnly
+                        value={generatedLink}
+                        className="flex-1 px-4 py-2.5 rounded-full bg-black/70 border border-white/10 text-xs font-mono text-[#FFE600] focus:outline-none focus:border-[#FFE600]/50 select-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(generatedLink);
+                          setLinkCopied(true);
+                          setTimeout(() => setLinkCopied(false), 2000);
+                        }}
+                        className={`px-5 py-2.5 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0 ${
+                          linkCopied
+                            ? 'bg-emerald-500 text-black'
+                            : 'bg-[#FFE600] hover:brightness-110 text-black shadow-[0_0_20px_-6px_rgba(255,230,0,0.6)]'
+                        }`}
+                      >
+                        {linkCopied ? (
+                          <>
+                            <Check className="w-4 h-4 stroke-[3]" />
+                            <span>Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-4 h-4" />
+                            <span>Copy Link</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Quick Action Pills Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <a
+                      href={`https://wa.me/${(generatedOrder?.customerWhatsApp || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                        generatedOrder?.isSplitPayment
+                          ? `Assalam o Alaikum ${generatedOrder?.customerName}! Here is your official payment invoice for Order #${generatedOrder?.id} (${generatedOrder?.items.map((i) => i.title).join(', ')}):\n\n💰 Total Deal Amount: Rs ${generatedOrder?.totalPKR.toLocaleString()}\n🟡 Step 1 (Advance Due Now): Rs ${(generatedOrder?.advanceAmountPKR || Math.round(generatedOrder?.totalPKR / 2)).toLocaleString()}\n⏳ Step 2 (Remaining on Delivery): Rs ${(generatedOrder?.balanceAmountPKR || Math.round(generatedOrder?.totalPKR / 2)).toLocaleString()}\n\n👉 Pay Advance Here: ${generatedLink}\n\nPlease click the link to select your payment method (EasyPaisa, JazzCash, Bank, Binance) and upload your advance payment screenshot. We will start preparing your tool immediately. Thank you!`
+                          : `Assalam o Alaikum ${generatedOrder?.customerName}! Here is your official payment link for your order #${generatedOrder?.id} (${generatedOrder?.items.map((i) => i.title).join(', ')}):\n\n👉 ${generatedLink}\n\nPlease click the link to select your preferred payment method (EasyPaisa, JazzCash, Bank, Binance) and upload your payment receipt screenshot. Your tool access will be activated immediately upon submission. Thank you!`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sm:col-span-2 py-3 px-5 rounded-full bg-[#25D366] hover:brightness-105 text-black font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_0_24px_-6px_rgba(37,211,102,0.5)] transition cursor-pointer active:scale-95"
+                    >
+                      <WhatsAppIcon className="w-4 h-4 fill-current text-black" />
+                      <span>Send Invoice on WhatsApp Directly</span>
+                    </a>
+
+                    <a
+                      href={generatedLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="py-2.5 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 text-[#FFE600]" />
+                      <span>Open Invoice Page</span>
+                    </a>
+
                     <button
                       type="button"
                       onClick={() => {
-                        navigator.clipboard.writeText(generatedLink);
-                        setLinkCopied(true);
-                        setTimeout(() => setLinkCopied(false), 2000);
+                        setGeneratedLink('');
+                        setGeneratedOrder(null);
                       }}
-                      className="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                      className="py-2.5 px-4 rounded-full bg-white/[0.04] hover:bg-[#FFE600]/15 border border-white/10 hover:border-[#FFE600]/40 text-zinc-200 hover:text-[#FFE600] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
-                      {linkCopied ? (
-                        <>
-                          <Check className="w-4 h-4 text-emerald-400" />
-                          <span className="text-emerald-400">Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-4 h-4" />
-                          <span>Copy Link</span>
-                        </>
-                      )}
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Create Another</span>
                     </button>
                   </div>
                 </div>
-
-                {/* Share on WhatsApp Button */}
-                <div className="pt-2">
-                  <a
-                    href={`https://wa.me/${(generatedOrder?.customerWhatsApp || '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
-                      generatedOrder?.isSplitPayment
-                        ? `Assalam o Alaikum ${generatedOrder?.customerName}! Here is your official payment invoice for Order #${generatedOrder?.id} (${generatedOrder?.items.map((i) => i.title).join(', ')}):\n\n💰 Total Deal Amount: Rs ${generatedOrder?.totalPKR.toLocaleString()}\n🟡 Step 1 (Advance Due Now): Rs ${(generatedOrder?.advanceAmountPKR || Math.round(generatedOrder?.totalPKR / 2)).toLocaleString()}\n⏳ Step 2 (Remaining on Delivery): Rs ${(generatedOrder?.balanceAmountPKR || Math.round(generatedOrder?.totalPKR / 2)).toLocaleString()}\n\n👉 Pay Advance Here: ${generatedLink}\n\nPlease click the link to select your payment method (EasyPaisa, JazzCash, Bank, Binance) and upload your advance payment screenshot. We will start preparing your tool immediately. Thank you!`
-                        : `Assalam o Alaikum ${generatedOrder?.customerName}! Here is your official payment link for your order #${generatedOrder?.id} (${generatedOrder?.items.map((i) => i.title).join(', ')}):\n\n👉 ${generatedLink}\n\nPlease click the link to select your preferred payment method (EasyPaisa, JazzCash, Bank, Binance) and upload your payment receipt screenshot. Your tool access will be activated immediately upon submission. Thank you!`
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-3.5 px-4 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 transition cursor-pointer active:scale-95"
-                  >
-                    <WhatsAppIcon className="w-4 h-4 fill-current text-white" />
-                    <span>Send Invoice Link on WhatsApp Directly →</span>
-                  </a>
-                </div>
-
-                <div className="text-center pt-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setGeneratedLink('');
-                      setGeneratedOrder(null);
-                    }}
-                    className="text-xs text-zinc-400 hover:text-white underline cursor-pointer"
-                  >
-                    + Generate Another Invoice Link
-                  </button>
-                </div>
               </div>
             ) : (
-              /* Invoice Creation Form */
-              <form onSubmit={handleGenerateInvoice} className="space-y-4">
-                {invoiceError && (
-                  <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{invoiceError}</span>
-                  </div>
-                )}
+              /* Invoice Creation Form (Horizontal 2-Column Glass Layout) */
+              <form onSubmit={handleGenerateInvoice} className="flex flex-col flex-1 min-h-0">
+                <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+                  {invoiceError && (
+                    <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{invoiceError}</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    {/* LEFT COLUMN (5 cols): Customer Details */}
+                    <div className="lg:col-span-5 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3.5">
 
                 {/* Order ID & Invoice Date */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3436,7 +3375,7 @@ export default function AdminOrdersPage() {
                       value={invoiceOrderId}
                       onChange={(e) => setInvoiceOrderId(e.target.value)}
                       placeholder="#2509"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#660000]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#FFE600]"
                     />
                   </div>
 
@@ -3448,7 +3387,7 @@ export default function AdminOrdersPage() {
                       type="date"
                       value={invoiceDate}
                       onChange={(e) => setInvoiceDate(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-medium text-white focus:outline-none focus:border-[#660000] cursor-pointer"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-medium text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
                     />
                   </div>
                 </div>
@@ -3470,12 +3409,12 @@ export default function AdminOrdersPage() {
                         setInvoiceCustomerName(e.target.value);
                         setShowInvoiceCustomerSuggestions(true);
                       }}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#660000]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                     />
 
                     {/* Autocomplete Dropdown */}
                     {showInvoiceCustomerSuggestions && filteredInvoiceCustomers.length > 0 && (
-                      <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-[#12121a] border border-zinc-700 rounded-xl shadow-2xl overflow-hidden divide-y divide-zinc-800">
+                      <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-[#111111] border border-zinc-700 rounded-xl shadow-2xl overflow-hidden divide-y divide-zinc-800">
                         <div className="px-3 py-1 bg-zinc-900 text-[10px] font-bold uppercase text-zinc-400">
                           Past Customer Suggestions (Auto-fill)
                         </div>
@@ -3512,7 +3451,7 @@ export default function AdminOrdersPage() {
                       placeholder="e.g. 03001234567 or +92..."
                       value={invoiceCustomerWhatsApp}
                       onChange={(e) => setInvoiceCustomerWhatsApp(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#660000]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                     />
                   </div>
                 </div>
@@ -3526,12 +3465,15 @@ export default function AdminOrdersPage() {
                     placeholder="e.g. wajahat@gmail.com"
                     value={invoiceCustomerEmail}
                     onChange={(e) => setInvoiceCustomerEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#660000]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                   />
                 </div>
 
-                {/* Items Selection */}
-                <div className="space-y-2 pt-2 border-t border-zinc-800">
+                    {/* RIGHT COLUMN (7 cols): Items, Total & Options */}
+                    </div>
+                    <div className="lg:col-span-7 space-y-3.5">
+                      {/* Items Selection */}
+                      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
                       Invoice Products / Services
@@ -3557,7 +3499,7 @@ export default function AdminOrdersPage() {
                       <button
                         type="button"
                         onClick={() => handleAddItem()}
-                        className="px-2.5 py-1 bg-[#660000] hover:bg-[#800000] text-white text-[11px] font-bold rounded-lg transition cursor-pointer"
+                        className="px-3.5 py-1.5 bg-[#FFE600] hover:bg-[#E0CA00] text-black text-[11px] font-extrabold rounded-full transition cursor-pointer whitespace-nowrap shrink-0"
                       >
                         + Custom Item
                       </button>
@@ -3624,7 +3566,7 @@ export default function AdminOrdersPage() {
                 </div>
 
                 {/* Split / Partial Payment Toggle Card */}
-                <div className="p-3.5 rounded-2xl bg-purple-950/20 border border-purple-500/30 space-y-3">
+                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3">
                   <label className="flex items-center gap-2.5 cursor-pointer select-none">
                     <input
                       type="checkbox"
@@ -3636,11 +3578,11 @@ export default function AdminOrdersPage() {
                           setAdvanceAmountPKR(Math.round(invoiceTotalPKR / 2));
                         }
                       }}
-                      className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-black border-zinc-700 cursor-pointer"
+                      className="w-4 h-4 rounded accent-[#FFE600] bg-black border-white/20 cursor-pointer"
                     />
                     <span className="text-xs font-bold text-white flex items-center gap-2">
                       <span>Enable Split / Partial Payment (Advance + Delivery Balance)</span>
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/30">
                         2-Stage
                       </span>
                     </span>
@@ -3705,15 +3647,15 @@ export default function AdminOrdersPage() {
                 </div>
 
                 {/* Custom Information Requested from Customer (+ Fields) */}
-                <div className="p-3.5 rounded-2xl bg-blue-950/20 border border-blue-500/30 space-y-3">
-                  <div className="flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
                     <div>
                       <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+                        <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
                         <span>Request Info from Customer (e.g. Channel Link)</span>
                       </span>
                       <p className="text-[10px] text-zinc-400">
-                        Customer will be required/prompted to provide this before payment.
+                        Customer will be prompted to provide this before payment.
                       </p>
                     </div>
                     <button
@@ -3730,7 +3672,7 @@ export default function AdminOrdersPage() {
                           },
                         ])
                       }
-                      className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-cyan-500 hover:text-black text-cyan-300 border border-white/[0.1] text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Add Field</span>
@@ -3808,15 +3750,15 @@ export default function AdminOrdersPage() {
                 </div>
 
                 {/* Store Instruction Notes with Copyable Boxes */}
-                <div className="p-3.5 rounded-2xl bg-amber-950/20 border border-amber-500/30 space-y-3">
-                  <div className="flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
                     <div>
                       <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <Receipt className="w-3.5 h-3.5 text-amber-400" />
+                        <Receipt className="w-3.5 h-3.5 text-[#FFE600]" />
                         <span>Instructions with 1-Click Copyable Boxes</span>
                       </span>
                       <p className="text-[10px] text-zinc-400">
-                        Add text notes &amp; copyable boxes (e.g. emails) for customers to copy with 1 click.
+                        Add text notes &amp; copyable boxes (e.g. emails) for customers.
                       </p>
                     </div>
                     <button
@@ -3831,7 +3773,7 @@ export default function AdminOrdersPage() {
                           },
                         ])
                       }
-                      className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0"
+                      className="px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-[#FFE600] hover:text-black text-[#FFE600] border border-white/[0.1] text-[11px] font-bold transition flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Add Instruction</span>
@@ -3943,7 +3885,7 @@ export default function AdminOrdersPage() {
                     placeholder="e.g. 1 Month Canva Pro activation for personal email"
                     value={invoiceNotes}
                     onChange={(e) => setInvoiceNotes(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#660000]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                   />
                 </div>
 
@@ -3955,7 +3897,7 @@ export default function AdminOrdersPage() {
                   <select
                     value={invoiceStatus}
                     onChange={(e) => setInvoiceStatus(e.target.value as 'pending' | 'completed')}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#660000] cursor-pointer font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer font-medium"
                   >
                     <option value="pending">
                       Pending Verification (Customer sees: &quot;Please wait, your order has been placed&quot; &amp; tracking)
@@ -3971,25 +3913,41 @@ export default function AdminOrdersPage() {
                   </p>
                 </div>
 
-                {/* Submit button */}
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    disabled={creatingInvoice}
-                    className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#660000] via-[#800000] to-[#990000] hover:opacity-95 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-[#660000]/30 transition cursor-pointer disabled:opacity-50 active:scale-95"
-                  >
-                    {creatingInvoice ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Generating Payment Link...</span>
-                      </>
-                    ) : (
-                      <>
-                        <LinkIcon className="w-4 h-4" />
-                        <span>Generate &amp; Get Unique Payment Link</span>
-                      </>
-                    )}
-                  </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sticky Footer Action Bar */}
+                <div className="px-6 py-4 border-t border-white/[0.08] bg-white/[0.02] flex items-center justify-between gap-3 shrink-0">
+                  <div className="text-xs text-zinc-400">
+                    Total: <strong className="font-display text-base text-[#FFE600]">Rs {invoiceTotalPKR.toLocaleString()}</strong>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setIsCreateModalOpen(false)}
+                      className="px-4 py-2.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-bold text-zinc-300 cursor-pointer transition"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={creatingInvoice}
+                      className="px-6 py-2.5 rounded-full bg-[#FFE600] hover:bg-[#E0CA00] text-black font-extrabold text-xs flex items-center gap-2 shadow-lg shadow-[#FFE600]/20 transition cursor-pointer disabled:opacity-50 active:scale-95"
+                    >
+                      {creatingInvoice ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Generating...</span>
+                        </>
+                      ) : (
+                        <>
+                          <LinkIcon className="w-4 h-4" />
+                          <span>Generate Payment Link</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </form>
             )}
@@ -4000,10 +3958,10 @@ export default function AdminOrdersPage() {
       {/* ================= RECORD PAST / MANUAL ORDER & EDIT ORDER MODAL ================= */}
       {isOrderModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl my-6 bg-[#0c0c14] border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-white">
+          <div className="relative w-full max-w-2xl my-6 bg-[#0B0B0B] border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-white">
             <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#FF5500] to-[#FF7733] text-white flex items-center justify-center shadow-lg shadow-orange-500/25">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#FFE600] to-[#FFF04D] text-black flex items-center justify-center shadow-lg shadow-[#FFE600]/25">
                   <Receipt className="w-5 h-5 stroke-[2.5]" />
                 </div>
                 <div>
@@ -4045,7 +4003,7 @@ export default function AdminOrdersPage() {
                     value={modalOrderId}
                     onChange={(e) => setModalOrderId(e.target.value)}
                     placeholder="e.g. #2401 or past ID"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#FF5500]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#FFE600]"
                   />
                 </div>
 
@@ -4057,7 +4015,7 @@ export default function AdminOrdersPage() {
                     type="datetime-local"
                     value={modalOrderDate}
                     onChange={(e) => setModalOrderDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-[#FF5500]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-[#FFE600]"
                   />
                 </div>
               </div>
@@ -4079,12 +4037,12 @@ export default function AdminOrdersPage() {
                       setModalCustomerName(e.target.value);
                       setShowModalCustomerSuggestions(true);
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FF5500]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                   />
 
                   {/* Autocomplete Dropdown */}
                   {showModalCustomerSuggestions && filteredModalCustomers.length > 0 && (
-                    <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-[#12121a] border border-zinc-700 rounded-xl shadow-2xl overflow-hidden divide-y divide-zinc-800">
+                    <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-[#111111] border border-zinc-700 rounded-xl shadow-2xl overflow-hidden divide-y divide-zinc-800">
                       <div className="px-3 py-1 bg-zinc-900 text-[10px] font-bold uppercase text-zinc-400">
                         Past Customer Suggestions (Auto-fill)
                       </div>
@@ -4121,7 +4079,7 @@ export default function AdminOrdersPage() {
                     placeholder="03001234567"
                     value={modalCustomerWhatsApp}
                     onChange={(e) => setModalCustomerWhatsApp(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FF5500]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                   />
                 </div>
 
@@ -4134,7 +4092,7 @@ export default function AdminOrdersPage() {
                     placeholder="usman@gmail.com"
                     value={modalCustomerEmail}
                     onChange={(e) => setModalCustomerEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FF5500]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                   />
                 </div>
               </div>
@@ -4148,7 +4106,7 @@ export default function AdminOrdersPage() {
                   <select
                     value={modalOrderStatus}
                     onChange={(e) => setModalOrderStatus(e.target.value as Order['status'])}
-                    className="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FF5500] cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
                   >
                     <option value="completed">Completed (Past / Delivered)</option>
                     <option value="processing">Processing</option>
@@ -4164,7 +4122,7 @@ export default function AdminOrdersPage() {
                   <select
                     value={modalPaymentStatus}
                     onChange={(e) => setModalPaymentStatus(e.target.value as 'paid' | 'unpaid')}
-                    className="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FF5500] cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
                   >
                     <option value="paid">Paid (Payment Received)</option>
                     <option value="unpaid">Unpaid / Pending</option>
@@ -4178,7 +4136,7 @@ export default function AdminOrdersPage() {
                   <select
                     value={modalPaymentMethod}
                     onChange={(e) => setModalPaymentMethod(e.target.value as Order['paymentMethod'])}
-                    className="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FF5500] cursor-pointer"
+                    className="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
                   >
                     <option value="easypaisa">EasyPaisa</option>
                     <option value="jazzcash">JazzCash</option>
@@ -4239,7 +4197,7 @@ export default function AdminOrdersPage() {
                         value={item.title}
                         onChange={(e) => handleModalItemChange(idx, 'title', e.target.value)}
                         placeholder="Product Title"
-                        className="flex-[3] bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-white text-xs focus:outline-none focus:border-[#FF5500]"
+                        className="flex-[3] bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-white text-xs focus:outline-none focus:border-[#FFE600]"
                       />
 
                       {/* Custom Unit Price */}
@@ -4250,7 +4208,7 @@ export default function AdminOrdersPage() {
                           value={item.pricePKR}
                           onChange={(e) => handleModalItemChange(idx, 'pricePKR', Number(e.target.value))}
                           placeholder="Price"
-                          className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-white text-xs font-bold focus:outline-none focus:border-[#FF5500]"
+                          className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-white text-xs font-bold focus:outline-none focus:border-[#FFE600]"
                           title="Custom Unit Price for this order"
                         />
                       </div>
@@ -4467,7 +4425,7 @@ export default function AdminOrdersPage() {
                       placeholder="e.g. 500"
                       value={modalCostPKR}
                       onChange={(e) => setModalCostPKR(e.target.value === '' ? '' : Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FF5500]"
+                      className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                     />
                   </div>
 
@@ -4492,7 +4450,7 @@ export default function AdminOrdersPage() {
                       placeholder="e.g. Vendor Bilal"
                       value={modalVendorName}
                       onChange={(e) => setModalVendorName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FF5500]"
+                      className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                     />
                   </div>
                 </div>
@@ -4508,7 +4466,7 @@ export default function AdminOrdersPage() {
                     type="date"
                     value={modalExpiryDate}
                     onChange={(e) => setModalExpiryDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FF5500]"
+                    className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                   />
                 </div>
 
@@ -4521,7 +4479,7 @@ export default function AdminOrdersPage() {
                     placeholder="e.g. Account credentials delivered via WhatsApp"
                     value={modalNotes}
                     onChange={(e) => setModalNotes(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FF5500]"
+                    className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                   />
                 </div>
               </div>
@@ -4539,7 +4497,7 @@ export default function AdminOrdersPage() {
                 <button
                   type="submit"
                   disabled={savingModalOrder}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#FF5500] to-[#E04B00] hover:from-[#FF6611] hover:to-[#FF5500] text-white text-xs font-black flex items-center gap-2 shadow-lg shadow-orange-500/30 transition cursor-pointer disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-black flex items-center gap-2 shadow-lg shadow-[#FFE600]/30 transition cursor-pointer disabled:opacity-50"
                 >
                   {savingModalOrder ? (
                     <>
@@ -4562,7 +4520,7 @@ export default function AdminOrdersPage() {
       {/* Lightbox Modal for Receipt Screenshot */}
       {previewImage && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="relative max-w-4xl max-h-[90vh] bg-[#0c0c12] border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+          <div className="relative max-w-4xl max-h-[90vh] bg-[#111111] border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl flex flex-col">
             <div className="p-3 border-b border-zinc-800 flex items-center justify-between bg-black">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
                 <ImageIcon className="w-4 h-4 text-emerald-400" />
@@ -4602,7 +4560,7 @@ export default function AdminOrdersPage() {
       {/* Delete All Orders Confirmation Modal */}
       {isDeleteAllModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#12121a] border-2 border-red-500/50 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl relative">
+          <div className="bg-[#111111] border-2 border-red-500/50 rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl relative">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center shrink-0 border border-red-500/30">
                 <Trash2 className="w-6 h-6 stroke-[2.5]" />
@@ -4631,7 +4589,7 @@ export default function AdminOrdersPage() {
                 value={deleteAllConfirmInput}
                 onChange={(e) => setDeleteAllConfirmInput(e.target.value)}
                 placeholder="Type DELETE..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0c0c12] border border-red-500/40 text-white placeholder-zinc-600 focus:outline-none focus:border-red-500 text-xs font-mono font-bold"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#111111] border border-red-500/40 text-white placeholder-zinc-600 focus:outline-none focus:border-red-500 text-xs font-mono font-bold"
               />
             </div>
 
@@ -4643,7 +4601,7 @@ export default function AdminOrdersPage() {
                   setDeleteAllConfirmInput('');
                 }}
                 disabled={isDeletingAll}
-                className="px-4 py-2.5 rounded-xl bg-[#1c1c28] hover:bg-[#282838] text-xs font-bold text-zinc-300 transition cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[white/[0.08]] hover:bg-[#282838] text-xs font-bold text-zinc-300 transition cursor-pointer"
               >
                 Cancel
               </button>

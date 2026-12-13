@@ -25,7 +25,11 @@ function CategoryFilter({ activeCategory, setActiveCategory }: CategoryFilterPro
     const activeIndex = CATEGORIES.findIndex(
       (cat) => cat.id.toLowerCase() === activeCategory.toLowerCase()
     );
-    const activeBtn = btnRefs.current[activeIndex >= 0 ? activeIndex : 0];
+    if (activeIndex < 0) {
+      setPillStyle({ left: 0, width: 0 });
+      return;
+    }
+    const activeBtn = btnRefs.current[activeIndex];
     if (activeBtn) {
       setPillStyle({
         left: activeBtn.offsetLeft,
@@ -43,13 +47,13 @@ function CategoryFilter({ activeCategory, setActiveCategory }: CategoryFilterPro
   return (
     <div
       ref={containerRef}
-      className="relative inline-flex w-full sm:w-auto p-1 sm:p-1.5 rounded-full bg-[#f4efef] dark:bg-[#161622] border border-[#e8e1e1] dark:border-white/10 shadow-inner max-w-full justify-center"
+      className="relative inline-flex w-full sm:w-auto p-1 sm:p-1.5 rounded-full bg-[#111111] border border-white/10 shadow-inner max-w-full justify-center"
     >
       {/* Animated Sliding Active Pill */}
       {pillStyle.width > 0 && (
         <span
           aria-hidden="true"
-          className="absolute top-1 bottom-1 sm:top-1.5 sm:bottom-1.5 rounded-full bg-gradient-to-r from-[#660000] to-[#800000] shadow-md shadow-[#660000]/25 transition-all duration-300 ease-out pointer-events-none"
+          className="absolute top-1 bottom-1 sm:top-1.5 sm:bottom-1.5 rounded-full bg-[#FFE600] shadow-[0_0_20px_-4px_rgba(255,230,0,0.45)] transition-all duration-300 ease-out pointer-events-none"
           style={{
             left: `${pillStyle.left}px`,
             width: `${pillStyle.width}px`,
@@ -69,15 +73,15 @@ function CategoryFilter({ activeCategory, setActiveCategory }: CategoryFilterPro
             }}
             type="button"
             onClick={() => setActiveCategory(cat.id)}
-            className={`relative z-10 flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-7 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors duration-200 whitespace-nowrap cursor-pointer ${
+            className={`relative z-10 flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-7 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-display font-bold transition-colors duration-200 whitespace-nowrap cursor-pointer ${
               isActive
-                ? `${showFallbackBg ? 'bg-[#660000] shadow-md shadow-[#660000]/25 ' : ''}text-white`
-                : 'text-[#4b5563] dark:text-zinc-400 hover:text-[#0a0a0a] dark:hover:text-white'
+                ? `${showFallbackBg ? 'bg-[#FFE600] shadow-md ' : ''}text-black`
+                : 'text-[#888888] hover:text-[#f0f0f0]'
             }`}
           >
             <Icon
               className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-transform duration-200 ${
-                isActive ? 'text-white scale-110' : 'text-[#6b7280] dark:text-zinc-400'
+                isActive ? 'text-black scale-110' : 'text-[#888888]'
               }`}
             />
             <span>{cat.name}</span>
