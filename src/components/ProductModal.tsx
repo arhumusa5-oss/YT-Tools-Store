@@ -265,12 +265,15 @@ export default function ProductModal() {
               {/* Product Image */}
               {(() => {
                 const bgConfig = getImageBgContainerProps(product.imageBg);
+                const isAppealModal = (product.category || '').toLowerCase().includes('appeal');
                 return (
               <div
-                className={`relative aspect-[16/10] md:aspect-square w-full rounded-xl md:rounded-2xl overflow-hidden ${bgConfig.className} border border-[#222228] flex items-center justify-center`}
-                style={bgConfig.style}
+                className={`relative ${
+                  isAppealModal ? 'aspect-[16/11] bg-[#0B0B0B]' : 'aspect-[16/10] md:aspect-square'
+                } w-full rounded-xl md:rounded-2xl overflow-hidden ${isAppealModal ? '' : bgConfig.className} border border-[#222228] flex items-center justify-center`}
+                style={isAppealModal ? undefined : bgConfig.style}
               >
-                {bgConfig.isBlur && (
+                {!isAppealModal && bgConfig.isBlur && (
                   <img
                     src={product.images[activeImageIndex] || product.images[0]}
                     alt=""
@@ -281,17 +284,18 @@ export default function ProductModal() {
                 <img
                   src={product.images[activeImageIndex] || product.images[0]}
                   alt={product.title}
-                  style={
-                    product.imageScale && product.imageScale < 100
+                  style={{
+                    imageRendering: '-webkit-optimize-contrast',
+                    ...(product.imageScale && product.imageScale < 100 && !isAppealModal
                       ? {
                           transform: `scale(${product.imageScale / 100})`,
                           transformOrigin: 'center center',
                         }
-                      : undefined
-                  }
+                      : {}),
+                  }}
                   className={`w-full h-full ${
-                    product.imageFit === 'contain' ? 'object-contain p-3' : 'object-cover'
-                  } object-center transition-transform duration-300 relative z-10`}
+                    isAppealModal || product.imageFit === 'contain' ? 'object-contain p-1' : 'object-cover'
+                  } object-center relative z-10`}
                 />
                 {isSoldOut && (
                   <div className="absolute inset-0 bg-black/75 backdrop-blur-[2px] flex items-center justify-center">

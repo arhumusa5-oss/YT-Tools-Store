@@ -358,14 +358,14 @@ html.dark .pulse-dot-red {
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: none;
   }
 }
 
 @keyframes modal-card-out {
   0% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: none;
   }
   100% {
     opacity: 0;
@@ -383,12 +383,10 @@ html.dark .pulse-dot-red {
 
 .animate-modal-card-in {
   animation: modal-card-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
 }
 
 .animate-modal-card-out {
   animation: modal-card-out 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
 }
 
 /* Silky Smooth Page & Cards Entrance Animations */

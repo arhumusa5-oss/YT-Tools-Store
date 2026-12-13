@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Wrench, Briefcase } from 'lucide-react';
+import { Wrench, Briefcase, ShieldAlert } from 'lucide-react';
 
 interface CategoryFilterProps {
   activeCategory: string;
@@ -11,6 +11,7 @@ interface CategoryFilterProps {
 const CATEGORIES = [
   { id: 'Tools', name: 'Tools & Subscriptions', icon: Wrench },
   { id: 'Services', name: 'Services & Solutions', icon: Briefcase },
+  { id: 'Appeals', name: 'Appeals', icon: ShieldAlert },
 ];
 
 function CategoryFilter({ activeCategory, setActiveCategory }: CategoryFilterProps) {

@@ -65,6 +65,7 @@ function ProductCard({ product }: ProductCardProps) {
   };
 
   const isService = (product.category || '').toLowerCase().includes('service');
+  const isAppeal = (product.category || '').toLowerCase().includes('appeal');
 
   const currentPrice = useMemo(() => {
     if (activeVariant) {
@@ -164,15 +165,21 @@ function ProductCard({ product }: ProductCardProps) {
   return (
     <div
       onClick={() => setActiveProductModal(product, activeVariant?.id || null)}
-      className="group relative flex flex-col h-full rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-[#FFE600]/55 transition-all duration-200 overflow-hidden shadow-lg shadow-black/50 hover:-translate-y-1 hover:shadow-[0_14px_35px_-12px_rgba(255,230,0,0.18)] cursor-pointer"
+      className={`group relative flex flex-col h-full rounded-2xl bg-[#111111] border transition-all duration-200 overflow-hidden shadow-lg shadow-black/50 hover:-translate-y-1 cursor-pointer ${
+        isAppeal
+          ? 'border-white/[0.14] hover:border-[#FFE600]/70 hover:shadow-[0_16px_40px_-12px_rgba(255,230,0,0.22)]'
+          : 'border-white/[0.08] hover:border-[#FFE600]/55 hover:shadow-[0_14px_35px_-12px_rgba(255,230,0,0.18)]'
+      }`}
     >
       {/* Image Thumbnail with Single Smart Badge & Quick View */}
       <div
-        className={`relative w-full aspect-[4/3] ${bgConfig.className} overflow-hidden flex items-center justify-center`}
-        style={bgConfig.style}
+        className={`relative w-full ${
+          isAppeal ? 'aspect-[16/11] bg-[#0B0B0B] border-b border-white/[0.08]' : 'aspect-[4/3]'
+        } ${isAppeal ? '' : bgConfig.className} overflow-hidden flex items-center justify-center`}
+        style={isAppeal ? undefined : bgConfig.style}
       >
-        {/* Ambient blurred backdrop if imageBg === 'blur' */}
-        {bgConfig.isBlur && (
+        {/* Ambient blurred backdrop if imageBg === 'blur' (disabled for crisp Appeal screenshots) */}
+        {!isAppeal && bgConfig.isBlur && (
           <img
             src={
               product.images[0] ||
@@ -190,25 +197,32 @@ function ProductCard({ product }: ProductCardProps) {
           }
           alt={product.title}
           decoding="async"
-          style={
-            product.imageScale && product.imageScale < 100
+          style={{
+            ...(isAppeal ? { imageRendering: '-webkit-optimize-contrast' } : {}),
+            ...(product.imageScale && product.imageScale < 100 && !isAppeal
               ? {
                   transform: `scale(${product.imageScale / 100})`,
                   transformOrigin: 'center center',
                 }
-              : undefined
-          }
+              : {}),
+          }}
           className={`w-full h-full ${
-            product.imageFit === 'contain' ? 'object-contain p-2.5' : 'object-cover'
-          } transition-transform duration-300 ease-out relative z-10 ${
-            product.imageScale && product.imageScale < 100
+            isAppeal
+              ? 'object-contain p-1.5'
+              : product.imageFit === 'contain'
+              ? 'object-contain p-2.5'
+              : 'object-cover'
+          } ${
+            isAppeal || (product.imageScale && product.imageScale < 100)
               ? ''
-              : 'group-hover:scale-105'
-          } ${currentIsSoldOut ? 'grayscale opacity-50' : ''}`}
+              : 'transition-transform duration-300 ease-out group-hover:scale-105'
+          } relative z-10 ${currentIsSoldOut ? 'grayscale opacity-50' : ''}`}
           loading="lazy"
         />
-        {/* Standard bottom & top gradient shadow on ALL cards */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none z-20" />
+        {/* Standard bottom & top gradient shadow on regular cards (kept clear on Appeals so screenshot text stays 100% sharp) */}
+        {!isAppeal && (
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none z-20" />
+        )}
 
         {/* Single Smart Badge (Top Left - No Clutter!) */}
         <div className="absolute top-2.5 left-2.5 z-30 flex items-center gap-1.5">
