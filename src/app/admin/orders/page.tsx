@@ -478,6 +478,7 @@ Contact Via Whatsapp : +92 3140796993
       if (data.success) {
         fetchOrders(true);
         playAdminSound('success');
+        setSelectedOrderForDrawer(null);
         setCompletedMsgCopied(false);
         setCompletedMsgOrder({ ...order, status: 'completed' });
       }
@@ -504,6 +505,7 @@ Contact Via Whatsapp : +92 3140796993
       if (data.success) {
         fetchOrders(true);
         playAdminSound('success');
+        setSelectedOrderForDrawer(null);
         setCompletedMsgCopied(false);
         setCompletedMsgOrder({ ...order, status: 'completed' });
       }
@@ -932,6 +934,7 @@ Contact Via Whatsapp : +92 3140796993
         });
         if (newStatus === 'completed') {
           const targetOrder = orders.find((o) => o.id === id) || data.order;
+          setSelectedOrderForDrawer(null);
           if (targetOrder) {
             playAdminSound('success');
             setCompletedMsgCopied(false);
