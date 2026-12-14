@@ -4003,17 +4003,24 @@ Contact Via Whatsapp : +92 3140796993
         </div>
       )}
 
-      {/* ================= RECORD PAST / MANUAL ORDER & EDIT ORDER MODAL ================= */}
+      {/* ================= RECORD PAST / MANUAL ORDER & EDIT ORDER MODAL (Horizontal 2-Column Glass Layout) ================= */}
       {isOrderModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
-          <div className="relative w-full max-w-2xl my-6 bg-[#0B0B0B] border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-white">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#FFE600] to-[#FFF04D] text-black flex items-center justify-center shadow-lg shadow-[#FFE600]/25">
+        <div
+          onClick={() => setIsOrderModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-5xl max-h-[88vh] flex flex-col bg-[#0E0E0E]/95 backdrop-blur-2xl border border-white/[0.1] rounded-3xl shadow-[0_30px_90px_-20px_rgba(0,0,0,0.9)] overflow-hidden text-white"
+          >
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-[#FFE600] text-black flex items-center justify-center shadow-[0_0_24px_-4px_rgba(255,230,0,0.5)] shrink-0">
                   <Receipt className="w-5 h-5 stroke-[2.5]" />
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-black text-white">
+                  <h2 className="font-display text-base sm:text-lg font-extrabold text-white tracking-tight">
                     {editingOrder ? `Edit Order Details (${editingOrder.id})` : 'Record Past or Custom Order'}
                   </h2>
                   <p className="text-[11px] text-zinc-400">
@@ -4026,518 +4033,467 @@ Contact Via Whatsapp : +92 3140796993
               <button
                 type="button"
                 onClick={() => setIsOrderModalOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
+                className="p-2 rounded-full bg-white/[0.05] hover:bg-white/[0.12] text-zinc-400 hover:text-white transition cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {modalError && (
-              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{modalError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSaveModalOrder} className="space-y-4">
-              {/* Order ID & Date Picker */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
-                    Order ID <span className="text-[10px] text-zinc-500 font-normal">(Leave empty for auto)</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={modalOrderId}
-                    onChange={(e) => setModalOrderId(e.target.value)}
-                    placeholder="e.g. #2401 or past ID"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#FFE600]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
-                    Order Date &amp; Time <span className="text-amber-400 text-[10px] font-normal">(Pick any past date)</span>
-                  </label>
-                  <input
-                    type="datetime-local"
-                    value={modalOrderDate}
-                    onChange={(e) => setModalOrderDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs font-mono text-white focus:outline-none focus:border-[#FFE600]"
-                  />
-                </div>
-              </div>
-
-              {/* Customer Information */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="relative">
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
-                    Customer Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Usman Ali"
-                    value={modalCustomerName}
-                    onFocus={() => setShowModalCustomerSuggestions(true)}
-                    onBlur={() => setTimeout(() => setShowModalCustomerSuggestions(false), 200)}
-                    onChange={(e) => {
-                      setModalCustomerName(e.target.value);
-                      setShowModalCustomerSuggestions(true);
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
-                  />
-
-                  {/* Autocomplete Dropdown */}
-                  {showModalCustomerSuggestions && filteredModalCustomers.length > 0 && (
-                    <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-[#111111] border border-zinc-700 rounded-xl shadow-2xl overflow-hidden divide-y divide-zinc-800">
-                      <div className="px-3 py-1 bg-zinc-900 text-[10px] font-bold uppercase text-zinc-400">
-                        Past Customer Suggestions (Auto-fill)
-                      </div>
-                      {filteredModalCustomers.map((c, cIdx) => (
-                        <div
-                          key={cIdx}
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                            setModalCustomerName(c.name);
-                            if (c.whatsapp) setModalCustomerWhatsApp(c.whatsapp);
-                            if (c.email) setModalCustomerEmail(c.email);
-                            setShowModalCustomerSuggestions(false);
-                          }}
-                          className="px-3 py-2 hover:bg-zinc-800 cursor-pointer transition text-xs flex items-center justify-between"
-                        >
-                          <div>
-                            <span className="font-bold text-white block">{c.name}</span>
-                            <span className="text-[11px] text-zinc-400 font-mono">{c.whatsapp}</span>
-                          </div>
-                          <span className="text-[10px] text-emerald-400 font-bold">Auto-fill →</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
-                    WhatsApp / Phone <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="03001234567"
-                    value={modalCustomerWhatsApp}
-                    onChange={(e) => setModalCustomerWhatsApp(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
-                    Email Address <span className="text-zinc-500">(Optional)</span>
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="usman@gmail.com"
-                    value={modalCustomerEmail}
-                    onChange={(e) => setModalCustomerEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
-                  />
-                </div>
-              </div>
-
-              {/* Status & Payment Method */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
-                    Order Status
-                  </label>
-                  <select
-                    value={modalOrderStatus}
-                    onChange={(e) => setModalOrderStatus(e.target.value as Order['status'])}
-                    className="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
-                  >
-                    <option value="completed">Completed (Past / Delivered)</option>
-                    <option value="processing">Processing</option>
-                    <option value="pending">Pending</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
-                    Payment Status
-                  </label>
-                  <select
-                    value={modalPaymentStatus}
-                    onChange={(e) => setModalPaymentStatus(e.target.value as 'paid' | 'unpaid')}
-                    className="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
-                  >
-                    <option value="paid">Paid (Payment Received)</option>
-                    <option value="unpaid">Unpaid / Pending</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
-                    Payment Method
-                  </label>
-                  <select
-                    value={modalPaymentMethod}
-                    onChange={(e) => setModalPaymentMethod(e.target.value as Order['paymentMethod'])}
-                    className="w-full px-3 py-2.5 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
-                  >
-                    <option value="easypaisa">EasyPaisa</option>
-                    <option value="jazzcash">JazzCash</option>
-                    <option value="bank">Bank Transfer</option>
-                    <option value="binance">Binance / Crypto</option>
-                    <option value="whatsapp">Cash / WhatsApp Direct</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Products & Services with Fully Editable Prices */}
-              <div className="space-y-2 pt-2 border-t border-zinc-800">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <label className="text-xs font-bold text-zinc-200 uppercase tracking-wider block">
-                      Products in this Order (Editable Prices &amp; Quantities)
-                    </label>
-                    <span className="text-[11px] text-zinc-400">
-                      You can modify each product&apos;s unit price below (e.g. if you gave a special discount).
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {products.length > 0 && (
-                      <select
-                        onChange={(e) => {
-                          const p = products.find((prod) => prod.id === e.target.value);
-                          if (p) handleAddProductToModal(p);
-                          e.target.value = '';
-                        }}
-                        className="px-2.5 py-1.5 bg-zinc-900 border border-zinc-700 rounded-lg text-[11px] text-zinc-200 focus:outline-none cursor-pointer"
-                      >
-                        <option value="">+ Add Store Product...</option>
-                        {products.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.title} (Standard: Rs {p.pricePKR})
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handleAddProductToModal()}
-                      className="px-2.5 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white text-[11px] font-bold rounded-lg transition cursor-pointer"
-                    >
-                      + Custom Item
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-2 max-h-56 overflow-y-auto custom-scrollbar pr-1">
-                  {modalItems.map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-xl bg-black border border-zinc-800 flex flex-col sm:flex-row sm:items-center gap-2 text-xs"
-                    >
-                      <input
-                        type="text"
-                        value={item.title}
-                        onChange={(e) => handleModalItemChange(idx, 'title', e.target.value)}
-                        placeholder="Product Title"
-                        className="flex-[3] bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-white text-xs focus:outline-none focus:border-[#FFE600]"
-                      />
-
-                      {/* Custom Unit Price */}
-                      <div className="flex items-center gap-1.5 flex-[2]">
-                        <span className="text-zinc-400 text-xs font-bold">Rs</span>
-                        <input
-                          type="number"
-                          value={item.pricePKR}
-                          onChange={(e) => handleModalItemChange(idx, 'pricePKR', Number(e.target.value))}
-                          placeholder="Price"
-                          className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-white text-xs font-bold focus:outline-none focus:border-[#FFE600]"
-                          title="Custom Unit Price for this order"
-                        />
-                      </div>
-
-                      {/* Quantity */}
-                      <div className="flex items-center gap-1 w-20">
-                        <span className="text-zinc-500 text-xs">x</span>
-                        <input
-                          type="number"
-                          min="1"
-                          value={item.quantity}
-                          onChange={(e) => handleModalItemChange(idx, 'quantity', Number(e.target.value))}
-                          className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-white text-xs focus:outline-none text-center"
-                        />
-                      </div>
-
-                      {/* Subtotal */}
-                      <div className="min-w-[90px] text-right font-black text-amber-400 text-xs">
-                        Rs {((Number(item.pricePKR) || 0) * (Number(item.quantity) || 1)).toLocaleString()}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveModalItem(idx)}
-                        className="p-1.5 text-zinc-500 hover:text-red-400 transition cursor-pointer"
-                        title="Remove Item"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Total Summary */}
-                <div className="p-3.5 rounded-xl bg-[#14141E] border border-zinc-800 flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-300">Total Calculated Order Value:</span>
-                  <span className="text-lg font-black text-emerald-400">
-                    Rs {modalTotalPKR.toLocaleString()}
-                  </span>
-                </div>
-              </div>
-
-              {/* Split / Partial Payment (Advance + Delivery Balance) */}
-              <div className="p-4 rounded-2xl bg-purple-950/25 border border-purple-500/35 space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={modalIsSplitPayment}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setModalIsSplitPayment(checked);
-                        if (checked && !modalAdvanceAmountPKR) {
-                          const half = Math.round(modalTotalPKR / 2);
-                          setModalAdvanceAmountPKR(half);
-                          setModalAdvancePaidPKR(half);
-                        }
-                      }}
-                      className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-black border-zinc-700 cursor-pointer"
-                    />
-                    <span className="text-xs font-bold text-white flex items-center gap-2">
-                      <span>Enable Split / Partial Payment (Advance + Delivery Balance)</span>
-                      <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                        2-Stage Milestone
-                      </span>
-                    </span>
-                  </label>
-                </div>
-
-                {modalIsSplitPayment && (
-                  <div className="pt-3 border-t border-purple-500/20 space-y-3 text-xs animate-in fade-in">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <label className="text-[11px] font-bold text-zinc-300">
-                            Advance Due Amount (PKR) <span className="text-amber-400">*</span>
-                          </label>
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const val = Math.round(modalTotalPKR * 0.5);
-                                setModalAdvanceAmountPKR(val);
-                                setModalAdvancePaidPKR(val);
-                              }}
-                              className="px-1.5 py-0.5 rounded bg-purple-900/40 hover:bg-purple-800/60 text-purple-300 text-[10px] font-bold border border-purple-500/30"
-                            >
-                              50%
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const val = Math.round(modalTotalPKR * 0.3);
-                                setModalAdvanceAmountPKR(val);
-                                setModalAdvancePaidPKR(val);
-                              }}
-                              className="px-1.5 py-0.5 rounded bg-purple-900/40 hover:bg-purple-800/60 text-purple-300 text-[10px] font-bold border border-purple-500/30"
-                            >
-                              30%
-                            </button>
-                          </div>
-                        </div>
-                        <input
-                          type="number"
-                          value={modalAdvanceAmountPKR}
-                          onChange={(e) => {
-                            const val = e.target.value === '' ? '' : Number(e.target.value);
-                            setModalAdvanceAmountPKR(val);
-                          }}
-                          placeholder="e.g. 5000"
-                          className="w-full px-3 py-2 rounded-xl bg-black border border-purple-500/40 text-xs font-mono font-bold text-white focus:outline-none focus:border-purple-400"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-bold text-zinc-300 mb-1">
-                          Remaining Balance on Delivery (Auto-Calc)
-                        </label>
-                        <div className="px-3 py-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-mono font-bold text-purple-300">
-                          Rs{' '}
-                          {Math.max(
-                            0,
-                            modalTotalPKR - (Number(modalAdvanceAmountPKR) || 0)
-                          ).toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] text-zinc-400 mb-1">
-                          Advance Paid Amount (PKR)
-                        </label>
-                        <input
-                          type="number"
-                          value={modalAdvancePaidPKR}
-                          onChange={(e) => setModalAdvancePaidPKR(e.target.value === '' ? '' : Number(e.target.value))}
-                          placeholder="Advance collected so far"
-                          className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] text-zinc-400 mb-1">
-                          Advance Transaction ID (TID)
-                        </label>
-                        <input
-                          type="text"
-                          value={modalAdvanceTID}
-                          onChange={(e) => setModalAdvanceTID(e.target.value)}
-                          placeholder="e.g. EP-998822 or Cash"
-                          className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] text-zinc-400 mb-1">
-                          Balance Paid Amount (PKR)
-                        </label>
-                        <input
-                          type="number"
-                          value={modalBalancePaidPKR}
-                          onChange={(e) => setModalBalancePaidPKR(e.target.value === '' ? '' : Number(e.target.value))}
-                          placeholder="Balance collected at delivery"
-                          className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] text-zinc-400 mb-1">
-                          Balance Transaction ID (TID)
-                        </label>
-                        <input
-                          type="text"
-                          value={modalBalanceTID}
-                          onChange={(e) => setModalBalanceTID(e.target.value)}
-                          placeholder="e.g. JC-771144"
-                          className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-bold text-zinc-300 mb-1">
-                        Split Milestone Current Stage
-                      </label>
-                      <select
-                        value={modalSplitPaymentStatus || 'advance_paid'}
-                        onChange={(e) => setModalSplitPaymentStatus(e.target.value as any)}
-                        className="w-full px-3 py-2 rounded-xl bg-black border border-purple-500/40 text-xs text-white font-bold focus:outline-none"
-                      >
-                        <option value="advance_pending">⏳ Step 1: Advance Pending (Customer owes advance)</option>
-                        <option value="advance_paid">✅ Step 1 Paid: Advance Received — Awaiting Delivery</option>
-                        <option value="balance_pending">🚚 Step 2: Tool Ready — Balance Pending from Customer</option>
-                        <option value="fully_paid">🎉 100% Fully Paid (Advance + Balance both received)</option>
-                      </select>
-                    </div>
+            <form onSubmit={handleSaveModalOrder} className="flex flex-col flex-1 min-h-0">
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+                {modalError && (
+                  <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{modalError}</span>
                   </div>
                 )}
-              </div>
 
-              {/* Vendor & Accounting Details */}
-              <div className="p-3.5 rounded-2xl bg-[#09090D] border border-zinc-800 space-y-2.5">
-                <span className="text-[11px] font-bold uppercase text-zinc-400 tracking-wider block">
-                  Finances &amp; Profit Tracking (Optional)
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-[11px] text-zinc-400 mb-1">
-                      Supplier / Vendor Cost (PKR)
-                    </label>
-                    <input
-                      type="number"
-                      placeholder="e.g. 500"
-                      value={modalCostPKR}
-                      onChange={(e) => setModalCostPKR(e.target.value === '' ? '' : Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
-                    />
-                  </div>
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                  {/* LEFT COLUMN: Order Info, Customer, Status & Expiry */}
+                  <div className="lg:col-span-6 space-y-4">
+                    <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#FFE600] block">
+                        Order &amp; Customer Details
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                            Order ID <span className="text-[10px] text-zinc-500 font-normal">(Auto if empty)</span>
+                          </label>
+                          <input
+                            type="text"
+                            value={modalOrderId}
+                            onChange={(e) => setModalOrderId(e.target.value)}
+                            placeholder="e.g. #2401"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#111111] border border-white/10 text-xs font-sans font-bold tabular-nums text-white focus:outline-none focus:border-[#FFE600]"
+                          />
+                        </div>
 
-                  <div>
-                    <label className="block text-[11px] text-zinc-400 mb-1">
-                      Net Profit (Auto-Calculated)
-                    </label>
-                    <div className="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-black text-emerald-400">
-                      Rs{' '}
-                      {modalCostPKR !== ''
-                        ? (modalTotalPKR - Number(modalCostPKR)).toLocaleString()
-                        : modalTotalPKR.toLocaleString()}
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                            Order Date &amp; Time <span className="text-amber-400 text-[10px] font-normal">(Any date)</span>
+                          </label>
+                          <input
+                            type="datetime-local"
+                            value={modalOrderDate}
+                            onChange={(e) => setModalOrderDate(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#111111] border border-white/10 text-xs font-sans tabular-nums text-white focus:outline-none focus:border-[#FFE600]"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="relative">
+                          <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                            Customer Name <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="e.g. Usman Ali"
+                            value={modalCustomerName}
+                            onFocus={() => setShowModalCustomerSuggestions(true)}
+                            onBlur={() => setTimeout(() => setShowModalCustomerSuggestions(false), 200)}
+                            onChange={(e) => {
+                              setModalCustomerName(e.target.value);
+                              setShowModalCustomerSuggestions(true);
+                            }}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFE600]"
+                          />
+
+                          {showModalCustomerSuggestions && filteredModalCustomers.length > 0 && (
+                            <div className="absolute left-0 right-0 top-full mt-1 z-50 bg-[#141414] border border-white/15 rounded-xl shadow-2xl overflow-hidden divide-y divide-white/[0.06]">
+                              <div className="px-3 py-1 bg-black/50 text-[10px] font-bold uppercase text-zinc-400">
+                                Past Customer Suggestions
+                              </div>
+                              {filteredModalCustomers.map((c, cIdx) => (
+                                <div
+                                  key={cIdx}
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    setModalCustomerName(c.name);
+                                    if (c.whatsapp) setModalCustomerWhatsApp(c.whatsapp);
+                                    if (c.email) setModalCustomerEmail(c.email);
+                                    setShowModalCustomerSuggestions(false);
+                                  }}
+                                  className="px-3 py-2 hover:bg-white/[0.06] cursor-pointer transition text-xs flex items-center justify-between"
+                                >
+                                  <div>
+                                    <span className="font-bold text-white block">{c.name}</span>
+                                    <span className="text-[11px] text-zinc-400 font-sans tabular-nums">{c.whatsapp}</span>
+                                  </div>
+                                  <span className="text-[10px] text-[#FFE600] font-bold">Auto-fill →</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                            WhatsApp / Phone <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="tel"
+                            required
+                            placeholder="03001234567"
+                            value={modalCustomerWhatsApp}
+                            onChange={(e) => setModalCustomerWhatsApp(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#111111] border border-white/10 text-xs font-sans tabular-nums text-white focus:outline-none focus:border-[#FFE600]"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                          Email Address <span className="text-zinc-500">(Optional)</span>
+                        </label>
+                        <input
+                          type="email"
+                          placeholder="usman@gmail.com"
+                          value={modalCustomerEmail}
+                          onChange={(e) => setModalCustomerEmail(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFE600]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Status & Payment Method */}
+                    <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">
+                        Status, Payment &amp; Delivery
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-300 mb-1">Order Status</label>
+                          <select
+                            value={modalOrderStatus}
+                            onChange={(e) => setModalOrderStatus(e.target.value as Order['status'])}
+                            className="w-full px-3 py-2.5 rounded-xl bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
+                          >
+                            <option value="completed">Completed</option>
+                            <option value="processing">Processing</option>
+                            <option value="pending">Pending</option>
+                            <option value="cancelled">Cancelled</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-300 mb-1">Payment Status</label>
+                          <select
+                            value={modalPaymentStatus}
+                            onChange={(e) => setModalPaymentStatus(e.target.value as 'paid' | 'unpaid')}
+                            className="w-full px-3 py-2.5 rounded-xl bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
+                          >
+                            <option value="paid">Paid</option>
+                            <option value="unpaid">Unpaid / Pending</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-300 mb-1">Method</label>
+                          <select
+                            value={modalPaymentMethod}
+                            onChange={(e) => setModalPaymentMethod(e.target.value as Order['paymentMethod'])}
+                            className="w-full px-3 py-2.5 rounded-xl bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFE600] cursor-pointer"
+                          >
+                            <option value="easypaisa">EasyPaisa</option>
+                            <option value="jazzcash">JazzCash</option>
+                            <option value="bank">Bank Transfer</option>
+                            <option value="binance">Binance / Crypto</option>
+                            <option value="whatsapp">Cash / WhatsApp</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                            Subscription Expiry Date
+                          </label>
+                          <input
+                            type="date"
+                            value={modalExpiryDate}
+                            onChange={(e) => setModalExpiryDate(e.target.value)}
+                            className="w-full px-3 py-2 rounded-xl bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFE600]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                            Admin / Delivery Notes
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Credentials sent"
+                            value={modalNotes}
+                            onChange={(e) => setModalNotes(e.target.value)}
+                            className="w-full px-3 py-2 rounded-xl bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFE600]"
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] text-zinc-400 mb-1">
-                      Vendor Name
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Vendor Bilal"
-                      value={modalVendorName}
-                      onChange={(e) => setModalVendorName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
-                    />
+                  {/* RIGHT COLUMN: Products, Split Payment & Finances */}
+                  <div className="lg:col-span-6 space-y-4">
+                    {/* Products & Services */}
+                    <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold text-[#FFE600] uppercase tracking-wider">
+                          Products &amp; Pricing
+                        </span>
+                        <div className="flex items-center gap-2">
+                          {products.length > 0 && (
+                            <select
+                              onChange={(e) => {
+                                const p = products.find((prod) => prod.id === e.target.value);
+                                if (p) handleAddProductToModal(p);
+                                e.target.value = '';
+                              }}
+                              className="px-3 py-1.5 bg-[#111111] border border-white/10 rounded-full text-[11px] text-zinc-200 focus:outline-none cursor-pointer max-w-[175px]"
+                            >
+                              <option value="">+ Add Store Product...</option>
+                              {products.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.title} (Rs {p.pricePKR})
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleAddProductToModal()}
+                            className="px-3.5 py-1.5 bg-[#FFE600] hover:brightness-110 text-black text-[11px] font-extrabold rounded-full transition cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            + Custom Item
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1">
+                        {modalItems.map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="p-2.5 rounded-xl bg-[#111111] border border-white/[0.08] flex flex-wrap sm:flex-nowrap items-center gap-2 text-xs"
+                          >
+                            <input
+                              type="text"
+                              value={item.title}
+                              onChange={(e) => handleModalItemChange(idx, 'title', e.target.value)}
+                              placeholder="Product Title"
+                              className="flex-1 min-w-[120px] bg-black/60 border border-white/10 rounded-lg px-2.5 py-1.5 text-white text-xs focus:outline-none focus:border-[#FFE600]"
+                            />
+                            <div className="flex items-center gap-1 w-24 shrink-0">
+                              <span className="text-zinc-400 text-[11px] font-bold">Rs</span>
+                              <input
+                                type="number"
+                                value={item.pricePKR}
+                                onChange={(e) => handleModalItemChange(idx, 'pricePKR', Number(e.target.value))}
+                                className="w-full bg-black/60 border border-white/10 rounded-lg px-2 py-1.5 text-white text-xs font-bold tabular-nums focus:outline-none focus:border-[#FFE600]"
+                              />
+                            </div>
+                            <div className="flex items-center gap-1 w-14 shrink-0">
+                              <span className="text-zinc-500 text-xs">×</span>
+                              <input
+                                type="number"
+                                min="1"
+                                value={item.quantity}
+                                onChange={(e) => handleModalItemChange(idx, 'quantity', Number(e.target.value))}
+                                className="w-full bg-black/60 border border-white/10 rounded-lg px-1.5 py-1.5 text-white text-xs text-center tabular-nums focus:outline-none"
+                              />
+                            </div>
+                            <div className="min-w-[72px] text-right font-extrabold text-[#FFE600] text-xs tabular-nums shrink-0">
+                              Rs {((Number(item.pricePKR) || 0) * (Number(item.quantity) || 1)).toLocaleString()}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveModalItem(idx)}
+                              className="p-1.5 text-zinc-500 hover:text-red-400 transition cursor-pointer shrink-0"
+                              title="Remove Item"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-[#FFE600]/[0.08] border border-[#FFE600]/25 flex items-center justify-between">
+                        <span className="text-xs font-bold text-white">Total Calculated Order Value</span>
+                        <span className="font-display text-lg font-extrabold text-[#FFE600] tabular-nums">
+                          Rs {modalTotalPKR.toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Split / Partial Payment */}
+                    <div className="p-4 rounded-2xl bg-purple-950/20 border border-purple-500/30 space-y-3">
+                      <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={modalIsSplitPayment}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setModalIsSplitPayment(checked);
+                            if (checked && !modalAdvanceAmountPKR) {
+                              const half = Math.round(modalTotalPKR / 2);
+                              setModalAdvanceAmountPKR(half);
+                              setModalAdvancePaidPKR(half);
+                            }
+                          }}
+                          className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 bg-black border-zinc-700 cursor-pointer"
+                        />
+                        <span className="text-xs font-bold text-white flex flex-wrap items-center gap-2">
+                          <span>Enable Split / Partial Payment</span>
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                            2-Stage Milestone
+                          </span>
+                        </span>
+                      </label>
+
+                      {modalIsSplitPayment && (
+                        <div className="pt-3 border-t border-purple-500/20 space-y-2.5 text-xs animate-in fade-in">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                              <div className="flex items-center justify-between mb-1">
+                                <label className="text-[11px] font-bold text-zinc-300">Advance Due (PKR)</label>
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const val = Math.round(modalTotalPKR * 0.5);
+                                      setModalAdvanceAmountPKR(val);
+                                      setModalAdvancePaidPKR(val);
+                                    }}
+                                    className="px-1.5 py-0.5 rounded bg-purple-900/40 text-purple-300 text-[10px] font-bold border border-purple-500/30 cursor-pointer"
+                                  >
+                                    50%
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const val = Math.round(modalTotalPKR * 0.3);
+                                      setModalAdvanceAmountPKR(val);
+                                      setModalAdvancePaidPKR(val);
+                                    }}
+                                    className="px-1.5 py-0.5 rounded bg-purple-900/40 text-purple-300 text-[10px] font-bold border border-purple-500/30 cursor-pointer"
+                                  >
+                                    30%
+                                  </button>
+                                </div>
+                              </div>
+                              <input
+                                type="number"
+                                value={modalAdvanceAmountPKR}
+                                onChange={(e) => setModalAdvanceAmountPKR(e.target.value === '' ? '' : Number(e.target.value))}
+                                className="w-full px-3 py-2 rounded-xl bg-black border border-purple-500/40 text-xs font-sans font-bold tabular-nums text-white focus:outline-none"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="block text-[11px] font-bold text-zinc-300 mb-1">
+                                Remaining Balance
+                              </label>
+                              <div className="px-3 py-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-sans font-bold tabular-nums text-purple-300">
+                                Rs {Math.max(0, modalTotalPKR - (Number(modalAdvanceAmountPKR) || 0)).toLocaleString()}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <input
+                              type="number"
+                              value={modalAdvancePaidPKR}
+                              onChange={(e) => setModalAdvancePaidPKR(e.target.value === '' ? '' : Number(e.target.value))}
+                              placeholder="Advance Paid (PKR)"
+                              className="px-3 py-2 rounded-xl bg-black border border-white/10 text-xs text-white focus:outline-none"
+                            />
+                            <input
+                              type="text"
+                              value={modalAdvanceTID}
+                              onChange={(e) => setModalAdvanceTID(e.target.value)}
+                              placeholder="Advance TID"
+                              className="px-3 py-2 rounded-xl bg-black border border-white/10 text-xs text-white focus:outline-none"
+                            />
+                            <input
+                              type="number"
+                              value={modalBalancePaidPKR}
+                              onChange={(e) => setModalBalancePaidPKR(e.target.value === '' ? '' : Number(e.target.value))}
+                              placeholder="Balance Paid (PKR)"
+                              className="px-3 py-2 rounded-xl bg-black border border-white/10 text-xs text-white focus:outline-none"
+                            />
+                            <input
+                              type="text"
+                              value={modalBalanceTID}
+                              onChange={(e) => setModalBalanceTID(e.target.value)}
+                              placeholder="Balance TID"
+                              className="px-3 py-2 rounded-xl bg-black border border-white/10 text-xs text-white focus:outline-none"
+                            />
+                          </div>
+
+                          <select
+                            value={modalSplitPaymentStatus || 'advance_paid'}
+                            onChange={(e) => setModalSplitPaymentStatus(e.target.value as any)}
+                            className="w-full px-3 py-2 rounded-xl bg-black border border-purple-500/40 text-xs text-white font-bold focus:outline-none"
+                          >
+                            <option value="advance_pending">⏳ Step 1: Advance Pending</option>
+                            <option value="advance_paid">✅ Step 1 Paid: Advance Received</option>
+                            <option value="balance_pending">🚚 Step 2: Balance Pending</option>
+                            <option value="fully_paid">🎉 100% Fully Paid</option>
+                          </select>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Finances & Profit Tracking */}
+                    <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-2.5">
+                      <span className="text-[10px] font-bold uppercase text-zinc-400 tracking-wider block">
+                        Finances &amp; Profit Tracking
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                          <label className="block text-[10px] text-zinc-400 mb-1">Supplier Cost (PKR)</label>
+                          <input
+                            type="number"
+                            placeholder="e.g. 500"
+                            value={modalCostPKR}
+                            onChange={(e) => setModalCostPKR(e.target.value === '' ? '' : Number(e.target.value))}
+                            className="w-full px-3 py-2 rounded-xl bg-[#111111] border border-white/10 text-xs font-sans tabular-nums text-white focus:outline-none focus:border-[#FFE600]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] text-zinc-400 mb-1">Net Profit</label>
+                          <div className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-extrabold tabular-nums text-emerald-400">
+                            Rs{' '}
+                            {modalCostPKR !== ''
+                              ? (modalTotalPKR - Number(modalCostPKR)).toLocaleString()
+                              : modalTotalPKR.toLocaleString()}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] text-zinc-400 mb-1">Vendor Name</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Umair"
+                            value={modalVendorName}
+                            onChange={(e) => setModalVendorName(e.target.value)}
+                            className="w-full px-3 py-2 rounded-xl bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-[#FFE600]"
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Subscription Expiry Date (Syncs with Renewals tab) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
-                    Subscription Expiry Date <span className="text-zinc-500">(For Renewals Tracker)</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={modalExpiryDate}
-                    onChange={(e) => setModalExpiryDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-zinc-300 mb-1">
-                    Admin / Delivery Notes <span className="text-zinc-500">(Optional)</span>
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Account credentials delivered via WhatsApp"
-                    value={modalNotes}
-                    onChange={(e) => setModalNotes(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-zinc-700 text-xs text-white focus:outline-none focus:border-[#FFE600]"
-                  />
-                </div>
-              </div>
-
-              {/* Submit Buttons */}
-              <div className="pt-3 border-t border-zinc-800 flex items-center justify-end gap-3">
+              {/* Sticky Footer Buttons */}
+              <div className="px-6 py-4 border-t border-white/[0.08] bg-black/40 flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsOrderModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-300 transition cursor-pointer"
+                  className="px-5 py-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-zinc-200 transition cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -4545,7 +4501,7 @@ Contact Via Whatsapp : +92 3140796993
                 <button
                   type="submit"
                   disabled={savingModalOrder}
-                  className="px-6 py-2.5 rounded-xl bg-[#FFE600] hover:bg-[#E0CA00] text-black text-xs font-black flex items-center gap-2 shadow-lg shadow-[#FFE600]/30 transition cursor-pointer disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-full bg-[#FFE600] hover:brightness-110 text-black text-xs font-extrabold flex items-center gap-2 shadow-[0_0_24px_-6px_rgba(255,230,0,0.6)] transition cursor-pointer disabled:opacity-50"
                 >
                   {savingModalOrder ? (
                     <>
@@ -4555,7 +4511,7 @@ Contact Via Whatsapp : +92 3140796993
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      <span>{editingOrder ? 'Update Order Details' : '💾 Save & Record Order'}</span>
+                      <span>{editingOrder ? 'Update Order Details' : 'Save & Record Order'}</span>
                     </>
                   )}
                 </button>
