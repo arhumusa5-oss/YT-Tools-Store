@@ -26,6 +26,11 @@ const TAG_CONFIG: Record<
   AdminNote['tag'],
   { label: string; badge: string; border: string }
 > = {
+  payment_pending: {
+    label: 'Payment Pending',
+    badge: 'bg-amber-500/15 text-amber-400 border-amber-500/35',
+    border: 'border-amber-500/30',
+  },
   urgent: {
     label: 'Urgent',
     badge: 'bg-red-500/15 text-red-400 border-red-500/30',
@@ -204,7 +209,10 @@ export default function AdminNotesPage() {
         if (filterTab === 'pinned' && !n.pinned) return false;
         if (filterTab === 'pending' && n.done) return false;
         if (filterTab === 'done' && !n.done) return false;
-        if (['urgent', 'followup', 'supplier', 'general'].includes(filterTab) && n.tag !== filterTab) {
+        if (
+          ['payment_pending', 'urgent', 'followup', 'supplier', 'general'].includes(filterTab) &&
+          n.tag !== filterTab
+        ) {
           return false;
         }
         if (!q) return true;
@@ -303,6 +311,7 @@ export default function AdminNotesPage() {
               onChange={(e) => setTag(e.target.value as AdminNote['tag'])}
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#111111] border border-white/10 text-white text-xs focus:outline-none focus:border-[#FFE600] cursor-pointer"
             >
+              <option value="payment_pending">Payment Pending</option>
               <option value="followup">Follow-up</option>
               <option value="urgent">Urgent</option>
               <option value="supplier">Supplier</option>
@@ -341,6 +350,7 @@ export default function AdminNotesPage() {
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: 'all', label: 'All' },
+            { id: 'payment_pending', label: 'Payment Pending' },
             { id: 'pending', label: 'Pending' },
             { id: 'pinned', label: 'Pinned' },
             { id: 'urgent', label: 'Urgent' },
@@ -421,6 +431,7 @@ export default function AdminNotesPage() {
                         onChange={(e) => setEditTag(e.target.value as AdminNote['tag'])}
                         className="px-2.5 py-1.5 rounded-xl bg-black border border-white/15 text-xs text-white focus:outline-none focus:border-[#FFE600]"
                       >
+                        <option value="payment_pending">Payment Pending</option>
                         <option value="followup">Follow-up</option>
                         <option value="urgent">Urgent</option>
                         <option value="supplier">Supplier</option>
@@ -455,17 +466,10 @@ export default function AdminNotesPage() {
                   <>
                     <div className="space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${cfg.badge}`}>
-                            <Tag className="w-2.5 h-2.5" />
-                            {cfg.label}
-                          </span>
-                          {note.orderRef && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#FFE600]/10 border border-[#FFE600]/25 text-[#FFE600] text-[10px] font-bold">
-                              {note.orderRef}
-                            </span>
-                          )}
-                        </div>
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${cfg.badge}`}>
+                          <Tag className="w-2.5 h-2.5" />
+                          {cfg.label}
+                        </span>
 
                         <button
                           type="button"
@@ -478,6 +482,19 @@ export default function AdminNotesPage() {
                           {note.pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
                         </button>
                       </div>
+
+                      {note.orderRef && (
+                        <div className="px-3 py-2 rounded-xl bg-[#FFE600]/[0.08] border border-[#FFE600]/25 flex items-center justify-between gap-2">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                            Order ID
+                          </span>
+                          <span className="font-sans font-extrabold tabular-nums text-xs sm:text-sm text-[#FFE600] select-all">
+                            {/^\d+$/.test(note.orderRef.trim())
+                              ? `#${note.orderRef.trim()}`
+                              : note.orderRef.trim()}
+                          </span>
+                        </div>
+                      )}
 
                       <h3
                         className={`font-display text-base font-bold text-white leading-snug ${

@@ -142,7 +142,7 @@ export interface AdminNote {
   title: string;
   content: string;
   orderRef?: string;
-  tag: 'urgent' | 'followup' | 'supplier' | 'general';
+  tag: 'payment_pending' | 'urgent' | 'followup' | 'supplier' | 'general';
   pinned?: boolean;
   done?: boolean;
   createdAt: string;

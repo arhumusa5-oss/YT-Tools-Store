@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       title: title || 'Quick Note',
       content,
       orderRef: body.orderRef ? String(body.orderRef).trim() : undefined,
-      tag: ['urgent', 'followup', 'supplier', 'general'].includes(body.tag)
+      tag: ['payment_pending', 'urgent', 'followup', 'supplier', 'general'].includes(body.tag)
         ? body.tag
         : 'general',
       pinned: Boolean(body.pinned),
