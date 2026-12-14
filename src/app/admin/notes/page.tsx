@@ -206,9 +206,12 @@ export default function AdminNotesPage() {
     const q = search.toLowerCase().trim();
     return notes
       .filter((n) => {
+        if (filterTab === 'done') {
+          if (!n.done) return false;
+        } else {
+          if (n.done) return false;
+        }
         if (filterTab === 'pinned' && !n.pinned) return false;
-        if (filterTab === 'pending' && n.done) return false;
-        if (filterTab === 'done' && !n.done) return false;
         if (
           ['payment_pending', 'urgent', 'followup', 'supplier', 'general'].includes(filterTab) &&
           n.tag !== filterTab
