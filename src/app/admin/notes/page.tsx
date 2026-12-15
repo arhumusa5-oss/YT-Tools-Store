@@ -401,7 +401,7 @@ export default function AdminNotesPage() {
           <p className="text-xs text-zinc-500">Add a quick reminder above so you never miss an order follow-up.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+        <div className="columns-1 md:columns-2 lg:columns-3 gap-4">
           {filteredNotes.map((note) => {
             const cfg = TAG_CONFIG[note.tag] || TAG_CONFIG.general;
             const isEditing = editingId === note.id;
@@ -409,9 +409,9 @@ export default function AdminNotesPage() {
             return (
               <div
                 key={note.id}
-                className={`p-5 rounded-2xl bg-white/[0.03] backdrop-blur-xl border ${
+                className={`break-inside-avoid mb-4 p-5 rounded-2xl bg-white/[0.03] backdrop-blur-xl border ${
                   note.pinned ? 'border-[#FFE600]/45 shadow-[0_0_24px_-12px_rgba(255,230,0,0.35)]' : cfg.border
-                } flex flex-col justify-between gap-4 transition ${note.done ? 'opacity-65' : ''}`}
+                } flex flex-col gap-4 transition ${note.done ? 'opacity-65' : ''}`}
               >
                 {isEditing ? (
                   <div className="space-y-3">
