@@ -455,11 +455,10 @@ export default function AdminFinancesPage() {
         if (!matchSearch) return false;
       }
 
-      // 2. Vendor Status Filter
-      const currentVStatus =
-        editStateMap[o.id]?.vendorPaymentStatus || o.vendorPaymentStatus || 'unpaid';
-      if (vendorFilter === 'unpaid' && currentVStatus !== 'unpaid') return false;
-      if (vendorFilter === 'paid' && currentVStatus !== 'paid') return false;
+      // 2. Vendor Status Filter (filter by SAVED status so row doesn't vanish before clicking Save)
+      const savedVStatus = o.vendorPaymentStatus || 'unpaid';
+      if (vendorFilter === 'unpaid' && savedVStatus !== 'unpaid') return false;
+      if (vendorFilter === 'paid' && savedVStatus !== 'paid') return false;
 
       return true;
     });
