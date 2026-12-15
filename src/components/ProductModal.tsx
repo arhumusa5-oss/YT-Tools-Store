@@ -265,15 +265,12 @@ export default function ProductModal() {
               {/* Product Image */}
               {(() => {
                 const bgConfig = getImageBgContainerProps(product.imageBg);
-                const isAppealModal = (product.category || '').toLowerCase().includes('appeal');
                 return (
               <div
-                className={`relative ${
-                  isAppealModal ? 'aspect-[16/11] bg-[#0B0B0B]' : 'aspect-[16/10] md:aspect-square'
-                } w-full rounded-xl md:rounded-2xl overflow-hidden ${isAppealModal ? '' : bgConfig.className} border border-[#222228] flex items-center justify-center`}
-                style={isAppealModal ? undefined : bgConfig.style}
+                className={`relative aspect-[16/10] md:aspect-square w-full rounded-xl md:rounded-2xl overflow-hidden ${bgConfig.className} border border-[#222228] flex items-center justify-center`}
+                style={bgConfig.style}
               >
-                {!isAppealModal && bgConfig.isBlur && (
+                {bgConfig.isBlur && (
                   <img
                     src={product.images[activeImageIndex] || product.images[0]}
                     alt=""
@@ -286,7 +283,7 @@ export default function ProductModal() {
                   alt={product.title}
                   style={{
                     imageRendering: '-webkit-optimize-contrast',
-                    ...(product.imageScale && product.imageScale < 100 && !isAppealModal
+                    ...(product.imageScale && product.imageScale < 100
                       ? {
                           transform: `scale(${product.imageScale / 100})`,
                           transformOrigin: 'center center',
@@ -294,7 +291,7 @@ export default function ProductModal() {
                       : {}),
                   }}
                   className={`w-full h-full ${
-                    isAppealModal || product.imageFit === 'contain' ? 'object-contain p-1' : 'object-cover'
+                    product.imageFit === 'contain' ? 'object-contain p-1' : 'object-cover'
                   } object-center relative z-10`}
                 />
                 {isSoldOut && (

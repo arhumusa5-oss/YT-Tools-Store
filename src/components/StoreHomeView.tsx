@@ -239,15 +239,8 @@ export default function StoreHomeView({
 
     const filtered = products.filter((prod) => {
       if (activeCategory !== 'All') {
-        const catLower = (prod.category || '').toLowerCase();
-        const isService = catLower === 'services';
-        const isAppeal = catLower === 'appeals';
-        const matchesCategory =
-          activeCategory === 'Services'
-            ? isService
-            : activeCategory === 'Appeals'
-            ? isAppeal
-            : !isService && !isAppeal;
+        const isService = (prod.category || '').toLowerCase() === 'services';
+        const matchesCategory = activeCategory === 'Services' ? isService : !isService;
         if (!matchesCategory) return false;
       }
 
@@ -360,29 +353,23 @@ export default function StoreHomeView({
                 <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#f0f0f0] tracking-[-0.03em]">
                   {activeCategory === 'Services'
                     ? 'Available Services & '
-                    : activeCategory === 'Appeals'
-                    ? 'Available Appeals & '
                     : activeCategory === 'Tools'
                     ? 'Available Tools & '
-                    : 'All Tools, Services & '}
+                    : 'All Tools & '}
                   <span className="text-[#FFE600]">
                     {activeCategory === 'Services'
                       ? 'Solutions'
-                      : activeCategory === 'Appeals'
-                      ? 'Recovery'
                       : activeCategory === 'Tools'
                       ? 'Subscriptions'
-                      : 'Appeals'}
+                      : 'Services'}
                   </span>
                 </h2>
                 <p className="mt-1.5 text-xs sm:text-sm text-[#888888] font-normal max-w-xl">
                   {activeCategory === 'Services'
                     ? 'Explore professional digital services, setups, and accounts.'
-                    : activeCategory === 'Appeals'
-                    ? 'Monetization appeals, channel recovery, and YouTube policy resolution.'
                     : activeCategory === 'Tools'
                     ? 'Browse our listed tools with warranty and direct activation.'
-                    : 'Browse all creator tools, services, and monetization appeals in one place.'}
+                    : 'Browse all creator tools, subscriptions, and digital services in one place.'}
                 </p>
               </div>
 
@@ -401,8 +388,6 @@ export default function StoreHomeView({
                 Showing{' '}
                 {activeCategory === 'Services' ? (
                   <span className="font-extrabold text-white">&ldquo;Services&rdquo;</span>
-                ) : activeCategory === 'Appeals' ? (
-                  <span className="font-extrabold text-white">&ldquo;Appeals&rdquo;</span>
                 ) : activeCategory === 'Tools' ? (
                   <span className="font-extrabold text-white">&ldquo;Tools&rdquo;</span>
                 ) : (
@@ -493,11 +478,7 @@ export default function StoreHomeView({
             <div className="py-16 text-center rounded-3xl bg-[#111111] border border-white/[0.08] shadow-sm">
               <PackageX className="w-12 h-12 text-[#888888] mx-auto mb-3" />
               <h3 className="font-display text-base font-bold text-[#f0f0f0]">
-                {activeCategory === 'Services'
-                  ? 'No services found'
-                  : activeCategory === 'Appeals'
-                  ? 'No appeals found'
-                  : 'No tools match your search'}
+                {activeCategory === 'Services' ? 'No services found' : 'No tools match your search'}
               </h3>
               <p className="mt-1 text-xs text-[#888888] max-w-sm mx-auto">
                 Try searching for a different keyword or reset filters.
@@ -517,28 +498,19 @@ export default function StoreHomeView({
             <>
               <div
                 key={`${activeCategory}-${currentPage}-${searchQuery ? 's' : 'all'}`}
-                className={
-                  activeCategory === 'Appeals'
-                    ? 'grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch'
-                    : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 items-stretch'
-                }
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 items-stretch"
               >
-                {paginatedProducts.map((prod, idx) => {
-                  const isAppealCard = (prod.category || '').toLowerCase().includes('appeal');
-                  return (
-                    <MotionReveal
-                      key={prod.id}
-                      delayMs={Math.min(idx, 7) * 40}
-                      yOffset={16}
-                      bidirectional
-                      className={`flex flex-col h-full ${
-                        activeCategory !== 'Appeals' && isAppealCard ? 'sm:col-span-2' : ''
-                      }`}
-                    >
-                      <ProductCard product={prod} />
-                    </MotionReveal>
-                  );
-                })}
+                {paginatedProducts.map((prod, idx) => (
+                  <MotionReveal
+                    key={prod.id}
+                    delayMs={Math.min(idx, 7) * 40}
+                    yOffset={16}
+                    bidirectional
+                    className="flex flex-col h-full"
+                  >
+                    <ProductCard product={prod} />
+                  </MotionReveal>
+                ))}
               </div>
 
               {/* Pagination Controls */}

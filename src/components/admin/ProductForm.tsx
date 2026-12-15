@@ -454,7 +454,6 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
             >
               <option value="Tools">Tools</option>
               <option value="Services">Services</option>
-              <option value="Appeals">Appeals</option>
               <option value="Other">Other (Custom)</option>
             </select>
           </div>
