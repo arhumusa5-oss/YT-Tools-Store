@@ -18,7 +18,7 @@ import { PackageX, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { MotionReveal } from './MotionReveal';
 
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 12;
 const CACHE_KEY = 'yt_products_cache_v1';
 
 interface StoreHomeViewProps {
