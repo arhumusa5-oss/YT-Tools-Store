@@ -61,6 +61,24 @@ export default function StoreHomeView({
 
   const productsSectionRef = useRef<HTMLDivElement>(null);
   const hasOpenedDeepLinkRef = useRef<string | null>(null);
+  const preloadedUrlsRef = useRef<Set<string>>(new Set());
+
+  // Preload all catalog thumbnail images in background so Page 2, Page 3 & category switches render instantly
+  useEffect(() => {
+    if (!products || products.length === 0) return;
+    const timer = setTimeout(() => {
+      products.forEach((prod) => {
+        const url = prod.images?.[0];
+        if (url && !preloadedUrlsRef.current.has(url)) {
+          preloadedUrlsRef.current.add(url);
+          const img = new window.Image();
+          img.decoding = 'async';
+          img.src = url;
+        }
+      });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [products]);
 
   const fetchProducts = useCallback(async (silent = false) => {
     try {
@@ -496,10 +514,7 @@ export default function StoreHomeView({
             </div>
           ) : (
             <>
-              <div
-                key={`${activeCategory}-${currentPage}-${searchQuery ? 's' : 'all'}`}
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 items-stretch"
-              >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 items-stretch">
                 {paginatedProducts.map((prod) => (
                   <div key={prod.id} className="flex flex-col h-full">
                     <ProductCard product={prod} />

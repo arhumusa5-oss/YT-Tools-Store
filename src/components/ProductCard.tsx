@@ -164,7 +164,7 @@ function ProductCard({ product }: ProductCardProps) {
   return (
     <div
       onClick={() => setActiveProductModal(product, activeVariant?.id || null)}
-      className="group relative flex flex-col h-full rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-[#FFE600]/55 transition-all duration-200 overflow-hidden shadow-lg shadow-black/50 hover:-translate-y-1 hover:shadow-[0_14px_35px_-12px_rgba(255,230,0,0.18)] cursor-pointer"
+      className="group relative flex flex-col h-full rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-[#FFE600]/55 transition-[border-color,transform,box-shadow] duration-200 overflow-hidden shadow-lg shadow-black/50 hover:-translate-y-1 hover:shadow-[0_14px_35px_-12px_rgba(255,230,0,0.18)] cursor-pointer"
     >
       {/* Image Thumbnail with Single Smart Badge & Quick View */}
       <div
@@ -189,7 +189,7 @@ function ProductCard({ product }: ProductCardProps) {
             'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=800&auto=format&fit=crop&q=80'
           }
           alt={product.title}
-          decoding="async"
+          decoding="sync"
           style={
             product.imageScale && product.imageScale < 100
               ? {
