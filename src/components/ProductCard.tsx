@@ -205,7 +205,7 @@ function ProductCard({ product }: ProductCardProps) {
               ? ''
               : 'group-hover:scale-105'
           } ${currentIsSoldOut ? 'grayscale opacity-50' : ''}`}
-          loading="lazy"
+          loading="eager"
         />
         {/* Standard bottom & top gradient shadow on ALL cards */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none z-20" />

@@ -80,7 +80,7 @@ export default function TrendingSection({ products }: TrendingSectionProps) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <MotionReveal bidirectional>
+        <MotionReveal>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE600]/10 border border-[#FFE600]/30 text-[#FFE600] text-[10px] sm:text-xs font-black tracking-wider uppercase mb-2 shadow-sm">
@@ -106,18 +106,15 @@ export default function TrendingSection({ products }: TrendingSectionProps) {
 
         {/* Trending Product Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 items-stretch">
-          {trendingProducts.map((prod, idx) => (
-            <MotionReveal
+          {trendingProducts.map((prod) => (
+            <div
               key={prod.id}
-              delayMs={Math.min(idx, 7) * 50}
-              yOffset={16}
-              bidirectional
               className="flex flex-col h-full relative group"
             >
               {/* Subtle top indicator glow for trending cards */}
               <div className="absolute -top-1 left-4 right-4 h-0.5 bg-gradient-to-r from-transparent via-[#FFE600]/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20" />
               <ProductCard product={prod} />
-            </MotionReveal>
+            </div>
           ))}
         </div>
       </div>

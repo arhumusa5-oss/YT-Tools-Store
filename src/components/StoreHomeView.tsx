@@ -344,7 +344,7 @@ export default function StoreHomeView({
       <section ref={productsSectionRef} id="products" className="py-16 sm:py-24 bg-transparent">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header & Categories */}
-          <MotionReveal bidirectional>
+          <MotionReveal>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
               <div>
                 <span className="inline-block text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#FFE600] mb-2">
@@ -500,16 +500,10 @@ export default function StoreHomeView({
                 key={`${activeCategory}-${currentPage}-${searchQuery ? 's' : 'all'}`}
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 items-stretch"
               >
-                {paginatedProducts.map((prod, idx) => (
-                  <MotionReveal
-                    key={prod.id}
-                    delayMs={Math.min(idx, 7) * 40}
-                    yOffset={16}
-                    bidirectional
-                    className="flex flex-col h-full"
-                  >
+                {paginatedProducts.map((prod) => (
+                  <div key={prod.id} className="flex flex-col h-full">
                     <ProductCard product={prod} />
-                  </MotionReveal>
+                  </div>
                 ))}
               </div>
 
