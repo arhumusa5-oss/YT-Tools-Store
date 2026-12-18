@@ -75,8 +75,8 @@ export default function MaintenancePage() {
                 <div className="text-[11px] font-display font-black uppercase tracking-[0.18em] text-[#22D3EE]">
                   Orders Open on WhatsApp
                 </div>
-                <div className="font-sans text-2xl sm:text-[26px] font-extrabold tracking-tight text-white tabular-nums">
-                  +92 314 0796993
+                <div className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                  Direct Support &amp; Orders
                 </div>
                 <p className="font-sans text-xs text-zinc-400 leading-relaxed">
                   Message us directly for instant tool activation, renewals, or support while the site upgrades.
